@@ -471,7 +471,8 @@ const W=n=>{ // sample popularity: a steeper curve for short lists, so every que
 const norm=s=>s.toLowerCase().replace(/[^א-ת0-9 ]/g,'').replace(/יי/g,'י').replace(/וו/g,'ו').replace(/\s+/g,' ').trim();
 // The questions live on the server; the list above is the copy for the first visit and for playing offline. QV: which edition is loaded
 let QV='';
-function buildQS(){for(const x of QS){const l=x.a.split(','),w=W(l.length);x.list=l.map((e,i)=>{const n=e.split('|');return{name:n[0],raw:n,keys:n.map(norm),pct:w[i]}})}for(const x of QS){x.list.fun=!!x.k;for(const o of x.list)o.base=o.pct}}
+function fill(x){const l=x.a.split(','),w=W(l.length);x.list=l.map((e,i)=>{const n=e.split('|');return{name:n[0],raw:n,keys:n.map(norm),pct:w[i]}});x.list.fun=!!x.k;for(const o of x.list)o.base=o.pct}
+function buildQS(){QS.forEach(fill)}
 // the question without its opening words, for lists
 const topic=q=>q.replace(/^תן שם של /,'').replace(/\?$/,'');
 const okSet=l=>Array.isArray(l)&&l.length>=10&&l.every(x=>x&&typeof x.q==='string'&&x.q.length>3&&x.q.length<=60&&typeof x.a==='string'&&x.a.split(',').length>=5&&x.a.split(/[,|]/).every(n=>norm(n)));
@@ -716,12 +717,12 @@ function logDay(km,t=today()){const D=days();D[t]=km;for(const k in D)if(+k<toda
 function countDay(t=today()){if(RUN.d===t&&RUN.n)return false;const n=RUN.d===t-1?RUN.n+1:1;RUN={n,d:t,best:Math.max(RUN.best,n)};try{localStorage.setItem('rare-streak',JSON.stringify(RUN))}catch{}return true}
 // one flight a day: once today's is finished, the next one opens at midnight
 function flown(){try{const t=JSON.parse(localStorage.getItem('rare-today'));return t&&Number.isFinite(t.km)?t:null}catch{return null}}
-const played=(d=today())=>flown()?.d===d,fresh=()=>({...game(true),d:today()});
+const played=(d=today())=>flown()?.d===d,fresh=()=>{const q=five();return{...game(true),d:today(),...q&&{qs:q}}};
 // today's summary again, rebuilt from what was saved; null when it was saved by an older version
 function past(){const t=flown();if(!t||t.d!==today()||!Array.isArray(t.a)||t.a.length!==5)return null;const qs=t.a.map(x=>QS.findIndex(q=>q.q===x.q));if(qs.includes(-1))return null;return{...game(true),d:t.d,i:4,view:'end',paid:true,score:t.km,qs,log:t.a.map(x=>({name:x.a,say:x.a,pts:x.p,k:x.k}))}}
-const till=()=>{const n=new Date(),s=Math.max(0,Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000)),z=v=>String(v).padStart(2,'0');return`${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`},
+const till=()=>{const n=il(),s=86400-n.hour*3600-n.minute*60-n.second,z=v=>String(v).padStart(2,'0');return`${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`},
  waits=()=>played()?`הטיסה הבאה בעוד <b class="num till" dir="ltr">${till()}</b>`:'הטיסה של היום כבר מחכה לך!';
-let shut=null;setInterval(()=>{const p=played();if(p!==shut){shut=p;if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}if(p){const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
+let shut=null,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&!document.hidden&&Date.now()-triedDay>60000){triedDay=Date.now();getDaily()}const p=played();if(p!==shut){shut=p;if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}if(p){const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
 const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
 function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':fmt(km)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
 function showName(){const sub=intro.querySelector('.ttl span'),n=runNow(),going=midGame(),locked=!going&&played();
@@ -798,6 +799,12 @@ let wantTut=true;try{wantTut=!localStorage.getItem('rare-tut')}catch{}
 // The survey comes before any lesson: once people know that rare wins, their first thought is no longer honest.
 // Everyone gets five other questions. Answers stay on the device; the player may copy them and send them on.
 const SVN=5;let SURVEY=null;try{const v=JSON.parse(localStorage.getItem('rare-survey'));if(Array.isArray(v))SURVEY=v.filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string')}catch{}
+// today's five, the same for everyone. They come with their answers, so an older copy of the questions is no problem
+const okDay=v=>v&&Number.isFinite(v.d)&&Number.isFinite(v.now)&&Array.isArray(v.q)&&v.q.length===5&&v.q.every(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&x.a.split(',').length>=5);
+let SKEW=0,DAY=null,asking5=null;if(SERVER)try{const v=JSON.parse(localStorage.getItem('rare-daily'));if(okDay(v)){DAY=v;SKEW=Number.isFinite(v.skew)?v.skew:0}}catch{}
+function five(){if(!SERVER||DAY?.d!==today())return null;return DAY.q.map(x=>{let i=QS.findIndex(q=>q.q===x.q);if(i<0){const n={q:x.q,a:x.a,k:x.k};fill(n);i=QS.push(n)-1}return i})}
+function getDaily(){return asking5??=rpc('daily_questions',{p_player:playerId()}).then(v=>{if(!okDay(v))return false;SKEW=v.now-Date.now();if(Math.abs(SKEW)<3000)SKEW=0;DAY={...v,skew:SKEW,mine:undefined};
+  try{localStorage.setItem('rare-daily',JSON.stringify(DAY));const m=v.mine;if(m&&Number.isFinite(m.km)&&Array.isArray(m.a)&&!played(v.d))localStorage.setItem('rare-today',JSON.stringify({d:v.d,km:m.km,k:m.a.filter(x=>x.a).map(x=>x.k),a:m.a}))}catch{}return true}).catch(()=>false).finally(()=>asking5=null)}
 const playerId=()=>{let v=null;try{v=localStorage.getItem('rare-id')}catch{}if(!/^[0-9a-f-]{36}$/.test(v||'')){const h=[...crypto.getRandomValues(new Uint8Array(16))];h[6]=h[6]&15|64;h[8]=h[8]&63|128;v=h.map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');try{localStorage.setItem('rare-id',v)}catch{}}return v};
 // every answer, from the tutorial and from real games, waits in a queue until the server has it. The server counts each player once per question
 let QUEUE=[],flushing=null;try{const v=JSON.parse(localStorage.getItem('rare-queue'));if(Array.isArray(v))QUEUE=v.filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&['tutorial','game'].includes(x.s)).slice(-200)}catch{}
@@ -805,7 +812,7 @@ const keepQueue=()=>{try{localStorage.setItem('rare-queue',JSON.stringify(QUEUE)
 function report(q,a,s){if(!SERVER||!a||a.length<2)return;QUEUE.push({q,a:a.slice(0,30),s});QUEUE=QUEUE.slice(-200);keepQueue()}
 function flush(){if(!SERVER)return Promise.resolve(false);return flushing??=(async()=>{while(QUEUE.length){const s=QUEUE[0].s,lot=QUEUE.filter(x=>x.s===s).slice(0,5);await rpc('submit_answers',{p_player:playerId(),p_source:s,p_answers:lot.map(({q,a})=>({q,a}))});QUEUE=QUEUE.filter(x=>!lot.includes(x));keepQueue()}return true})().catch(()=>false).finally(()=>{flushing=null})}
 if(SERVER){try{if(SURVEY?.length&&localStorage.getItem('rare-sent')!=='1'){SURVEY.forEach(x=>report(x.q,x.a,'tutorial'));localStorage.setItem('rare-sent','1')}}catch{}
- flush();addEventListener('online',flush);refresh()}
+ flush();addEventListener('online',flush);refresh().then(getDaily).then(()=>{if(!entered)showName()})}
 // new questions first, then the real counts. Both are kept for next time, and used at once if no game is running
 async function refresh(){
  try{const set=await rpc('get_questions',{p_have:QV});if(Array.isArray(set?.list)&&okSet(set.list)){try{localStorage.setItem('rare-qs',JSON.stringify(set))}catch{}if(!S.on&&takeSet(set)){buildQS();try{applyReal(JSON.parse(localStorage.getItem('rare-real')))}catch{}S=game(false);draw()}}}catch{}
@@ -823,7 +830,7 @@ let held=null;
 function beginTut(mid){wantTut=false;if(mid&&!S.tut){held=S;if(S.view==='ask'){S.away=S.i;S.draft=$('answer')?.value||S.draft||''}}let had=[];try{const v=JSON.parse(localStorage.getItem('rare-tutq'));if(Array.isArray(v))had=v}catch{}
  let l=[...QS.keys()].filter(i=>EASY.test(QS[i].q));if(!l.length)l=[0];const f=l.filter(i=>!had.includes(i)),q=(f.length?f:l)[Math.floor(Math.random()*(f.length||l.length))];try{localStorage.setItem('rare-tutq',JSON.stringify([...(f.length?had:[]),q]))}catch{}
  S={...game(true),qs:[0,0,0,0,0],tut:1,v:4,les:{q:QS[q].q}};keep();draw()}
-function endTut(){$('mx').style.display='';try{localStorage.setItem('rare-tut','1')}catch{}Snd.send();if(held){S=held;held=null;keep();draw()}else if(played()){S=game(false);lobby()}else{S=fresh();draw()}}
+function endTut(){$('mx').style.display='';try{localStorage.setItem('rare-tut','1')}catch{}Snd.send();if(held){S=held;held=null;keep();draw()}else if(played()||(SERVER&&!five())){S=game(false);lobby();if(!played())getDaily()}else{S=fresh();draw()}}
 function drawTut(){
  $('step').textContent='אימון';$('mx').style.display='none';panel.style.setProperty('--c','#35e0ff');
  const les=S.les,Q=QS.find(q=>q.q===les.q)||QS[0],top=Q.list[0],coach=t=>`<div class="coach"><div class="face" aria-hidden="true"></div><p>${t}</p></div>`,skip='<button class="quiet" id="ts">דלג על ההדרכה</button>',
@@ -978,7 +985,10 @@ const bank=()=>{try{localStorage.setItem('rare-purse',JSON.stringify(purse))}cat
 const earned=()=>Math.floor(S.score/100)+S.log.reduce((a,l)=>a+(l.name?BONUS[l.k]:0),0);
 // The shop holds three ships and three engines, one of each grade, and restocks every Sunday at midnight.
 const GRADE=['','רגיל','נדיר','מיוחד'];let peek=0; // peek: weeks ahead, for testing only
-const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)},weekNo=()=>Math.floor((today()-3)/7)+peek;
+// the game's day is Israel's, by the server's clock: everyone gets the new questions at the same moment, whatever their phone says
+const ILF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});let ILN=-1,ILP={};
+function il(){const n=Math.floor((Date.now()+SKEW)/1000);if(n!==ILN){ILN=n;for(const x of ILF.formatToParts(n*1000))ILP[x.type]=+x.value}return ILP}
+const today=()=>{const p=il();return Math.round(Date.UTC(p.year,p.month-1,p.day)/864e5)},weekNo=()=>Math.floor((today()-3)/7)+peek;
 function stock(items,salt){ // within a grade every item gets its week before any comes back
  const order=(n,c,k)=>{const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const h=Math.sin((c+1)*78.233+i*12.9898+k*37.719+salt*5.17)*43758.5453,j=Math.floor((h-Math.floor(h))*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  return[1,2,3].map(k=>{const l=items.filter(x=>x.g===k),n=l.length,w=weekNo(),c=Math.floor(w/n),now=order(n,c,k),before=order(n,c-1,k);if(now[0]===before[n-1])[now[0],now[1]]=[now[1],now[0]];return l[now[w%n]]})}
@@ -1325,7 +1335,7 @@ function sky(){
  $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/5`;
 }
 const bar=(o,m,top,say)=>`<div class="bar ${m?'me':''}"><span>${esc(say||o.name)}</span><i style="width:${(o.pct/top*100).toFixed(1)}%"></i><span>${pc(o.pct)}</span></div>`;
-const NOTE='<p class="note">גרסת ניסיון: האחוזים הם נתוני דוגמה, לא תשובות של שחקנים אמיתיים.</p>';
+const NOTE=`<p class="note">${SERVER?'האחוזים מתעדכנים לפי מה ששחקנים עונים. בהתחלה הם הערכה.':'גרסת ניסיון: האחוזים הם נתוני דוגמה, לא תשובות של שחקנים אמיתיים.'}</p>`;
 
 function draw(){
  sky();clearInterval(clock);if(S.tut){drawTut();return}const Q=QS[S.qs[S.i]];panel.style.setProperty('--c',S.view==='end'?C[1]:C[S.i]);
@@ -1560,12 +1570,13 @@ const room=(()=>{
 })();
 let leaving=0;
 // a game in progress survives leaving the app, until midnight
-function keep(){const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,s:g})):localStorage.removeItem('rare-live')}catch{}}
+function keep(){const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,q:g.qs.map(i=>QS[i].q),s:g})):localStorage.removeItem('rare-live')}catch{}}
 function away(){if(S.on&&!S.tut&&S.view==='ask'&&!$('game').inert&&S.away!==S.i){S.away=S.i;S.draft=$('answer')?.value||'';if($('msg'))$('msg').textContent=AWAY}keep()}
-function resume(){let v;try{v=JSON.parse(localStorage.getItem('rare-live'))}catch{}const d=v?.s;if(!d||v.d!==today()||(v.v||'')!==QV||d.v!==4||!['ask','result'].includes(d.view)||!Number.isFinite(d.score)||!Array.isArray(d.log)||!Array.isArray(d.qs)||d.qs.length!==5||!d.qs.every(i=>QS[i])||!(d.i>=0&&d.i<5)||(d.view==='result'&&!d.log[d.i]))return;S=d;left=true;if(S.view==='ask')S.away=S.i}
+function resume(){let v;try{v=JSON.parse(localStorage.getItem('rare-live'))}catch{}const d=v?.s;if(d&&Array.isArray(v.q)&&v.q.length===5){five();d.qs=v.q.map(t=>QS.findIndex(q=>q.q===t));v.v=QV}if(!d||v.d!==today()||(v.v||'')!==QV||d.v!==4||!['ask','result'].includes(d.view)||!Number.isFinite(d.score)||!Array.isArray(d.log)||!Array.isArray(d.qs)||d.qs.length!==5||!d.qs.every(i=>QS[i])||!(d.i>=0&&d.i<5)||(d.view==='result'&&!d.log[d.i]))return;S=d;left=true;if(S.view==='ask')S.away=S.i}
 function enter(now){
  if(entered)return;if(!NAME&&!now){signIn(()=>askName(()=>enter()));return}
- const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
+ const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
+ if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=intro.querySelector('.ttl span'),B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.'}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
  const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=setTimeout(()=>intro.remove(),now?0:460)};
  intro.classList.add('go3');if(!now&&!calm&&!back&&!seen)room.go(end);else end();
 }
