@@ -36,6 +36,8 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 .shelf.wk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mds>div{background:#0b0d2e;border:4px solid #3d438f;padding:8px 4px;text-align:center}.mds .dim{opacity:.5}.mds img{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 4px}.mds b{display:block;font-size:20px;line-height:1.05;min-height:2.1em}.mds p{display:flex;justify-content:center;gap:3px;margin:4px 0 0}.mds s{width:9px;height:9px;background:var(--k)}
 #intro .ttl .logo{zoom:.88}
+#bang.by{left:78px;top:134px}@media(min-height:560px){#panel.low{max-height:min(74%,calc(100% - 230px))}}
+#bang #tip:not([hidden]){height:auto;margin:0;top:50%;translate:0 -50%;display:block;padding:9px 14px 10px;font-size:25px;line-height:1.05;text-align:right}#bang #tip small{display:block;font-size:20px;margin-top:5px;color:#5a3a00}#bang #tip::before{top:calc(50% - 8px)}
 </style>
 </head>
 <body>
@@ -130,7 +132,7 @@ p{margin:4px 0 8px}
 </main>
 <button id="home" type="button" aria-label="חזרה ללובי"><s class="ic home"></s></button>
 <button id="gear" type="button" aria-label="הגדרות"><s class="ic gear"></s></button>
-<button id="bang" type="button" aria-label="דיווח על בעיה או רעיון"><s class="ic bang"></s><span id="tip" aria-hidden="true" hidden>יש בעיה? דווחו לנו!</span></button>
+<button id="bang" type="button" aria-label="דיווח על בעיה או רעיון"><s class="ic bang"></s><span id="tip" aria-hidden="true" hidden>נתקלת בבעיה?<br>יש לך רעיון?<small>לחץ כאן וספר לנו</small></span></button>
 <div id="rep" class="sheet" role="dialog" aria-modal="true" aria-labelledby="repT" hidden>
  <header><h2 id="repT">ספר לנו</h2><button class="go" id="repX">חזרה</button></header>
  <form id="repF"><div class="kinds" role="radiogroup" aria-label="על מה הדיווח"><button type="button" role="radio" data-rk="bug">משהו לא עובד</button><button type="button" role="radio" data-rk="question">רעיון לשאלה</button><button type="button" role="radio" data-rk="answer">תשובה חסרה או שגויה</button></div>
@@ -350,7 +352,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;font-size:23px}
 #gear{position:fixed;left:26px;top:82px;z-index:12;width:44px;min-height:44px;padding:0;background:#0b0d2e;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}
 #rep{position:fixed;inset:0;z-index:45;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(16px,calc(50% - 260px)) 28px;--low:#3d438f}#rep[hidden]{display:none}#repF{display:block}#rep header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}#rep header h2{font-size:40px;color:#ffd93b}#rep header .go{flex:none;width:auto}#repS{width:100%;margin-top:8px}#gear .ic{vertical-align:0}#intro~#gear{z-index:25;top:26px;left:10px}
-#bang{position:fixed;left:78px;top:82px;z-index:12;width:44px;min-height:44px;padding:0;background:#0b0d2e;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}#bang .ic{width:28px;height:28px;vertical-align:0}#intro~#bang{z-index:25;top:26px;left:60px}@media(max-width:389px){#intro~#gear,#intro~#bang{width:40px;min-height:40px;top:28px;left:4px}#intro~#bang{left:47px}#intro~#gear .ic{width:28px;height:28px}#intro~#bang .ic{width:24px;height:24px}}#bang.off{display:none}#intro~#bang.off{display:grid}
+#bang{position:fixed;left:26px;top:186px;z-index:12;width:44px;min-height:44px;padding:0;background:#0b0d2e;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}#bang .ic{width:28px;height:28px;vertical-align:0}#intro~#bang{z-index:25;top:26px;left:60px}@media(max-width:389px){#intro~#gear,#intro~#bang{width:40px;min-height:40px;top:28px;left:4px}#intro~#bang{left:47px}#intro~#gear .ic{width:28px;height:28px}#intro~#bang .ic{width:24px;height:24px}}#bang.off{display:none}#intro~#bang.off{display:grid}
 #tip{position:absolute;left:calc(100% + 16px);top:50%;margin-top:-22px;height:44px;display:flex;align-items:center;white-space:nowrap;direction:rtl;padding:0 12px;background:#ffd93b;color:#12143f;font:700 22px/1 Handjet,Cousine,monospace;box-shadow:0 0 0 4px #0b0d2e;animation:tipin .3s steps(4)}#tip[hidden],#intro~#bang #tip{display:none}
 #tip::before{content:"";position:absolute;left:-8px;top:14px;width:8px;height:16px;background:#ffd93b;box-shadow:-4px 0 0 #0b0d2e,0 4px 0 #0b0d2e,0 -4px 0 #0b0d2e}@keyframes tipin{from{transform:translateX(-14px);opacity:0}}.ic.bang{background-image:var(--i-bang)}
 .kinds{display:grid;gap:8px;margin:0 0 14px}.kinds button{border:4px solid var(--low,#3d438f);background:#0b0d2e;color:#c9d0ff;font:700 25px/1.1 Handjet,Cousine,monospace;min-height:52px;padding:6px 10px;cursor:pointer}.kinds [aria-checked=true]{background:#35e0ff;border-color:#35e0ff;color:#0b0d2e}
@@ -795,7 +797,12 @@ function applyCfg(){
 const REP={bug:['מה קרה?','למשל: לחצתי על שגר ולא קרה כלום'],question:['מה השאלה?','למשל: תן שם של דבר שיש בכל מטבח'],answer:['איזו תשובה, ובאיזו שאלה?','למשל: כתבתי לחם באימוג׳י ולא התקבל']};let repK='bug',repFrom=null,repQ='';
 function repKind(k){repK=k;document.querySelectorAll('[data-rk]').forEach(e=>{const on=e.dataset.rk===k;e.setAttribute('aria-checked',on);e.tabIndex=on?0:-1});$('repI').placeholder=REP[k][1];$('repI').setAttribute('aria-label',REP[k][0]);$('repM').textContent=''}
 function openRep(){Snd.click();tip(false);repFrom=document.activeElement;repQ=!intro.isConnected&&!S.tut&&S.view==='result'?QS[S.qs[S.i]].q:'';$('repM').className='msg';$('repL').textContent=repQ?`נצרף גם את השאלה שענית עליה: ${repQ}`:'';repKind(repQ?'answer':'bug');$('rep').hidden=false;$('repX').focus()}
-let tipT=0;function tip(on){clearTimeout(tipT);$('tip').hidden=true;if(on)tipT=setTimeout(()=>{if(intro.isConnected||S.view!=='end'||!$('rep').hidden)return;$('tip').hidden=false;tipT=setTimeout(()=>{$('tip').hidden=true},8000)},1500)}
+// once in a player's life, on his first flight: what the "!" is for. It stays until he touches the screen
+let tipT=0,tipAt=0;function tip(on){if(on&&(tipAt||tipT))return;clearTimeout(tipT);tipT=tipAt=0;$('tip').hidden=true;let seen=null;try{seen=localStorage.getItem('rare-tipped')}catch{seen=1}if(!on||seen)return;
+ tipT=setTimeout(()=>{tipT=0;if(intro.isConnected||S.tut||S.view==='ask'||flying||!$('rep').hidden||!$('set').hidden)return;$('tip').hidden=false;tipAt=performance.now()},900)}
+document.addEventListener('click',()=>{if(!tipAt)return;if(performance.now()-tipAt>1200)try{localStorage.setItem('rare-tipped','1')}catch{}tip(false)},true);
+// under the Earth button, or next to it when the sky is too low for three in a column
+new ResizeObserver(()=>$('bang').classList.toggle('by',$('stage').getBoundingClientRect().bottom<234)).observe($('stage'));
 function closeRep(){Snd.click();$('rep').hidden=true;repFrom?.focus?.()}
 $('bang').onclick=openRep;$('repX').onclick=closeRep;$('rep').addEventListener('keydown',e=>{if(e.key==='Escape')closeRep()});
 document.querySelectorAll('[data-rk]').forEach(e=>{e.onclick=()=>{Snd.click();repKind(e.dataset.rk)};e.onkeydown=k=>{const d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[k.key];if(!d)return;k.preventDefault();const L=[...document.querySelectorAll('[data-rk]')],n=L[(L.indexOf(e)+d+3)%3];repKind(n.dataset.rk);n.focus()}});
@@ -1693,7 +1700,7 @@ function sky(){
  if(!flying){for(const o of MARK){o.seen=S.score>=o.m;if(!o.seen)o.u=null}alt=lastA=S.score;lift=S.score?IDLE:0;pal=fire().pal;power=S.score?.35:0;paint()}
  $('mx').style.cssText=S.view==='ask'?'':'display:none';
  $('bang').classList.toggle('off',!!S.tut||S.view==='ask'); // no reports while the clock runs: they would cost km
- if(S.view!=='end')tip(false);
+ panel.classList.toggle('low',S.view==='end');tip(S.view!=='ask'&&!S.tut);
  $('hud').classList.toggle('tut',!!S.tut);
  $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/${S.tut?5:S.qs.length}`;
 }
@@ -1720,7 +1727,7 @@ function draw(){
  }else{
   const p=places.find(x=>S.score>=x[0])[1];const pay=!S.paid&&(S.extra||!played(S.d));if(pay)S.newDay=countDay(S.d);
   panel.innerHTML=`<h2>הגעת עד ${p}</h2><p><s class="ic dist"></s> ${fmt(S.score)} ק״מ <span class="earn"><s class="ic sdust"></s> +${fmt(earned())} אבק כוכבים</span></p><p class="stk">${runHTML(runNow())}<small>נתראה מחר!</small></p><div id="wonB"></div>${S.log.map((l,i)=>`<div class="row log"><span>${topic(QS[S.qs[i]].q)}: ${esc(l.say||l.name||'דילוג')}${l.name?` <span class="lv" style="color:${TIERS[l.k].c}"><s class="ic gem${l.k}"></s>${TIERS[l.k].name}</span>`:''}</span><span style="color:${C[i]}">${fmt(l.pts)}</span></div>`).join('')}<button class="go wide" id="copy">העתק תוצאה לחברים</button>${!SERVER&&lost().length?`<button class="go wide" id="missC" style="--c:#5df08a">העתק תשובות שלא הוכרו (${lost().length})</button>`:''}<p class="wait" id="waitB">${waits()}</p><div class="two"><button class="go" id="endBd" style="--c:#c9a0ff"><s class="ic cup"></s> המובילים</button><button class="go" id="endSq" style="--c:#5df08a"><s class="ic crew"></s> הטייסת</button></div><button class="go wide" id="toLobby">ללובי</button>${TEST_WORD?'<button class="quiet" id="again">לבדיקה: שחק שוב</button>':''}${NOTE}`;
-  if(pay){tip(true);S.paid=true;logDay(S.score,S.d);countGame(S.score,S.log);S.won=awards();try{localStorage.setItem('rare-today',JSON.stringify({d:S.d||today(),km:S.score,k:S.log.filter(l=>l.name).map(l=>l.k),a:S.log.map((l,i)=>({q:QS[S.qs[i]].q,a:l.name?l.say||l.name:'',p:l.pts,k:l.k}))}))}catch{}if(LIVE&&!S.extra){try{localStorage.setItem('rare-fly',JSON.stringify({d:S.d||today(),a:S.log.map((l,i)=>({q:QS[S.qs[i]].q,a:l.name?l.say||l.name:'',n:l.name,p:l.pts,k:l.k,t:Math.round(l.t*100)/100}))}))}catch{}sendFlight()}Snd.end(S.score);purse.dust+=earned();bank();if(S.won.length)$('wonB').innerHTML=S.won.map(wonRow).join('');$('waitB').innerHTML=waits()}$('toLobby').onclick=lobby;
+  if(pay){S.paid=true;logDay(S.score,S.d);countGame(S.score,S.log);S.won=awards();try{localStorage.setItem('rare-today',JSON.stringify({d:S.d||today(),km:S.score,k:S.log.filter(l=>l.name).map(l=>l.k),a:S.log.map((l,i)=>({q:QS[S.qs[i]].q,a:l.name?l.say||l.name:'',p:l.pts,k:l.k}))}))}catch{}if(LIVE&&!S.extra){try{localStorage.setItem('rare-fly',JSON.stringify({d:S.d||today(),a:S.log.map((l,i)=>({q:QS[S.qs[i]].q,a:l.name?l.say||l.name:'',n:l.name,p:l.pts,k:l.k,t:Math.round(l.t*100)/100}))}))}catch{}sendFlight()}Snd.end(S.score);purse.dust+=earned();bank();if(S.won.length)$('wonB').innerHTML=S.won.map(wonRow).join('');$('waitB').innerHTML=waits()}$('toLobby').onclick=lobby;
   $('copy').onclick=async()=>{const t=`אסטרה, טיסה מספר ${fmt(flightNo(S.d||today()))} 🚀\nהגעתי עד ${p}: ${fmt(S.score)} ק״מ\n${S.log.map(l=>l.name?TIERS[l.k].e:'⬛').join('')}${LIVE&&/^http/.test(location.protocol)?`\n${location.origin}${location.pathname}`:''}`;
    try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק'}catch{$('copy').textContent='לא הצלחתי להעתיק'}};
   if($('missC'))$('missC').onclick=async()=>{try{await navigator.clipboard.writeText('תשובות שהמשחק לא הכיר:\n'+lost().map(x=>topic(x[0])+': '+x[1]).join('\n'));localStorage.removeItem('rare-miss');$('missC').textContent='הועתק'}catch{$('missC').textContent='לא הצלחתי להעתיק'}};
