@@ -1048,7 +1048,7 @@ const Snd=(()=>{
 })();
 
 // ---------- stardust and the hangar ----------
-const SHIPS=[{id:'classic',name:'הקלאסית',cost:0},{id:'pencil',name:'העיפרון',cost:100,g:1},{id:'carrot',name:'הגזר',cost:150,g:1},{id:'icecream',name:'הגלידה',cost:300,g:1},{id:'shuttle',name:'המעבורת',cost:400,g:2},{id:'duck',name:'ברווז הגומי',cost:600,g:2},{id:'ufo',name:'הצלחת',cost:800,g:2},{id:'shark',name:'הכריש',cost:1100,g:3},{id:'sheep',name:'ספינת הכבשה',cost:1500,g:3},{id:'robot',name:'הרובוט',cost:2000,g:3},{id:'gold',name:'הזהב המלכותי',cost:3000,g:3}];
+const SHIPS=[{id:'classic',name:'הקלאסית',cost:0},{id:'pencil',name:'העיפרון',cost:100,g:1},{id:'paper',name:'מטוס הנייר',cost:120,g:1},{id:'carrot',name:'הגזר',cost:150,g:1},{id:'icecream',name:'הגלידה',cost:300,g:1},{id:'shuttle',name:'המעבורת',cost:400,g:2},{id:'duck',name:'ברווז הגומי',cost:600,g:2},{id:'cactus',name:'הקקטוס',cost:700,g:2},{id:'ufo',name:'הצלחת',cost:1200,g:3},{id:'shark',name:'הכריש',cost:1100,g:3},{id:'sheep',name:'ספינת הכבשה',cost:1500,g:3},{id:'robot',name:'הרובוט',cost:2000,g:3},{id:'gold',name:'הזהב המלכותי',cost:3000,g:3}];
 // What comes out of the engine. pal: flame from edge to core; kind: how it is drawn; sp: little pictures that fly out
 const pixels=(rows,key)=>{const r=rows.split('|'),c=document.createElement('canvas');c.width=Math.max(...r.map(x=>x.length));c.height=r.length;const g=c.getContext('2d');r.forEach((l,y)=>[...l].forEach((k,x)=>{if(key[k]){g.fillStyle=key[k];g.fillRect(x,y,1,1)}}));return c};
 const bub=(a,b)=>pixels('..aaa..|.a...a.|a.w...a|a.....a|a....ba|.a..ba.|..aaa..',{a,b,w:'#fff'}),heart=(a,b)=>pixels('.aa.aa.|awaaaaa|aaaaaab|aaaaaab|.aaaab.|..aab..|...b...',{a,b,w:'#fff'}),note=a=>pixels('...aaaa|...aaaa|...a..a|...a..a|.aaa.aa|aaaaaaa|.aa..a.',{a}),corn=pixels('..aaa...|.aaaaaa.|aabaaaab|aaaaabaa|.aabaaa.|..aaccb.|...cc...',{a:'#fff6d8',b:'#ffe08a',c:'#e8a02a'});
@@ -1080,7 +1080,8 @@ const GRADE=['','רגיל','נדיר','מיוחד'];let peek=0; // peek: weeks a
 const ILF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});let ILN=-1,ILP={};
 function il(){const n=Math.floor((Date.now()+SKEW)/1000);if(n!==ILN){ILN=n;for(const x of ILF.formatToParts(n*1000))ILP[x.type]=+x.value}return ILP}
 const today=()=>{const p=il();return Math.round(Date.UTC(p.year,p.month-1,p.day)/864e5)},weekNo=()=>Math.floor((today()-3)/7)+peek;
-function stock(items,salt){ // within a grade every item gets its week before any comes back
+const PICK={2972:['pencil','duck','sheep'],2973:['paper','cactus','ufo']}; // weeks chosen by hand
+function stock(items,salt){const pk=items===SHIPS&&PICK[weekNo()];if(pk)return pk.map(id=>items.find(x=>x.id===id)); // within a grade every item gets its week before any comes back
  const order=(n,c,k)=>{const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const h=Math.sin((c+1)*78.233+i*12.9898+k*37.719+salt*5.17)*43758.5453,j=Math.floor((h-Math.floor(h))*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  return[1,2,3].map(k=>{const l=items.filter(x=>x.g===k),n=l.length,w=weekNo(),c=Math.floor(w/n),now=order(n,c,k),before=order(n,c-1,k);if(now[0]===before[n-1])[now[0],now[1]]=[now[1],now[0]];return l[now[w%n]]})}
 const ENGINES=Object.entries(FIRES).map(([id,x])=>({id,...x}));
@@ -1794,6 +1795,17 @@ function build3D(){
  const dot=c=>new T.MeshBasicMaterial({color:c}),fanny=(q,y=.1)=>add(q,new T.CylinderGeometry(.32,.44,.22,24),grey,0,y);
  make('pencil',q=>{const y=mat('#ffc928'),y2=mat('#f0a81a');fanny(q);add(q,new T.CylinderGeometry(.44,.44,.34,28),mat('#ff7f9f'),0,.38);add(q,new T.CylinderGeometry(.47,.47,.26,28),mat('#c3ccdf',{metalness:.3}),0,.68);
   add(q,new T.CylinderGeometry(.46,.46,1.35,6),y,0,1.48).rotation.y=Math.PI/6;for(const x of [-.23,.23])add(q,box(.05,1.35,.05,.01),y2,x,1.48,.42);add(q,new T.ConeGeometry(.46,.8,28),mat('#f2cf9b'),0,2.55);add(q,new T.ConeGeometry(.17,.3,20),mat('#2b2f4a'),0,2.81);port(q,1.6,.4,.17);wings(q,mat('#ff4f66'),4,.4,.05,.85)});
+ make('paper',q=>{const w=mat('#ffffff',{roughness:.9}),b=mat('#dfe6fb',{roughness:.9}),sh=mat('#aab6dc',{roughness:.9}),kl=mat('#7f8dbb',{roughness:.9});
+  for(const m of [-1,1]){const a=new T.Shape();a.moveTo(0,3.1);a.lineTo(m*1.25,.62);a.lineTo(m*.52,.3);a.lineTo(m*.3,.62);a.lineTo(0,3);const h=add(q,slab(a,.07,.02),m<0?w:b);h.rotation.y=m*.12;
+   const c=new T.Shape();c.moveTo(0,3.05);c.lineTo(m*.34,.62);c.lineTo(m*.02,.3);c.lineTo(0,.3);add(q,slab(c,.07,.02),m<0?sh:kl,0,0,.05)}
+  add(q,new T.CylinderGeometry(.17,.24,.3,18),grey,0,.26,-.05)});
+ make('cactus',q=>{const g=mat('#46b85a'),d=mat('#2c8a48'),pot=mat('#d9774a'),rim=mat('#ee9360'),pk=mat('#ff6fb0'),k=dot('#14162e'),tube=(x,y0,y1,R)=>{add(q,new T.CylinderGeometry(R,R,y1-y0,20),g,x,(y0+y1)/2);bulb(q,R,g,x,y1,0);bulb(q,R,g,x,y0,0)};
+  fanny(q,.06);add(q,new T.CylinderGeometry(.6,.42,.55,28),pot,0,.42);add(q,new T.CylinderGeometry(.68,.68,.2,28),rim,0,.78);
+  tube(0,.9,2.35,.5);for(const x of [-.27,0,.27])add(q,box(.05,1.2,.05,.01),d,x,1.62-(x?0:.28),x?.42:.49).scale.y=x?1:.5;
+  tube(-.95,1.45,1.95,.2);tube(.95,1.75,2.3,.2);for(const [m,y] of [[-1,1.42],[1,1.72]]){const a=add(q,new T.CylinderGeometry(.19,.19,.6,16),g,m*.68,y);a.rotation.z=Math.PI/2}
+  for(const m of [-1,1]){bulb(q,.09,k,m*.2,2.12,.45);bulb(q,.03,dot('#ffffff'),m*.2-.03,2.16,.53)}add(q,box(.2,.05,.05,.01),k,0,1.9,.5);for(const m of [-1,1])bulb(q,.07,pk,m*.34,1.95,.38);
+  for(const [x,y,z] of [[-.4,1.35,.34],[.4,1.45,.34],[-.15,1.2,.48],[.16,1.05,.48],[-.95,1.85,.2],[.95,2.15,.2],[.42,2.45,.28],[-.42,2.5,.28]])bulb(q,.045,dot('#f4ffe0'),x,y,z);
+  for(let i=0;i<6;i++){const t=i/6*6.283;bulb(q,.14,pk,Math.sin(t)*.19,2.92,Math.cos(t)*.19)}bulb(q,.12,mat('#ffe14d'),0,3,.04)});
  make('icecream',q=>{const w=mat('#e0a052'),w2=mat('#b87428');fanny(q);add(q,new T.CylinderGeometry(.62,.2,1.35,28),w,0,.85);for(let i=0;i<7;i++)add(q,new T.TorusGeometry(.24+i*.06,.022,6,28),w2,0,.3+i*.19).rotation.x=Math.PI/2;for(let i=0;i<8;i++){const t=i/8*6.283,l=add(q,new T.CylinderGeometry(.02,.02,1.42,5),w2,Math.sin(t)*.42,.86,Math.cos(t)*.42);l.rotation.set(Math.cos(t)*.3,0,-Math.sin(t)*.3)}
   bulb(q,.62,mat('#ff9bc8'),0,1.78,0);bulb(q,.5,mat('#a8f0cf'),-.12,2.32,.05);bulb(q,.36,mat('#fff3c9'),.1,2.74,.05);bulb(q,.13,mat('#e0284f'),.12,3.1,.1);for(const [x,y,c] of [[-.3,1.95,'#fff'],[.25,1.7,'#35e0ff'],[.1,2.05,'#ffd93b'],[-.2,2.45,'#ff5f86'],[.12,2.3,'#a35cff'],[-.05,1.6,'#5df08a']])bulb(q,.05,dot(c),x,y,.6)});
  make('duck',q=>{const y=mat('#ffd93b'),o=mat('#ff8a2b'),k=mat('#14162e',{roughness:.2});fanny(q,.14);bulb(q,.86,y,0,.95,0).scale.set(1,.82,.95);bulb(q,.58,y,0,2.1,.08);for(const m of [-1,1]){const z=bulb(q,.42,mat('#f7c21f'),m*.82,1.05,.1);z.scale.set(.35,.8,1);add(q,box(.36,.24,.1,.05),k,m*.23,2.2,.6)}add(q,box(.2,.06,.08,.02),k,0,2.24,.62);
