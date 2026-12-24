@@ -936,7 +936,6 @@ const Snd=(()=>{
   second(m){if(ok())tone(m>1.8?880:660,.04,{v:.11})},
   power(){if(ok()){noise(.12,{f:5000,v:.2});tone(60,.5,{to:950,type:'sawtooth',v:.1});run([60,64,67,72],.07,.16,{v:.1,at:.35})}},
   tick(p){const n=performance.now();if(!ok()||n-lastTick<62)return;lastTick=n;const f=260*Math.pow(2,p*1.7);tone(f,.05,{v:.11});tone(f*2,.025,{v:.07})},
-  snow(){if(!ok())return;noise(1.35,{f:2600,type:'highpass',v:.12,a:.01,hold:.9});noise(1.3,{f:900,type:'bandpass',q:.6,v:.1,a:.01,hold:.9});tone(70,.12,{to:40,type:'triangle',v:.25});tone(1900,.07,{to:120,v:.05,at:1.33})},
   cough(){if(ok()){noise(.13,{f:420,to:90,v:.5});tone(95,.12,{to:38,type:'sawtooth',v:.22})}},
   boom(k,z=1){if(!ok()||!k)return;const v=Math.min(.5,(.11+k*.065)*z);noise(.4+k*.2,{f:500+k*260,to:70,v,a:.02});tone(130,.35+k*.13,{to:28,type:'triangle',v:Math.min(.8,v*1.3)});if(k>3)noise(.9,{f:3000,to:500,type:'bandpass',v:.07,at:.03,a:.05})},
   tier(k){if(!ok())return;[()=>run([48,44,41],.13,.16,{v:.15,type:'sawtooth'}),()=>run([60,64],.08,.12,{v:.14}),()=>run([60,64,67],.075,.15,{v:.14}),()=>run([60,65,69,72],.07,.18,{v:.14}),()=>run([60,64,67,72,76],.065,.22,{v:.14}),()=>{run([57,60,64,67,72,76,79,84],.055,.3,{v:.13});run([69,76,81],.0,.9,{type:'triangle',v:.12,at:.46,vib:[6,7]})}][k]()},
@@ -1458,7 +1457,7 @@ const room=(()=>{
  // a touched screen loses its signal: black, white and grey snow, a bright bar rolling down, and at the end the picture snaps back
  const SNOW=1500,GREY=['#0b0b0d','#2a2a2e','#55555b','#8b8b92','#c4c4ca','#ffffff'],lost=new Map();let held=null;
  const spot=e=>{if(dead||t0)return null;const x=e.clientX/RC,y=e.clientY/RC;return[M,...M.cells].findIndex(o=>x>=o.x-1&&x<o.x+M.w+1&&y>=o.y-1&&y<o.y+M.h+1)};
- const zap=i=>{if(i==null||i<0)return;const n=performance.now(),was=lost.get(i);lost.set(i,n);if(!was||n-was>300)Snd.snow()};
+ const zap=i=>{if(i==null||i<0)return;lost.set(i,performance.now())};
  function snow(o,i,n){const at=lost.get(i);if(at==null)return;if(held===i)lost.set(i,n);const e=n-lost.get(i);if(e>SNOW){lost.delete(i);return}
   const {x,y}=o,w=M.w,h=M.h,left=SNOW-e;if(left<190){b('#0b0b0d',x,y,w,h);const k=left/190;b('#ffffff',x+w*(1-k)/2,y+Math.floor(h/2),Math.max(1,w*k),1);return}
   const bar=Math.floor(n/45)%(h+9)-5,tear=Math.random()<.3?Math.floor(Math.random()*h):-9;for(let j=0;j<h;j++){const lift=(j>=bar&&j<bar+4?1.7:0)+(j===tear?2.5:0);for(let k=0;k<w;k++)b(GREY[Math.max(0,Math.min(5,Math.floor(Math.pow(Math.random(),1.15)*6+lift-(j%2?.5:0))))],x+k,y+j,1,1)}}
