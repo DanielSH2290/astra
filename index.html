@@ -128,10 +128,12 @@ p{margin:4px 0 8px}
 <div id="auth" role="dialog" aria-modal="true" aria-labelledby="authT" hidden>
  <h2 id="authT">הצטרפות לצוות</h2>
  <div class="coach"><div class="face" aria-hidden="true"></div><p>עם חשבון, השם, אבק הכוכבים והחלליות שלך נשמרים ועוברים איתך לכל מכשיר.</p></div>
+ <p class="note" id="authN" hidden></p>
  <button class="go wide" id="aG">המשך עם Google</button>
- <button class="go wide" id="aA">המשך עם Apple</button>
+ <button class="go wide" id="aA" hidden>המשך עם Apple</button>
  <p class="msg" id="authM" role="status"></p>
- <button class="quiet" id="aX">המשך בלי חשבון (גרסת ניסיון)</button>
+ <button class="quiet" id="aX">המשך בלי חשבון</button>
+ <p class="note pol"><a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
 </div>
 <div id="who" role="dialog" aria-modal="true" aria-labelledby="whoT" hidden><form id="whoF">
  <h2 id="whoT">איך לקרוא לך?</h2>
@@ -159,7 +161,9 @@ p{margin:4px 0 8px}
  <div class="opt"><span>רעידות והבזקים</span><button class="go tog" id="tShake"></button></div>
  <div class="opt"><span>פסי מסך ישן</span><button class="go tog" id="tLines"></button></div>
  <div class="opt" id="optN"><span id="nameN"></span><button class="go" id="tName"></button></div><p class="note" id="nameM" role="status"></p>
+ <div class="opt" id="optA" hidden><span id="accN"></span><button class="go" id="accB"></button></div><p class="note" id="accM" role="status"></p>
  <button class="go wide" id="tTut">הצג הדרכה</button>
+ <p class="note pol"><a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
 </div>
 <div id="shop" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden>
  <header><h2 id="shopT">האנגר</h2><span class="purse num"><s class="ic sdust"></s> <span class="dust">0</span></span><button class="go" id="shopX">חזרה</button></header>
@@ -291,7 +295,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 .bl{display:grid;grid-template-columns:2em 44px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:52px;padding:2px 8px;border-top:4px dotted var(--low);font-size:23px}.bl i{font-style:normal;font-weight:700;color:#98a3ea;text-align:center}.bl img.s{width:44px;height:60px;margin:-6px 0;image-rendering:pixelated;object-fit:contain}.bl span{overflow-wrap:anywhere}.bl b{color:#ffd93b;white-space:nowrap}.bl .emo{width:22px;height:22px;object-fit:contain;vertical-align:-4px;margin-inline-start:6px}.bl.me{background:#1d3a4a;border-top-color:#5df08a}.bl.me>span{color:#5df08a}.bl.far{margin-top:14px;border:4px solid #5df08a}
 #bdN{margin:0 0 10px;line-height:1.35}#bdN b{color:#ffd93b;font-weight:500}#bdN .num{text-shadow:none}
 .cups{display:grid;grid-template-columns:4.2em repeat(3,1fr);gap:6px;margin:0 0 10px;padding:10px 8px;background:#0b0d2e;border:4px solid #3d438f;align-items:center;text-align:center;font-size:20px}.cups>b{text-align:start;font-size:22px}.cups>span{color:#aeb7f2}.cups>div{line-height:1}.cups img{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 2px}.cups .no{opacity:.45}.cups em{font-style:normal;font-weight:700;color:#ffd93b;font-size:22px}
-#set{position:fixed;inset:0;z-index:30;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(16px,calc(50% - 260px)) 28px}#set[hidden]{display:none}
+#set{position:fixed;inset:0;z-index:30;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(16px,calc(50% - 260px)) 28px}#set[hidden]{display:none}#optA[hidden],#aA[hidden]{display:none}#accN{overflow:hidden;text-overflow:ellipsis;min-width:0}#accN small{display:block;font-size:19px;color:#a9b2ea;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}#accB{min-height:48px;font-size:22px;padding:0 12px;white-space:nowrap}.pol{text-align:center;margin-top:18px}.pol a{color:#a9b2ea}#authL{background:#ffd93b;color:#12143f}#endG{display:block;margin:12px auto 0;min-height:44px;font-size:21px}
 #set header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}#set h2{font-size:40px;color:#ffd93b}#setX{min-height:48px;font-size:22px;padding:0 16px;--c:#98a3ea}
 #set .note{min-height:24px;margin:0 0 4px}
 .opt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:12px 0;border-top:4px dotted #3d438f;font-size:25px}
@@ -513,7 +517,7 @@ function applyReal(rows){if(!Array.isArray(rows))return;for(const x of QS){const
 try{applyReal(JSON.parse(localStorage.getItem('rare-real')))}catch{}
 // The server. The key is the public one: it may only call the two survey functions. Inside claude.ai pages cannot reach it, so there it stays off.
 const SERVER=window.claude?null:{url:'https://fegpgwepnnihomtdaabo.supabase.co',key:'sb_publishable_srdf14BBQ9BdNx19NtPUHg_6Isu_CBl'};
-async function rpc(fn,body={},wait=9000){if(!SERVER)throw Error('off');const c=new AbortController(),t=setTimeout(()=>c.abort(),wait);try{const r=await fetch(`${SERVER.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SERVER.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});if(!r.ok)throw Error(r.status);if(r.status===204)return null;return await r.json()}finally{clearTimeout(t)}}
+async function rpc(fn,body={},wait=9000,token=''){if(!SERVER)throw Error('off');const c=new AbortController(),t=setTimeout(()=>c.abort(),wait);try{const r=await fetch(`${SERVER.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SERVER.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:c.signal});if(!r.ok)throw Error(r.status);if(r.status===204)return null;return await r.json()}finally{clearTimeout(t)}}
 const near=(a,b)=>{ // at most one letter added, removed or changed
  if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
  let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;
@@ -801,14 +805,14 @@ function rude(v){const t=plain(v),d=t.replace(/(^| )[0-9]+(?= |$)/g,'$1').trim()
 // the server holds the owner's own list of blocked words; without a connection the built-in list decides alone
 async function banned(v){if(rude(v))return true;try{return await rpc('is_clean',{p_text:v},2500)===false}catch{return false}}
 if(rude(NAME))NAME='';
-// ---------- sign-in. AUTH stays null until a server is connected; then it is {google(), apple()} and each resolves to an account ----------
-const AUTH=null;let afterAuth=null;
-function signIn(then){afterAuth=then;$('authM').textContent='';$('auth').hidden=false;$('aG').focus()}
+// ---------- sign-in. AUTH is null in the test copy, which has no server ----------
+const AUTH=SERVER?{google}:null;let afterAuth=null;
+function signIn(then,from=''){afterAuth=then;authFrom=from;$('aX').textContent=from?'ביטול':'המשך בלי חשבון';$('authM').textContent='';$('auth').hidden=false;$('aG').focus()}
 const signedIn=()=>{$('auth').hidden=true;const f=afterAuth;afterAuth=null;f?.()};
 for(const [id,k,n] of [['aG','google','Google'],['aA','apple','Apple']])$(id).onclick=async()=>{
- if(!AUTH){Snd.bad();$('authM').textContent=`הכניסה עם ${n} עוד לא מחוברת. היא תעבוד כשהמשחק יעבור לאתר משלו.`;return}
- Snd.click();try{await AUTH[k]();signedIn()}catch{$('authM').textContent='הכניסה לא הצליחה. נסה שוב.'}};
-$('aX').onclick=()=>{Snd.click();signedIn()};
+ if(!AUTH){Snd.bad();$('authM').textContent=`הכניסה עם ${n} עובדת באתר. זה עותק בדיקה.`;return}
+ Snd.click();try{await AUTH[k]();signedIn()}catch(e){if(e.message!=='told')$('authM').textContent='הכניסה לא הצליחה. נסה שוב.'}};
+$('aX').onclick=()=>{Snd.click();if(authFrom){$('auth').hidden=true;afterAuth=null;$(authFrom)?.focus()}else signedIn()};let authFrom='';
 let sure='';
 const RENAME=1000;let renaming=false;
 function askName(then,again=false){if(NAME&&!again){then?.();return}sure='';renaming=again;$('whoT').textContent=again?'שם חדש':'איך לקרוא לך?';$('whoX').hidden=!again;$('whoP').innerHTML=again?`השם החדש יעלה <b>${fmt(RENAME)} אבק כוכבים</b>. יש לך ${fmt(purse.dust)}.`:`זה השם שכולם יראו. <b>שינוי אחר כך יעלה ${fmt(RENAME)} אבק כוכבים</b>, אז כדאי לחשוב טוב.`;$('whoS').textContent='זה השם שלי';afterName=then;$('whoI').value=NAME;$('whoM').textContent='';$('who').hidden=false;$('whoI').focus()}
@@ -842,7 +846,7 @@ let setFrom=null;
 $('whoX').onclick=()=>{Snd.click();$('who').hidden=true;afterName=null;$('tName').focus()};
 function nameRow(){$('optN').hidden=!NAME;$('nameN').textContent=NAME;$('tName').innerHTML=`שנה שם <s class="ic sdust"></s>${fmt(RENAME)}`;const miss=RENAME-purse.dust;$('tName').disabled=miss>0;$('nameM').textContent=NAME&&miss>0?`כדי לשנות שם חסרים לך עוד ${fmt(miss)} אבק כוכבים.`:''}
 $('tName').onclick=()=>{Snd.click();askName(()=>{nameRow();if(S.view==='end'&&entered)$('step').textContent=NAME;$('tName').focus()},true)};
-function openSet(e){nameRow();e?.stopPropagation();Snd.click();setFrom=document.activeElement;const mid=S.on&&!S.tut&&S.view==='ask';$('setM').textContent=mid?'שים לב: השעון של השאלה ממשיך לרוץ.':'';
+function openSet(e){nameRow();accRow();e?.stopPropagation();Snd.click();setFrom=document.activeElement;const mid=S.on&&!S.tut&&S.view==='ask';$('setM').textContent=mid?'שים לב: השעון של השאלה ממשיך לרוץ.':'';
  $('tTut').textContent=S.on&&!S.tut&&S.log.length&&S.view!=='end'?'הצג הדרכה (המשחק יחכה לך)':'הצג הדרכה';$('tTut').disabled=flying;$('set').hidden=false;$('setX').focus()}
 function closeSet(){Snd.click();$('set').hidden=true;setFrom?.focus?.()}
 function initCfg(){setTimeout(gift,400);
@@ -1167,7 +1171,7 @@ function medal(a,l){if(a.cup!=null)return cupPic(a.cup,l>0);const key=a.id+l;if(
 // what was reached since the last look; the very first look only takes stock, without a parade
 function awards(){const first=!WON,got=[];WON=WON||{};for(const a of ACH){const l=Math.max(level(a),earnedLv(a));if(l>level(a)){WON[a.id]=l;if(!first||ST.games<2)got.push([a,l])}}try{localStorage.setItem('rare-ach',JSON.stringify(WON))}catch{}return got}
 const wonRow=([a,l])=>`<div class="won"><img alt="" src="${medal(a,l)}"><div><small>הישג חדש!</small><b>${a.n}</b><span>${a.t(a.to[l-1])}</span></div></div>`;
-let toastT=0;function toast(list){if(!list.length)return;let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.innerHTML=list.slice(0,2).map(wonRow).join('');e.classList.add('on');Snd.tier(4);clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3600)}
+let toastT=0;function toast(list,html){if(!html&&!list.length)return;let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.innerHTML=html||list.slice(0,2).map(wonRow).join('');e.classList.add('on');Snd.tier(4);clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3600)}
 function achList(){const all=ACH.filter(a=>!a.soon),have=all.reduce((n,a)=>n+level(a),0),of=all.reduce((n,a)=>n+a.to.length,0);
  return `<h3 class="sec">הישגים <span class="num">${have}/${of}</span></h3><div class="cups"><b>גביעים</b>${CUPN.map(n=>`<span>מקום ${n}</span>`).join('')}${CUPP.map(([k,adj])=>`<b>${adj}</b>${[0,1,2].map(i=>{const v=ST.cups?.[k]?.[i]|0;return`<div class="${v?'':'no'}"><img alt="" src="${cupPic(i,v>0)}"><em class="num" dir="ltr">×${fmt(v)}</em></div>`}).join('')}`).join('')}</div><div class="ach">${ACH.filter(a=>a.cup==null).map(a=>{const l=level(a),end=l===a.to.length,x=a.to[Math.min(l,a.to.length-1)],v=Math.min(x,Math.max(0,a.v()));
   return `<div class="${l?'':'dim'}"><img alt="" src="${medal(a,l)}"><div><b>${a.n}</b><span>${end?'השלמת את כל הרמות!':a.t(x)}</span>${a.soon?'<em>ייפתח עם טבלת המובילים</em>':`<i><u style="width:${end?100:v/x*100}%;--k:${MC[Math.min(l,a.to.length-1)]}"></u></i><em class="num" dir="ltr">${end?fmt(a.v()):`${fmt(v)} / ${fmt(x)}`}</em>`}</div><p aria-label="רמה ${l} מתוך ${a.to.length}">${a.to.map((_,i)=>`<s style="--k:${i<l?MC[i]:'#2f3570'}"></s>`).join('')}</p></div>`}).join('')}</div>`}
@@ -1594,13 +1598,77 @@ function draw(){
   $('copy').onclick=async()=>{const t=`אסטרה, טיסה מספר ${fmt(flightNo(S.d||today()))} 🚀\nהגעתי עד ${p}: ${fmt(S.score)} ק״מ\n${S.log.map(l=>l.name?TIERS[l.k].e:'⬛').join('')}${LIVE&&/^http/.test(location.protocol)?`\n${location.origin}${location.pathname}`:''}`;
    try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק'}catch{$('copy').textContent='לא הצלחתי להעתיק'}};
   if($('missC'))$('missC').onclick=async()=>{try{await navigator.clipboard.writeText('תשובות שהמשחק לא הכיר:\n'+lost().map(x=>topic(x[0])+': '+x[1]).join('\n'));localStorage.removeItem('rare-miss');$('missC').textContent='הועתק'}catch{$('missC').textContent='לא הצלחתי להעתיק'}};
-  $('endSq').onclick=openSquad;$('endBd').onclick=openBoard;
+  $('endSq').onclick=openSquad;$('endBd').onclick=openBoard;if(SERVER&&!ACC){const e=document.createElement('button');e.className='quiet';e.id='endG';e.textContent='לשמור את ההתקדמות עם Google';e.onclick=()=>{Snd.click();signIn(()=>{},'endG')};panel.append(e)}
   if($('again'))$('again').onclick=()=>{Snd.click();S={...fresh(),extra:true};draw()};
  }
  panel.scrollTop=0;
 }
 function done(o){const say=o?SAY||o.name:'';if(o&&o!==TEST_HIT){report(QS[S.qs[S.i]].q,o.name,'game');flush()}o?Snd.send():Snd.skip();const t=secs(),b=o?rarity(o.pct):0,m=live(),pts=Math.round(b*m);S.log.push({name:o?o.name:'',say,pts,b,m,t,k:o?tierOf(o.pct):0});countAnswer(o,S.log[S.i],QS[S.qs[S.i]].q);const A0=S.score;S.score+=pts;S.draft='';S.view='result';clearInterval(clock);panelH=panel.offsetHeight;if(pts&&!still)launch(S.log[S.i],A0);else draw();keep()}
 const start=d=>{awards();setTimeout(()=>{ready=true},0);if(okPurse(d?.purse)){purse=d.purse;three?.use(purse.ship);bank()}if(d&&d.v===4&&Array.isArray(d.log)&&Array.isArray(d.qs)&&d.qs.length===5&&d.qs.every(i=>QS[i])&&d.i<5&&!d.tut)S=d;if(S.on)enter(true);draw()};
+
+// ---------- the account: Google says who it is, the server keeps one record per person, and every device follows it ----------
+// The game itself goes on writing to this device as always. Every few seconds the record on the device is compared with the last one
+// both sides agreed on (rare-base), and whatever changed is sent. When another device was there first, the two are merged
+const get=k=>{try{return JSON.parse(localStorage.getItem('rare-'+k))}catch{return null}},put=(k,v)=>{try{v==null?localStorage.removeItem('rare-'+k):localStorage.setItem('rare-'+k,typeof v==='string'?v:JSON.stringify(v))}catch{}};
+const SAVED=['purse','ach','stats','streak','days','today'],obj=v=>v&&typeof v==='object'&&!Array.isArray(v),okTok=v=>obj(v)&&typeof v.a==='string'&&typeof v.r==='string'&&Number.isFinite(v.x);
+let ACC=SERVER?get('auth'):null,PACT=SERVER?get('base'):null,syncing=null,due=false;if(!okTok(ACC))ACC=null;if(!obj(PACT)||!Number.isFinite(PACT.rev)||!obj(PACT.save))PACT=null;
+const canon=v=>Array.isArray(v)?`[${v.map(canon)}]`:obj(v)?`{${Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k]))}}`:JSON.stringify(v);
+function record(){const o={};for(const k of SAVED){const v=get(k);if(obj(v))o[k]=v}try{const n=localStorage.getItem('rare-name');if(n)o.name=n}catch{}const w=get('crews')?.slots|0;if(w>SQ_FREE)o.slots=w;return o}
+function restore(o){for(const k of SAVED)put(k,obj(o[k])?o[k]:null);put('name',typeof o.name==='string'?cleanName(o.name)||null:null);const c=get('crews')||{i:0,list:[],d:0};put('crews',{...c,slots:Math.max(SQ_FREE,Math.min(SQ_MAX,o.slots|0))});if(o.name||o.stats?.games)put('tut','1');put('season','1')}
+// b: the last agreed record, l: this device, s: the server
+function merge(b,l,s){const n=v=>Number.isFinite(v)?v:0,o={...s},near=(k,m)=>{if(obj(l[k])&&obj(s[k]))o[k]=m(obj(b[k])?b[k]:s[k],l[k],s[k]);else if(l[k]!==undefined&&s[k]===undefined)o[k]=l[k]},pick=(b,l,s)=>l!==undefined&&canon(l)!==canon(b)?l:s!==undefined?s:l,add=(b,l,s)=>Math.max(0,n(s)+n(l)-n(b)),all=(l,s)=>[...new Set([...(s||[]),...(l||[])])];
+ near('purse',(b,l,s)=>({...s,dust:add(b.dust,l.dust,s.dust),own:all(l.own,s.own),fires:all(l.fires,s.fires),ship:pick(b.ship,l.ship,s.ship),fire:pick(b.fire,l.fire,s.fire)}));
+ near('ach',(b,l,s)=>{const r={...s};for(const k in l)r[k]=Math.max(n(r[k]),n(l[k]));return r});
+ near('stats',(b,l,s)=>{const r={...s,...l};for(const k of ['km','games','skip','sec','clean'])if(k in l||k in s)r[k]=add(b[k],l[k],s[k]);for(const k of ['best','dayTop','weekTop'])if(k in l||k in s)r[k]=Math.max(n(l[k]),n(s[k]));if(Array.isArray(l.k)&&Array.isArray(s.k))r.k=l.k.map((v,i)=>add(b.k?.[i],v,s.k[i]));r.d=Math.min(l.d||1e9,s.d||1e9);r.top=!l.top?s.top:!s.top||l.top.p<s.top.p?l.top:s.top;if(s.cups)r.cups=s.cups;return r});
+ near('streak',(b,l,s)=>{const w=n(l.d)>n(s.d)||(l.d===s.d&&l.n>s.n)?l:s;return{...w,best:Math.max(n(l.best),n(s.best))}});
+ near('days',(b,l,s)=>({...s,...l}));near('today',(b,l,s)=>n(l.d)>n(s.d)?l:s);
+ const nm=pick(b.name,l.name,s.name);if(nm)o.name=nm;const w=Math.max(n(l.slots),n(s.slots));if(w)o.slots=w;return o}
+const agreed=(rev,save)=>{PACT={rev,save,u:ACC?.u};put('base',PACT)};
+async function authPost(kind,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(`${SERVER.url}/auth/v1/${kind}`,{method:'POST',headers:{apikey:SERVER.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const keepTok=v=>{if(typeof v?.access_token!=='string'||typeof v.refresh_token!=='string')throw Error('bad');ACC={a:v.access_token,r:v.refresh_token,x:Date.now()+(v.expires_in||3600)*1000,m:v.user?.email||ACC?.m||'',u:v.user?.id||ACC?.u||''};put('auth',ACC)};
+const alone=f=>navigator.locks?.request?navigator.locks.request('rare-auth',f):f(); // two open tabs must not renew the same pass at once
+async function token(){if(!ACC)throw Error('out');if(ACC.x-Date.now()>60000)return ACC.a;return alone(async()=>{const v=get('auth');if(!okTok(v)){ACC=null;throw Error('out')}ACC=v;if(ACC.x-Date.now()>60000)return ACC.a;
+ try{keepTok(await authPost('token?grant_type=refresh_token',{refresh_token:ACC.r}))}catch(e){if(/^40[0134]$/.test(e.message)){ACC=null;put('auth',null)}throw e}return ACC.a})}
+const mine4=async(fn,body)=>{const t=await token();try{return await rpc(fn,body,12000,t)}catch(e){if(e.message==='401'&&ACC){ACC.x=0;put('auth',ACC);return rpc(fn,body,12000,await token())}throw e}};
+// Google refuses to open inside the browsers of some apps
+const boxed=()=>/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function google(){if(boxed()){$('authM').textContent='גוגל לא נפתחת מתוך האפליקציה הזאת. פתח את המשחק ב־Safari או ב־Chrome ונסה שוב.';throw Error('told')}
+ const v=b64(crypto.getRandomValues(new Uint8Array(48))),h=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));localStorage.setItem('rare-pkce',v);
+ $('authM').textContent='עובר לגוגל…';location.assign(`${SERVER.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin+location.pathname.replace(/index\.html$/,''))}&code_challenge=${h}&code_challenge_method=s256&prompt=select_account`);return new Promise(()=>{})}
+const say2=t=>toast([],`<div class="won"><div><p>${t}</p></div></div>`);
+// a reload is the simplest way to make the whole game believe the new record
+const swap=(rev,save,player,own)=>{if(player)put('id',player);restore(own||save);agreed(rev,save);ready=false;ACC&&put('auth',ACC);swapped=true;location.reload()};let swapped=false;
+async function link(){const l=record(),v=await mine4('link_account',{p_player:playerId(),p_save:l});if(!obj(v)||!Number.isFinite(v.rev)||!obj(v.save))throw Error('bad');
+ if(v.player===playerId()){if(v.fresh){agreed(v.rev,v.save);say2('מחובר! ההתקדמות שלך נשמרת בחשבון.');return}swap(v.rev,v.save,null,merge(v.save,l,v.save));return}
+ const has=!v.fresh&&((l.stats?.games|0)>0||(l.purse?.dust|0)>0||(l.purse?.own?.length|0)>1);
+ if(has&&!await choose(v.save,l)){drop();return}
+ put('guest',{id:playerId(),...l});for(const k of ['today','live','fly','crews','daily','asked','queue','miss','inv'])put(k,null);put('hello','1');swap(v.rev,v.save,v.player)}
+function choose(s,l){return new Promise(done=>{const line=o=>`${fmt(o.purse?.dust|0)} אבק, ${fmt(o.stats?.games|0)} טיסות`;$('auth').hidden=false;$('aG').hidden=true;$('authT').textContent='כבר יש לך חשבון';$('authN').hidden=false;
+ $('authN').innerHTML=`<b>בחשבון:</b> ${line(s)}<br><b>במכשיר הזה:</b> ${line(l)}<br><br>אם תטען את החשבון, מה שעשית במכשיר הזה בלי חשבון לא יישמר.`;$('authM').textContent='';
+ const b=document.createElement('button');b.className='go wide';b.id='authL';b.textContent='טען את החשבון';$('aG').after(b);$('aX').textContent='ביטול, להישאר בלי חשבון';const end=v=>{Snd.click();$('auth').hidden=true;b.remove();$('aG').hidden=false;$('authN').hidden=true;$('authT').textContent='הצטרפות לצוות';$('aX').onclick=was;done(v)},was=$('aX').onclick;b.onclick=()=>end(true);$('aX').onclick=()=>end(false);b.focus()})}
+function drop(){ACC=PACT=null;put('auth',null);put('base',null);accRow()}
+const quietNow=()=>!entered&&!S.tut&&!['shop','set','squad','board','who','auth','rep'].some(k=>$(k)&&!$(k).hidden);
+function sync(pull){if(!SERVER||!ACC||swapped)return Promise.resolve(false);if(!PACT||PACT.u!==ACC.u)return !quietNow()?Promise.resolve(false):syncing??=link().then(()=>true).catch(()=>false).finally(()=>{syncing=null;accRow()});
+ return syncing??=(async()=>{const l=record(),moved=canon(l)!==canon(PACT.save);if(!moved&&!pull&&!due)return true;if(due&&!quietNow())return false;const open=PACT.sent,send=moved&&!due&&!open;if(send){PACT.sent=l;put('base',PACT)} // an unanswered save is asked about before a new one goes out
+  const v=await mine4('sync_account',{p_rev:PACT.rev,p_save:send?l:null});
+  if(v?.gone){PACT=null;put('base',null);await link();return true}if(!obj(v)||!Number.isFinite(v.rev))return false;
+  if(!v.save){due=false;if(send)agreed(v.rev,l);else if(open){delete PACT.sent;put('base',PACT)}return canon(record())===canon(PACT.save)}
+  if(PACT.sent&&canon(v.save)===canon(PACT.sent))agreed(PACT.rev,PACT.sent); // our own save did arrive, only its answer was lost
+  if(!quietNow()){due=true;return false} // another device was here first: wait for the lobby, then take both
+  due=false;const now=record(),m=merge(PACT.save,now,v.save);if(v.player!==playerId())put('today',null);if(canon(m)===canon(now)){agreed(v.rev,v.save);return canon(m)===canon(v.save)}swap(v.rev,v.save,v.player,m);return true})().catch(()=>false).finally(()=>{syncing=null})}
+async function signOut(){const M=$('accM');$('accB').disabled=true;M.textContent='שומר…';await sendFlight();let ok=false;for(let i=0;i<4&&!ok&&!swapped;i++)ok=await sync(true);$('accB').disabled=false;if(swapped)return;
+ if(!ok&&ACC){M.textContent=due?'יש התקדמות ממכשיר אחר. חזור ללובי, חכה רגע ונסה שוב.':'אין חיבור כרגע, ולכן אי אפשר לשמור ולהתנתק. נסה שוב.';Snd.bad();return}
+ const t=ACC?.a;swapped=true;ready=false;if(t)try{await fetch(`${SERVER.url}/auth/v1/logout?scope=local`,{method:'POST',headers:{apikey:SERVER.key,Authorization:'Bearer '+t},signal:AbortSignal.timeout?.(4000)})}catch{}
+ for(const k of [...SAVED,'name','crews','live','fly','daily','asked','queue','miss','inv','auth','base','id','guest','old'])put(k,null);location.reload()}
+let outSure=false;function accRow(){if(!SERVER)return;$('optA').hidden=false;const mid=S.on&&!S.tut&&['ask','result'].includes(S.view);$('accN').innerHTML=ACC?`החשבון שלך<small>${esc(ACC.m)}</small>`:'חשבון';$('accB').textContent=ACC?(outSure?'כן, להתנתק':'התנתק'):'התחבר עם Google';$('accB').disabled=mid;$('accM').textContent=mid?'אפשר להתחבר ולהתנתק אחרי שהטיסה נגמרת.':ACC?(outSure?'ההתקדמות נשמרת בחשבון. במכשיר הזה תתחיל מחדש עד שתתחבר שוב.':'ההתקדמות נשמרת לבד.'):PACT?'צריך להתחבר שוב כדי להמשיך לשמור.':'בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.'}
+function bootAcc(){if(!SERVER)return;$('accB').onclick=()=>{Snd.click();if(!ACC){signIn(()=>{},'accB');return}if(!outSure){outSure=true;accRow();return}outSure=false;signOut()};$('setX').addEventListener('click',()=>{outSure=false});
+ const u=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),code=u.get('code'),err=u.get('error')||h.get('error');
+ if(code||err){history.replaceState(null,'',location.pathname);let v=null;try{v=localStorage.getItem('rare-pkce');localStorage.removeItem('rare-pkce')}catch{}
+  if(err||!v){if(err!=='access_denied')say2('הכניסה עם Google לא הצליחה. נסה שוב.')}else authPost('token?grant_type=pkce',{auth_code:code,code_verifier:v}).then(x=>{keepTok(x);return sync(true)}).then(k=>{if(!k&&!swapped&&ACC)say2('התחברת, אבל אין חיבור לשרת. ננסה שוב לבד.')}).catch(()=>{Snd.bad();say2('הכניסה עם Google לא הצליחה. נסה שוב.')})}
+ else{if(get('hello')){put('hello',null);if(ACC)say2('ברוך שובך! טענו את ההתקדמות שלך.')}sync(true)}
+ addEventListener('storage',e=>{if(e.key==='rare-id'&&e.oldValue&&e.newValue!==e.oldValue){swapped=true;location.reload()}}); // another tab changed the account
+ setInterval(()=>{if(!document.hidden)sync(false)},4000);document.addEventListener('visibilitychange',()=>sync(!document.hidden));addEventListener('online',()=>sync(true))}
 
 // ---------- 3D: the rocket ----------
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,intro=$('intro');
@@ -1834,11 +1902,11 @@ const room=(()=>{
 })();
 let leaving=0;
 // a game in progress survives leaving the app, until midnight
-function keep(){const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,q:g.qs.map(i=>QS[i].q),s:g})):localStorage.removeItem('rare-live')}catch{}}
+function keep(){if(swapped)return;const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,q:g.qs.map(i=>QS[i].q),s:g})):localStorage.removeItem('rare-live')}catch{}}
 function away(){if(S.on&&!S.tut&&S.view==='ask'&&!$('game').inert&&S.away!==S.i){S.away=S.i;S.draft=$('answer')?.value||'';if($('msg'))$('msg').textContent=AWAY}keep()}
 function resume(){let v;try{v=JSON.parse(localStorage.getItem('rare-live'))}catch{}const d=v?.s;if(d&&Array.isArray(v.q)&&v.q.length===5){five();d.qs=v.q.map(t=>QS.findIndex(q=>q.q===t));v.v=QV}if(!d||v.d!==today()||(v.v||'')!==QV||d.v!==4||!['ask','result'].includes(d.view)||!Number.isFinite(d.score)||!Array.isArray(d.log)||!Array.isArray(d.qs)||d.qs.length!==5||!d.qs.every(i=>QS[i])||!(d.i>=0&&d.i<5)||(d.view==='result'&&!d.log[d.i]))return;S=d;left=true;if(S.view==='ask')S.away=S.i}
 function enter(now){
- if(entered)return;if(!NAME&&!now){signIn(()=>askName(()=>enter()));return}
+ if(entered)return;if(!NAME&&!now){const go=()=>askName(()=>enter());ACC?go():signIn(go);return}
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
  if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=intro.querySelector('.ttl span'),B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.'}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
  const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=setTimeout(()=>intro.remove(),now?0:460)};
@@ -1866,7 +1934,7 @@ try{three=build3D();$('stage').classList.add('has3d')}catch(e){three=null}
 $('begin').onclick=()=>enter();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,purse}));
 bank();
-resume();draw();showName();if(LIVE)sendFlight();if(INV)openSquad();
+resume();draw();showName();if(LIVE)sendFlight();if(INV)openSquad();bootAcc();
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 if(!ready){awards();setTimeout(()=>{ready=true},0)} // outside claude.ai nobody calls start
 }
