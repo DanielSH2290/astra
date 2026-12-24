@@ -1067,12 +1067,12 @@ const Snd=(()=>{
   send(){if(ok())run([60,67,72],.05,.09,{v:.15})},
   skip(){if(ok())tone(300,.28,{to:110,v:.14})},
   second(m){if(ok())tone(m>1.8?880:660,.04,{v:.11})},
-  // walking into the control room: air rushing in, the systems waking up one by one, a deep hit, a bright chord. The tune starts as it fades
+  // walking into the control room: air rushing in, the systems waking up one by one, and a wide soft chord. The tune starts as it fades
   enter(short){if(!C)return;const T=short?.45:1.25,t=C.currentTime;step=0;wait=nextT=t+(ok()?T+(short?.9:1.75):.1);if(!ok())return;
-   noise(T,{f:260,to:short?3200:5600,type:'bandpass',q:1.6,v:short?.13:.2,a:T*.96});tone(48,T,{to:short?150:220,type:'triangle',v:.22,a:T*.95});
+   noise(T,{f:260,to:short?3200:5600,type:'bandpass',q:1.6,v:short?.08:.12,a:T*.7});tone(48,T,{to:short?150:220,type:'triangle',v:.14,a:T*.7});
    if(!short){[62,69,74,65,72,77,81].forEach((n,i)=>tone(hz(n),.07,{v:.055+i*.006,at:.12+i*.14}));tone(hz(50),T,{to:hz(74),type:'sawtooth',v:.035,a:T*.8})}
-   const z=short?.55:1;tone(120,short?.5:1.1,{to:30,type:'triangle',v:.75*z,at:T});noise(short?.35:.9,{f:1500,to:80,v:.28*z,at:T,a:.006});noise(short?.5:1.5,{f:6500,to:2200,type:'highpass',v:.045*z,at:T,a:.02});
-   [38,50,57,60,64,69].slice(short?1:0).forEach((n,i)=>tone(hz(n),short?1.1:2.6,{type:i<2?'triangle':'sawtooth',v:(i<2?.19:.05)*z,at:T+i*.012,a:.02,hold:.35,vib:[4.4,hz(n)*.003]}));
+   const z=short?.55:1;
+   [38,50,57,60,64,69].slice(short?1:0).forEach((n,i)=>tone(hz(n),short?1.1:2.6,{type:i<2?'triangle':'sawtooth',v:(i<2?.19:.05)*z,at:T*.8+i*.03,a:.28,hold:.4,vib:[4.4,hz(n)*.003]}));
    [76,81,84,88].slice(0,short?2:4).forEach((n,i)=>tone(hz(n),.9,{type:'sine',v:.09*z,at:T+.1+i*.13,vib:[6,5]}))},
   power(){if(ok()){noise(.12,{f:5000,v:.2});tone(60,.5,{to:950,type:'sawtooth',v:.1});run([60,64,67,72],.07,.16,{v:.1,at:.35})}},
   tick(p){const n=performance.now();if(!ok()||n-lastTick<62)return;lastTick=n;const f=260*Math.pow(2,p*1.7);tone(f,.05,{v:.11});tone(f*2,.025,{v:.07})},
