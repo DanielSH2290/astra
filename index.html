@@ -617,7 +617,7 @@ for(const n in I){const gi=n.match(/^gem(\d)/);if(gi){[K.l,K.p]=G[gi[1]]}
   inn=(x,y)=>{if(x<0||y<0||x>15||y>15)return 0;const X=x+.5,Y=y+.5,h=Math.hypot(X-10.6,Y-5.4),b=Math.hypot(X-3.9,Y-12.1),u=((X-10.6)-(Y-5.4))*R,v=((X-10.6)+(Y-5.4))*R;
    if(h<4.7)return u>-.6&&Math.abs(v)<2.1?0:1;if(b<3)return b<1.05?0:1;return u<0&&u>-10&&Math.abs(v)<1.5?1:0};
  for(let y=0;y<16;y++)for(let x=0;x<16;x++){if(inn(x,y)){const up=!inn(x-1,y)||!inn(x,y-1),lo=!inn(x+1,y)||!inn(x,y+1);g.fillStyle=up?'#ffffff':lo?'#9fb0d8':'#dfe7fb'}else continue;g.fillRect(x,y,1,1)}
- document.documentElement.style.setProperty('--i-wrench',(()=>{const L=['......rr......','.....rrRR.....','.....wwgg.....','....wwwggg....','....wbbBgg....','....wbcBgg....','....wbbBgg....','....wwwggg....','...rwwwgggR...','..rrwwwgggRR..','..rrwwwgggRR..','..rr.kkkk.RR..','.....oyyo.....','......yy......'],P={r:'#e4553f',R:'#b23a34',w:'#ffffff',g:'#c4d2de',b:'#2f6f9e',B:'#235478',c:'#8fd8f0',k:'#4a5a6c',o:'#f08a2e',y:'#ffd95a'},c=document.createElement('canvas');c.width=c.height=14;const g=c.getContext('2d');L.forEach((l,y)=>[...l].forEach((k,x)=>{if(P[k]){g.fillStyle=P[k];g.fillRect(x,y,1,1)}}));return`url(${c.toDataURL()})`})())}
+ document.documentElement.style.setProperty('--i-wrench',`url(${c.toDataURL()})`)}
 // the champion's crown: the left half is written here, the right half is its mirror in shade
 {const H=['..........K','.........KW','.........KR','.KK......KY','KWCK.KK.KLY','KCCK.KWKKLY','.KLK.KPKKYY','.KLYKKYKLYY','.KLYYKLYYYR','.KLYYYYYYRW','.KLYYYYYYRR','.KYYOYYOYYR','.KOOOOOOOOO','.KLWYCYYPYY','.KLYYCYYPYY','..KDDDDDDDD','...KKKKKKKK'],P={K:'#4a1f0a',W:'#ffffff',R:'#ff3f6e',Y:'#ffd93b',L:'#fff4b0',O:'#f0a020',D:'#b8650e',C:'#35e0ff',P:'#c56bff'},S={L:'#e8951c',W:'#ffe9a0',R:'#d81f52',C:'#1fa9d8',P:'#8f3fd0'};
  const c=document.createElement('canvas');c.width=21;c.height=17;const g=c.getContext('2d');H.forEach((r,y)=>[...r].forEach((k,x)=>{if(!P[k])return;g.fillStyle=P[k];g.fillRect(x,y,1,1);if(x<10){g.fillStyle=S[k]||P[k];g.fillRect(20-x,y,1,1)}}));document.documentElement.style.setProperty('--i-tiara',`url(${c.toDataURL()})`)}
@@ -1852,23 +1852,26 @@ const room=(()=>{
   const off=Math.round(slope*.34),px=L+off+2,pw=D-2*off-4,py=T+3,dw=Math.floor(pw*.23),dhh=Math.max(4,Math.floor(slope)-5),fy=T+Math.ceil(slope)+1;
   for(const s of [0,1]){const x=s?px+pw-dw:px;b('#56636d',x-1,py-1,dw+2,dhh+2);b('#152230',x,py,dw,dhh);for(let i=1;i<dw-1;i++){const v=Math.sin(i/(s?3.1:4.6)+n/1500+s*2)*Math.sin(i/7+s);b('#a9c3cc',x+i,py+dhh/2+v*(dhh/2-1.2),1,1)}
    const kw=Math.floor(pw*.13),kx=s?x-3-kw:x+dw+3;for(let r=0;r*2<dhh;r++)for(let c=0;c*3+2<=kw;c++)b(lit(s*90+r*13+c,1500)?'#c5d0d4':'#6c7982',kx+c*3,py+r*2,2,1);
-   const ox=s?kx-6:kx+kw+2,glow=Math.floor(n/1100+s*.5)%2;b('#6c7982',ox-1,py+1,5,4);b(glow?'#efa766':'#c97f48',ox,py+1,3,3);if(glow)b('#efa76630',ox-2,py-1,7,7)}
+}
+  {const mw=Math.floor(pw*.23);b('#5a6872',cx-mw/2-1,py-1,mw+2,dhh+2);b('#33424f',cx-mw/2,py,mw,dhh)}
   for(const s of [0,1]){const x=s?L+D-Math.floor(D*.2):L+Math.floor(D*.2)-8;b('#4d5963',x,fy+Math.floor((F-fy)/2)-1,8,1);b('#4d5963',x,fy+Math.floor((F-fy)/2)+1,8,1)}
   b('#78858e',L,fy,D,1);b('#4d5963',L,F-1,D,1);
   // room for the knees
   const kw=two?24:20,ky=T+Math.ceil(slope)-2;b('#a9b5bb',cx-kw/2-1,ky-1,kw+2,1);b('#4d5963',cx-kw/2-1,ky,kw+2,F-ky);b('#222e3a',cx-kw/2,ky+1,kw,F-ky-1);b('#2d3b49',cx-kw/2+2,ky+3,kw-4,F-ky-4);
-  // the astronaut from behind: a round helmet, the air pack, arms on the desk, a swivel chair
-  const up=cheer?Math.round(Math.sin(n/110)*1.5):0,hx=cx+(cheer?0:[0,0,0,1,0,0,-1,0][Math.floor(n/1900)%8]),rx=two?8:6.5,ry=two?7.5:6,B=F+(two?4:3),sh=B-(two?21:15),hy=Math.round(sh-ry+2)+(cheer?-Math.round(Math.sin(n/110)+1):Math.sin(n/1300)>.6?1:0),sw=two?11:9;
-  b('#00000048',cx-sw,B-1,sw*2+1,2);
-  if(cheer)for(const m of [-1,1]){const x=cx+m*(sw+2)-2;b('#2f4050',x-1,sh-15+up*m,6,20);b('#d3dce0',x,sh-11+up*m,4,16);b('#e39a55',x,sh-14+up*m,4,4)}
-  else for(const m of [-1,1]){const t=Math.floor(n/420+m)%6===0?1:0,x=cx+m*(sw+1)-2;b('#2f4050',x-1,sh-2,6,10);b('#d3dce0',x,sh-1,4,8);b('#2f4050',x+m-1,sh-5+t,6,5);b('#e39a55',x+m,sh-4+t,4,3)}
-  b('#2f4050',cx-sw,sh,sw*2+1,B-sh-3);b('#2f4050',cx-sw+1,sh-1,sw*2-1,1);b('#d3dce0',cx-sw+1,sh,sw*2-1,B-sh-4);b('#aab8c0',cx-sw+1,sh+6,sw*2-1,B-sh-10);
-  for(let y=-Math.ceil(ry)-1;y<=ry+1;y++)for(let x=-Math.ceil(rx)-1;x<=rx+1;x++){const d=Math.hypot(x/rx,y/ry);if(d>1){if(Math.hypot(x/(rx+1),y/(ry+1))<=1)b('#22303f',hx+x,hy+y,1,1);continue}const v=Math.hypot(x/(rx*.7),(y-.3)/(ry*.66)),l=-x*.5-y;
-   b(v<.84?(x<-1&&y<-.4&&x+y>-5.2&&x+y<-2.8?'#a9d9d6':x+y<-1?'#23505c':x+y<3?'#183742':'#11252f'):v<1.05?'#4b5f70':d>.88?'#8296a4':l>2?'#e6edef':l>-3?'#c9d3d8':'#a3b1ba',hx+x,hy+y,1,1)}
-  for(const m of [-1,1])b('#8b9aa6',hx+m*Math.ceil(rx)-(m<0?1:0),hy-1,2,4);
-  // air pack above the back of the chair
-  const pw2=two?6:5,py2=sh+(two?5:4);b('#2f4050',cx-pw2-1,py2-1,pw2*2+3,B-py2-2);b('#8a9aa5',cx-pw2,py2,pw2*2+1,B-py2-4);b('#b4c0c7',cx-pw2,py2,pw2*2+1,1);b('#2b3d4a',cx-pw2+2,py2+2,3,2);b(Math.floor(n/900)%2?'#6fd0b0':'#3f7f78',cx+pw2-3,py2+2,2,2);
-  const cy2=B-(two?7:6),cw=two?9:8;b('#1b2733',cx-cw,cy2,cw*2+1,B-cy2);b('#46586a',cx-cw,cy2,cw*2+1,1);b('#2b3b4b',cx-cw+2,cy2+2,cw*2-3,B-cy2-3);
+  // the astronaut from behind, looking at the screens: everything round, shaded softly, no outline
+  const z=two?1:.8,B=F+(two?4:3),hr=7.6*z,sh=B-Math.round(19*z),up=cheer?Math.sin(n/110)*1.6:0,hx=cx+(cheer?0:[0,0,0,1,0,0,-1,0][Math.floor(n/1900)%8]*.8),hy=sh-hr*.62+(cheer?-Math.sin(n/110)-1:Math.sin(n/1300)>.6?.6:0);
+  const SUIT=['#8ea3b0','#b3c2ca','#d3dee1','#eef4f3'],PACK=['#3c5b6c','#4b7083','#5d8799','#79a3b2'],GLOVE=['#3f6a7c','#528294','#6a9cac','#86b5c1'],SEAT=['#18232f','#202e3c','#2a3b4c','#38495c'],RING=['#4a5f6e','#5c7382','#6f8796','#8aa0ad'];
+  // clean light from the upper left in four steps, no noise
+  const ball=(x0,y0,rx,ry,P,p=2,cut=1e9)=>{for(let y=Math.floor(y0-ry);y<=Math.min(y0+ry,cut);y++)for(let x=Math.floor(x0-rx);x<=x0+rx;x++){const u=(x+.5-x0)/rx,v=(y+.5-y0)/ry;if(Math.pow(Math.abs(u),p)+Math.pow(Math.abs(v),p)>1)continue;const e=Math.hypot(u+.34,v+.38);b(P[e<.42?3:e<.98?2:e<1.3?1:0],x,y,1,1)}};
+  const limb=(pts,r,P)=>{const go=(dx,dy,q,c)=>{for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],N=Math.ceil(Math.hypot(bx-ax,by-ay))*2;for(let k=0;k<=N;k++){const X=ax+(bx-ax)*k/N+dx,Y=ay+(by-ay)*k/N+dy;for(let y=Math.floor(Y-q);y<=Y+q;y++)for(let x=Math.floor(X-q);x<=X+q;x++)if(Math.hypot(x+.5-X,y+.5-Y)<=q)b(c,x,y,1,1)}}};go(0,0,r,P[1]);go(-.5,-.4,r*.72,P[2]);go(-1,-.9,r*.34,P[3])};
+  for(let k=0;k<3;k++)b('#00000028',cx-(11-k*2)*z,B-1+k,(22-k*4)*z,1);
+  ball(cx+.5,B-6*z,10*z,8*z,SEAT,3,B-1);
+  for(const m of [-1,1]){const t=!cheer&&Math.floor(n/420+m)%6===0?1:0,hand=cheer?[cx+.5+m*14*z,sh-12*z+up*m]:[cx+.5+m*13*z,sh-2.5*z+t];limb(cheer?[[cx+.5+m*8*z,sh+4.5*z],[cx+.5+m*13.5*z,sh-1*z],[hand[0],hand[1]+2*z]]:[[cx+.5+m*7.5*z,sh+4.5*z],[cx+.5+m*13*z,sh+5.5*z],[hand[0],hand[1]+2.5*z]],2.9*z,SUIT);ball(hand[0],hand[1],2.8*z,2.5*z,GLOVE)}
+  ball(cx+.5,sh+9*z,9.6*z,9.6*z,SUIT,2.5,B-3);
+  ball(cx+.5,sh+9.6*z,6.2*z,6.6*z,PACK,3.6,B-3);b('#2b4553',cx-3*z,sh+7*z,3,1);b('#2b4553',cx-3*z,sh+7*z+2,3,1);b(Math.floor(n/900)%2?'#8ce8c4':'#3f7f78',cx+3*z,sh+7*z,2,2);
+  ball(cx+.5,sh+.4*z,6.2*z,2.2*z,RING);
+  ball(hx+.5,hy,hr,hr*.97,SUIT);for(const m of [-1,1])ball(hx+.5+m*hr*.95,hy+.6,1.6*z,2.4*z,RING);
+  ball(cx+.5,B-1.6*z,8.8*z,4*z,SEAT,3,B-1);
  }
  function size(){W=Math.ceil(innerWidth/RC);H=Math.ceil(innerHeight/RC);V.width=R.width=W;V.height=R.height=H;V.style.cssText=`width:${W*RC}px;height:${H*RC}px`;
   // one wide panel in three parts; the radar in the middle is the rocket's. Under it stands the desk
