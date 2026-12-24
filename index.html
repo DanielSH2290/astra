@@ -297,7 +297,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 #who h2,#auth h2{font-size:44px;color:#ffd93b;margin-bottom:18px}#whoI{width:100%;border:4px solid #35e0ff;background:#0b0d2e;color:#fff;font:700 32px/1 Handjet,Cousine,monospace;min-height:64px;padding:0 14px;text-align:center}#whoI::placeholder{color:#6d76b8}
 #who .msg,#auth .msg{color:#ff9f8a;text-align:center}#aG{--c:#fff}#aA{--c:#0b0d2e;color:#fff;border-color:#fff}#auth .quiet{display:block;margin:6px auto 0}#whoR{--c:#98a3ea}#whoS{--c:#ffd93b}
 #hud #step{max-width:9.5em;overflow:hidden;text-overflow:ellipsis}@media(max-width:379px){#hud{gap:6px}#hud .tot{gap:5px}#hud>*,#hud .tot>*{padding:2px 5px}#hud #mx,#hud #score{font-size:25px}#hud #step{font-size:22px;min-width:2.1em;text-align:center;flex-shrink:.2}}
-#squad{position:fixed;inset:0;z-index:30;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(14px,calc(50% - 330px)) 28px;--low:#3d438f}#squad[hidden]{display:none}
+#squad{position:fixed;inset:0;z-index:30;background:#0c1630;color:#f1f3ff;overflow-y:auto;padding:16px max(14px,calc(50% - 330px)) 28px;--low:#2f4a70}#squad[hidden]{display:none}
 #squad header,#board header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 8px}#squad h2,#board h2{font-size:38px;color:#ffd93b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sqX,#bdX{min-height:48px;font-size:22px;padding:0 16px;--c:#98a3ea;flex:none}
 #sqF{display:block}#sqN{width:100%;border:4px solid #35e0ff;background:#0b0d2e;color:#fff;font:700 30px/1 Handjet,Cousine,monospace;min-height:60px;text-align:center}#sqN::placeholder{color:#6d76b8}#squad .msg{text-align:center;color:#ffd0a0}
 .air{position:relative;display:flex;height:min(54vh,470px);min-height:330px;border:4px solid var(--low);overflow:hidden}
@@ -737,10 +737,10 @@ function space(w,h,n){const key=[w,h,n].join();if(SPACE.key===key)return SPACE;c
  fog=(x,y)=>noise(x,y)*.55+noise(x*2.1+9,y*2.1)*.3+noise(x*4.3,y*4.3+7)*.15,
  put=(c,x,y,f,a=1,b=1)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),a,b)},
  high=y=>(h-y*Z-84)/(h-182),row=v=>(h-84-v*(h-182))/Z, // 0 is the ground, 1 is the leader
- SKY=[[0,'#c4f0ff'],[.1,'#9fe0fb'],[.2,'#7bcdf6'],[.3,'#57b6ef'],[.4,'#3b98e2'],[.5,'#2b78cf'],[.59,'#2359b4'],[.67,'#1f3f93'],[.75,'#1d2b74'],[.83,'#181b56'],[.92,'#10113b'],[1.03,'#090a28']],neb=['#2a1c66','#472686','#7a3399','#b04a98'];
+ SKY=[[0,'#c4f0ff'],[.1,'#9fe0fb'],[.2,'#7bcdf6'],[.3,'#57b6ef'],[.4,'#3b98e2'],[.5,'#2b78cf'],[.59,'#2359b4'],[.67,'#1c4488'],[.75,'#153264'],[.83,'#0f2347'],[.92,'#0a162f'],[1.03,'#060d1d']],neb=['#11294c','#173a5e','#1f4f72','#2c6a86'];
  for(let y=0;y<H;y++){const v=high(y);let a=0;while(a<SKY.length-1&&v>=SKY[a+1][0])a++;const nx=SKY[a+1],k=nx?Math.max(0,(v-SKY[a][0])/(nx[0]-SKY[a][0])):0;
   for(let x=0;x<W;x++){const d=dit(x,y);let c=nx&&k>.35&&(k-.35)/.65>d?nx[1]:SKY[a][1];
-   if(v>.74){const f=(fog(x/19,y/15)-.47)*3.4*Math.min(1,(v-.74)*5);if(f>.04)c=f*3+d-.5<0?c:neb[Math.min(3,Math.max(0,Math.floor(f*3+d-.5)))]}
+   if(v>.74){const f=(fog(x/19,y/15)-.47)*2.6*Math.min(1,(v-.74)*5);if(f>.04)c=f*3+d-.5<0?c:neb[Math.min(3,Math.max(0,Math.floor(f*3+d-.5)))]}
    const h1=26+Math.sin(x/13)*2.2+Math.sin(x/5.3+2)*.9,h2=19+Math.sin(x/17+4)*2.4,b=H-y;if(b<h1)c=b>h1-1.2?'#8be08a':d>.55?'#4fc06c':'#45b061';if(b<h2)c=b>h2-1.2?'#6fd07a':d>.6?'#36a05a':'#2f9152';put(g,x,y,c)}}
  for(let i=0;i<W/9;i++){const x=rnd(i+40)*W,y=H-3-rnd(i+80)*7;put(g,x,y,['#ffe14d','#ff9be0','#ffffff'][i%3])}
  const N=Math.round(W*H/70);for(let i=0;i<N;i++){const x=rnd(i+.3)*W,y=rnd(i+700)*H,v=high(y),k=rnd(i+90);if(v<.6||rnd(i+33)>(v-.55)*3)continue;put(k>.75?t:g,x,y,k>.93?'#ffe9a8':k>.5?'#ffffff':'#a9b4ee')}
