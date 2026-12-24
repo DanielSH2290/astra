@@ -483,7 +483,7 @@ const QS=[
 ];
 const W=n=>{ // sample popularity: a steeper curve for short lists, so every question has cosmic answers
  const make=p=>{const w=Array.from({length:n},(_,i)=>1/Math.pow(i+1,p)),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s*100)};
- let p=1;while(p<3&&make(p)[n-1]>.4)p+=.05;return make(p)};
+ let p=1;while(p<3&&make(p)[n-1]>.4)p+=.05;return make(p).map(x=>Math.max(x,.4))}; // only real players can make an answer rarer than .4%. The server does the same
 const norm=s=>s.toLowerCase().replace(/[^א-ת0-9 ]/g,'').replace(/יי/g,'י').replace(/וו/g,'ו').replace(/\s+/g,' ').trim();
 // The questions live on the server; the list above is the copy for the first visit and for playing offline. QV: which edition is loaded
 let QV='';
