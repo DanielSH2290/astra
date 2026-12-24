@@ -27,6 +27,10 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 .log>span:first-child{flex:1;min-width:0}.log>span:last-child{flex:none}.log .lv{white-space:nowrap;font-size:.86em}.log .lv .ic{margin-inline-end:4px}
 .tag{display:block;font-size:17px;line-height:1.1;font-weight:500;color:#9aa3cf;text-align:start;letter-spacing:.04em}.tag.in{display:inline}.bl .tag,.who .tag{direction:ltr;text-align:right}.pod .tag{text-align:center;color:#2b2f5a;font-size:16px;line-height:1}.who small.tag{color:#9aa3cf}
 .mytag{display:block;direction:ltr;min-height:44px;margin:-10px 0 -6px;padding:0;border:0;background:none;color:#9aa3cf;font:500 23px/1 Handjet,Cousine,monospace;letter-spacing:.04em;cursor:pointer}.mytag[hidden]{display:none}
+#prize{position:fixed;inset:0;z-index:39;background:#12143f;color:#f1f3ff;overflow-y:auto;overflow-x:hidden;padding:max(20px,5vh) max(18px,calc(50% - 230px)) 24px;text-align:center;--low:#3d438f}#prize[hidden]{display:none}
+#prize .rays{position:absolute;left:50%;top:max(20px,5vh);width:0;height:0}#prize .rays::before{content:'';position:absolute;left:-420px;top:-310px;width:840px;height:840px;background:repeating-conic-gradient(#1c2060 0 15deg,#12143f 15deg 30deg);clip-path:circle(50%);animation:ray 48s steps(192) infinite linear}@keyframes ray{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#prize .rays::before{animation:none}}
+#przB{position:relative}#prize .big{width:min(208px,30vh);height:auto;image-rendering:pixelated;display:block;margin:0 auto 14px}#prize h2{font-size:54px;line-height:1;color:#ffd93b;margin:0 0 12px;text-align:center}#prize p{font-size:25px;line-height:1.25;margin:0 0 14px}#prize .sum{font-size:28px;background:#0b0d2e;border:4px solid #c45cf0;padding:12px}#prize .sum b{font:700 44px/1 Handjet,Cousine,monospace;color:#ffb0e6;vertical-align:-5px}#prize .msg{color:#c9d0ff;font-size:21px;margin-top:12px}
+.pz{background:#0b0d2e;border:4px solid #3d438f;margin:0 0 14px;padding:0 12px}.pz div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:4px dotted var(--low);font-size:24px;text-align:start}.pz div:first-child{border:0}.pz img{width:44px;height:44px;image-rendering:pixelated}#prize b[dir]{display:inline-block}.pz b{color:#ffb0e6}
 </style>
 </head>
 <body>
@@ -128,6 +132,7 @@ p{margin:4px 0 8px}
  <textarea id="repI" maxlength="300" rows="4" aria-labelledby="repL"></textarea><p id="repL" class="note"></p>
  <p class="msg" id="repM" role="status"></p><button class="go wide" id="repS">שלח</button></form>
 </div>
+<div id="prize" role="dialog" aria-modal="true" aria-labelledby="przT" hidden><div class="rays" aria-hidden="true"></div><div id="przB"></div></div>
 <div id="auth" role="dialog" aria-modal="true" aria-labelledby="authT" hidden>
  <b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b>
  <h2 id="authT">הצטרפות לצוות</h2>
@@ -1216,8 +1221,8 @@ function shop(msg,kind){
  const W=shelf==='week',left=7-((today()-3)%7+7)%7,sec=(t,l,F)=>`<h3 class="sec">${t}</h3><div class="shelf">${l.map(x=>card(x,F)).join('')}</div>`;
  const ME=shelf==='me';$('shopM').textContent=msg||(ME?'הנתונים שלך מכל הטיסות.':W?(left===1?'החנות מתחלפת הלילה בחצות.':`החנות מתחלפת בעוד ${left} ימים. ${purse.dust<100?TIP:''}`):'כל מה שקנית נשאר שלך לתמיד.');$('shopM').className=kind||'';$('tabS').setAttribute('aria-selected',W);$('tabF').setAttribute('aria-selected',shelf==='mine');$('tabP').setAttribute('aria-selected',ME);
  if(ME){awards();$('ships').innerHTML=profile();bank();clearInterval(demo);return}
- $('ships').innerHTML=W?sec('חלליות',stock(SHIPS,1),false)+sec('מנועים',stock(ENGINES,2),true)+(TEST_WORD?`<button class="quiet" id="peek">לבדיקה: הצג את השבוע הבא${peek?` (עכשיו +${peek})`:''}</button><button class="quiet" id="rich">לבדיקה: הוסף 100,000 אבק</button>`:''):sec('חלליות',SHIPS.filter(x=>purse.own.includes(x.id)),false)+sec('מנועים',ENGINES.filter(x=>purse.fires.includes(x.id)),true);
- if($('rich'))$('rich').onclick=()=>{purse.dust+=100000;Snd.tier(4);shop()};if($('peek'))$('peek').onclick=()=>{peek=(peek+1)%12;Snd.click();shop()};
+ $('ships').innerHTML=W?sec('חלליות',stock(SHIPS,1),false)+sec('מנועים',stock(ENGINES,2),true)+(TEST_WORD?`<button class="quiet" id="peek">לבדיקה: הצג את השבוע הבא${peek?` (עכשיו +${peek})`:''}</button><button class="quiet" id="rich">לבדיקה: הוסף 100,000 אבק</button><button class="quiet" id="tprz">לבדיקה: הצג פרס יומי</button><button class="quiet" id="tprz3">לבדיקה: הצג כמה פרסים יחד</button>`:''):sec('חלליות',SHIPS.filter(x=>purse.own.includes(x.id)),false)+sec('מנועים',ENGINES.filter(x=>purse.fires.includes(x.id)),true);
+ if($('rich'))$('rich').onclick=()=>{purse.dust+=100000;Snd.tier(4);shop()};for(const [id,l] of [['tprz',[['day',1,1,250]]],['tprz3',[['week',7,2,600],['day',1,1,250],['day',3,3,100]]]])if($(id))$(id).onclick=()=>{$('shop').hidden=true;PRZ=l.map(([kind,b,place,dust])=>({kind,day:today()-b,place,dust,km:kind==='week'?74200:14870}))};if($('peek'))$('peek').onclick=()=>{peek=(peek+1)%12;Snd.click();shop()};
  bank();clearInterval(demo);startDemo();
 }
 // every engine card runs its own little test burn
@@ -2028,6 +2033,21 @@ function enter(now){
  const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=setTimeout(()=>intro.remove(),now?0:460)};
  intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
 }
+// ---------- prizes: the first three of every day and week get stardust, on their next visit to the control room ----------
+let PRZ=null,przNext=0,przBusy=false;const PLN=['ראשון','שני','שלישי'];
+const okPrz=x=>x&&['day','week'].includes(x.kind)&&[1,2,3].includes(x.place)&&Number.isInteger(x.dust)&&x.dust>0&&Number.isFinite(x.day)&&Number.isFinite(+x.km);
+async function payPrizes(){ // the receipt is kept until the dust is in the purse, so a lost answer loses nothing and pays once
+ let q=null;try{q=JSON.parse(localStorage.getItem('rare-take'))}catch{}if(!q||q.id!==playerId())return 0;const n=await rpc('take_prizes',{p_player:q.id,p_receipt:q.r});if(!Number.isInteger(n)||swapped)throw 0;
+ localStorage.removeItem('rare-take');if(n>0){purse.dust+=n;bank()}return n}
+async function askPrizes(){if(przBusy||!SERVER||!NAME)return;przBusy=true;przNext=Date.now()+6e4;try{await payPrizes();const v=await rpc('my_prizes',{p_player:playerId()});if(v&&Array.isArray(v.list)){PRZ=v.list.filter(okPrz);przNext=Date.now()+Math.max(60,Math.min(90000,v.next|0))*1000+Math.random()*2e4}}catch{}przBusy=false}
+function when(x){const t=today();if(x.kind==='week')return t-x.day<14?'בשבוע שעבר':`בשבוע של ${new Date((x.day+6)*864e5).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',timeZone:'UTC'})}`;return t-x.day===1?'אתמול':`ב־${new Date(x.day*864e5).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',timeZone:'UTC'})}`}
+function showPrize(){const L=PRZ.slice(0,6),one=[...PRZ].sort((a,b)=>a.place-b.place||(a.kind<b.kind?1:-1))[0],sum=PRZ.reduce((a,x)=>a+x.dust,0);
+ $('przB').innerHTML=`<img class="big" alt="" src="${cupPic(one.place-1,true)}"><h2 id="przT">${PRZ.length>1?`זכית ב־${PRZ.length} גביעים!`:`מקום ${PLN[one.place-1]}!`}</h2><p>${PRZ.length>1?'כל הכבוד! ככה סיימת:':`${NAME?esc(NAME)+', ':''}סיימת ${when(one)} במקום ה${PLN[one.place-1]} מכל השחקנים, עם <b class="num">${fmt(+one.km)}</b> ק״מ.`}</p>${PRZ.length>1?`<div class="pz">${L.map(x=>`<div><img alt="" src="${cupPic(x.place-1,true)}"><span>מקום ${PLN[x.place-1]} ${when(x)}</span><b class="num" dir="ltr">+${fmt(x.dust)}</b></div>`).join('')}</div>`:''}<p class="sum"><s class="ic sdust"></s> <b class="num" dir="ltr">+${fmt(sum)}</b> אבק כוכבים</p><button class="go wide" id="przY" style="--c:#5df08a">לקחת את הפרס</button><p class="msg" id="przM" role="status">${PRZ.length>1?'הגביעים מחכים לך בפרופיל.':'הגביע מחכה לך בפרופיל.'}</p>`;
+ $('prize').hidden=false;Snd.tier(5);$('przY').focus();
+ $('przY').onclick=async()=>{const B=$('przY');if(B.disabled)return;B.disabled=true;Snd.click();try{let n=sum;if(SERVER){if(!localStorage.getItem('rare-take'))localStorage.setItem('rare-take',JSON.stringify({id:playerId(),r:crypto.randomUUID?.()||playerId().replace(/^.{8}/,()=>Math.floor(Math.random()*4294967295).toString(16).padStart(8,'0'))}));n=await payPrizes()}else{purse.dust+=n;bank()}
+   PRZ=null;$('prize').hidden=true;$('begin').focus({preventScroll:true});if(n>0){Snd.tier(4);toast([],`<div class="won"><img alt="" src="${cupPic(one.place-1,true)}"><div><small>הפרס אצלך!</small><b><span dir="ltr" class="num">+${fmt(n)}</span></b><span>אבק כוכבים</span></div></div>`);if(LIVE)setTimeout(()=>loadBoard('day'),3800)}}
+  catch{B.disabled=false;Snd.bad();$('przM').textContent='אין חיבור כרגע. הפרס שמור לך, נסה שוב.'}}}
+setInterval(()=>{if(document.hidden||swapped)return;if(Date.now()>przNext)askPrizes();if(PRZ?.length&&!entered&&NAME&&!S.tut&&!wantTut&&$('prize').hidden&&!document.querySelector('.sheet:not([hidden]),#who:not([hidden]),#auth:not([hidden]),#shop:not([hidden]),#toast.on'))showPrize()},1200);
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
  if(!entered)return;newbie=false;$('authT').textContent='הצטרפות לצוות';Snd.click();away();if(flying){hurry=true;Snd.quiet()}clearTimeout(leaving);document.activeElement?.blur?.();
