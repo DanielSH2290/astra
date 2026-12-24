@@ -140,7 +140,7 @@ p{margin:4px 0 8px}
 </div>
 <div id="board" role="dialog" aria-modal="true" aria-labelledby="bdT" hidden>
  <header><h2 id="bdT">המובילים</h2><button class="go" id="bdX">חזרה</button></header>
- <div class="tabs4" role="tablist" aria-label="תקופה"><button role="tab" data-bd="day"><s class="ic sun"></s>היום</button><button role="tab" data-bd="week"><s class="ic cal"></s>השבוע</button><button role="tab" data-bd="month"><s class="ic moon"></s>החודש</button><button role="tab" data-bd="all"><s class="ic crown"></s>תמיד</button></div>
+ <div class="tabs4" role="tablist" aria-label="תקופה"><button role="tab" data-bd="day"><s class="ic sun"></s>היום</button><button role="tab" data-bd="week"><s class="ic cal"></s>השבוע</button></div>
  <div id="bdB"></div>
 </div>
 <div id="set" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT" hidden>
@@ -271,7 +271,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 .who{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;display:flex;align-items:center;gap:8px;min-width:0}.who span{min-width:0;overflow-wrap:anywhere}.who::after{content:'';flex:none;width:9px;height:9px;border:solid #35e0ff;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}.who[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
 .told{grid-column:1/-1;margin:4px 0 6px;padding:4px 12px;background:#0b0d2e;border:4px solid #35e0ff;font-size:21px}p.told{padding:10px 12px;color:#ffd0a0}.told div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:7px 0}.told div+div{border-top:3px dotted var(--low)}.told small{grid-column:1/-1;font-size:18px;color:#aeb7f2}.told strong{font-size:25px;line-height:1.1;overflow-wrap:anywhere}.told em{font-style:normal;font-weight:700;color:#ffd93b}
 #board{position:fixed;inset:0;z-index:30;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(14px,calc(50% - 330px)) 28px;--low:#3d438f}#board[hidden]{display:none}
-.tabs4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}.tabs4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:0 2px;border:4px solid var(--low);background:#0b0d2e;color:#c9d0ff;font:500 23px/1 Handjet,Cousine,monospace;cursor:pointer}.tabs4 [aria-selected=true]{border-color:#ffd93b;background:#ffd93b;color:#0b0d2e;font-weight:700}
+.tabs4{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px}.tabs4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:0 2px;border:4px solid var(--low);background:#0b0d2e;color:#c9d0ff;font:500 23px/1 Handjet,Cousine,monospace;cursor:pointer}.tabs4 [aria-selected=true]{border-color:#ffd93b;background:#ffd93b;color:#0b0d2e;font-weight:700}
 .pod>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:-1}.pod>canvas.fr{z-index:3}.pod .st img{width:44px;height:44px;image-rendering:pixelated;display:block;margin:-2px auto 1px}.pod .crn{position:absolute;top:-24px;left:50%;margin-left:-22px;width:44px;height:44px;background:var(--i-crown) 0 0/100% 100%;image-rendering:pixelated;z-index:2}
 .mycd{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;border:4px solid #5df08a;background:#0f2a35;font-size:22px;line-height:1.2}.mycd i{flex:none;font:700 44px/1 Handjet,Cousine,monospace;color:#5df08a;min-width:1em;text-align:center}.mycd b{color:#ffd93b;font-weight:700}
 .bl{position:relative;isolation:isolate}.bl u{position:absolute;inset:4px 0 4px auto;right:0;z-index:-1;background:#1f2560}.gap{padding:7px 0;border-top:4px dotted var(--low);text-align:center;font-size:19px;color:#98a3ea}.bl.p1 i,.bl.p2 i,.bl.p3 i{color:#0b0d2e;background:#ffd93b;padding:3px 0}.bl.p2 i{background:#cfd8ee}.bl.p3 i{background:#e8935a}#bdF{display:block;margin:10px auto 0}
@@ -1077,7 +1077,7 @@ async function showBoard(k){bdK=k;drawBoard();if(LIVE)await sendFlight();const o
 function openBoard(e){e?.stopPropagation?.();Snd.click();bdFrom=document.activeElement;$('board').hidden=false;$('board').scrollTop=0;bdFull=false;showBoard('day');$('bdX').focus()}
 function closeBoard(){Snd.click();$('board').hidden=true;clearInterval(burning1);clearInterval(party);bdFrom?.focus?.()}
 $('board1').onclick=openBoard;$('bdX').onclick=closeBoard;$('board').addEventListener('keydown',e=>{if(e.key==='Escape')closeBoard()});
-document.querySelectorAll('[data-bd]').forEach(e=>{e.onclick=()=>{Snd.click();showBoard(e.dataset.bd)};e.onkeydown=k=>{const d={ArrowLeft:1,ArrowRight:-1}[k.key];if(!d)return;const L=[...document.querySelectorAll('[data-bd]')],n=L[(L.indexOf(e)+d+4)%4];n.focus();n.click()}});
+document.querySelectorAll('[data-bd]').forEach(e=>{e.onclick=()=>{Snd.click();showBoard(e.dataset.bd)};e.onkeydown=k=>{const d={ArrowLeft:1,ArrowRight:-1}[k.key];if(!d)return;const L=[...document.querySelectorAll('[data-bd]')],n=L[(L.indexOf(e)+d+L.length)%L.length];n.focus();n.click()}});
 let shopFrom=null,shelf='week',demo=0;const pics={};
 const TIP='אבק כוכבים מרוויחים בכל טיסה: רחוק ונדיר יותר, יותר אבק.';
 function card(x,F){
@@ -1106,7 +1106,7 @@ const MC=['#d98b4a','#c9d3f5','#ffd93b','#5df08a','#ff6ad5'],ACH=[
  {id:'buy',n:'אספן',to:[1,5,10,20],v:()=>purse.own.length+purse.fires.length-2,t:x=>x===1?'קנה חללית או מנוע':`קנה ${x} חלליות ומנועים`,g:'0011110001000010111111111111111111100111111111111111111101111110'},
  {id:'day',n:'טופ יומי',to:[1,10,50],v:()=>ST.dayTop|0,t:x=>x===1?'היכנס פעם אחת לעשירייה של היום':`היכנס ${x} פעמים לעשירייה של היום`,g:'0000000010011001110110111111111111111111111111110000000011111111'},
  {id:'week',n:'טופ שבועי',to:[1,5,20],v:()=>ST.weekTop|0,t:x=>x===1?'היכנס פעם אחת לעשירייה של השבוע':`היכנס ${x} פעמים לעשירייה של השבוע`,g:'1111111110111101101111010111111000111100000110000001100001111110'}];
-const CUPN=['ראשון','שני','שלישי'],CUPP=[['day','יומי','יום'],['week','שבועי','שבוע'],['month','חודשי','חודש']];
+const CUPN=['ראשון','שני','שלישי'],CUPP=[['day','יומי','יום'],['week','שבועי','שבוע']];
 for(const [k,adj,one] of CUPP)for(let i=0;i<3;i++)ACH.push({id:'cup'+k+(i+1),cup:i,n:`מקום ${CUPN[i]} ${adj}`,to:[1,5,20],v:()=>ST.cups?.[k]?.[i]|0,t:x=>x===1?`סיים ${one} במקום ה${CUPN[i]}`:`סיים במקום ה${CUPN[i]} ${x} פעמים`});
 const earnedLv=a=>a.to.filter(x=>a.v()>=x).length;
 let WON=null;try{const v=JSON.parse(localStorage.getItem('rare-ach'));if(v&&typeof v==='object'&&!Array.isArray(v))WON=v}catch{}
