@@ -338,7 +338,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 #intro #badges{z-index:3;inset-inline:auto 0;left:auto;right:10px;top:4px;display:flex;gap:6px;text-align:center}
 .bdg small{display:block;font:700 19px/20px Handjet,Cousine,monospace;color:#dfe8ff;text-shadow:1px 1px 0 #0e1330;white-space:nowrap}
 #streak,#dustB,#dayB{height:48px;min-width:80px;display:flex;align-items:center;justify-content:center;gap:3px;background:#0b0d2e;border:4px solid #ff8a24;padding:0 3px;font:700 26px/1 Handjet,Cousine,monospace;color:#ffe14d;white-space:nowrap}#streak.off{border-color:#555f9c;color:#c9d0ff}#dustB{border-color:#c45cf0;color:#ffb0e6}#dayB{border-color:#35e0ff;color:#a8f0ff}#dayB img{width:32px;height:32px;object-fit:contain}
-#badges .ic{width:28px;height:28px;margin:0;vertical-align:0}#intro #badges{gap:7px}#badges>.bdg>div{min-width:72px;width:100%}@media(max-width:359px){#intro #badges{right:5px;gap:3px}#badges>.bdg>div{min-width:62px}#badges .bdg small{font-size:15px}#badges .ic,#dayB img{width:22px!important;height:22px!important}}@media(max-width:374px){.bdg small{font-size:16px}#streak,#dustB,#dayB{font-size:23px;min-width:66px;gap:2px;padding:0 2px}#badges .ic,#dayB img{width:27px;height:27px}}
+#badges .ic{width:28px;height:28px;margin:0;vertical-align:0}#intro #badges{gap:5px}#dayB img{width:28px!important;height:28px!important}#badges>.bdg>div{min-width:72px;width:100%}@media(max-width:359px){#intro #badges{right:5px;gap:3px}#badges>.bdg>div{min-width:62px}#badges .bdg small{font-size:15px}#badges .ic,#dayB img{width:22px!important;height:22px!important}}@media(max-width:374px){.bdg small{font-size:16px}#streak,#dustB,#dayB{font-size:23px;min-width:66px;gap:2px;padding:0 2px}#badges .ic,#dayB img{width:27px;height:27px}}
 .stk .ic{width:45px;height:45px;margin:-3px 0}.stk .runL,.stk small{white-space:nowrap}.runL{font-size:19px;font-weight:500;color:#f1f3ff}
 #streak:not(.off) .ic,.stk .ic{animation:burnin .5s steps(2) infinite}#dustB{position:relative}#dustB .ic{animation:floaty 2.4s steps(6) infinite}@keyframes floaty{25%{transform:translateY(-3px) rotate(-6deg)}50%{transform:none}75%{transform:translateY(2px) rotate(6deg)}}#dustB::before,#dustB::after{content:"";position:absolute;left:12px;top:8px;width:3px;height:3px;background:#fff;box-shadow:0 -3px 0 #ffffffa0,0 3px 0 #ffffffa0,-3px 0 0 #ffffffa0,3px 0 0 #ffffffa0;opacity:0;animation:glit 1.8s steps(3) infinite}#dustB::after{left:29px;top:26px;animation-delay:.9s}@keyframes glit{20%{opacity:1}45%,100%{opacity:0}}@keyframes burnin{50%{transform:translate(-2px,2px)}}
 .stk{display:flex;align-items:center;gap:6px;font-size:36px;line-height:1;font-weight:700;color:#ffe14d;border:4px solid #ff8a24;background:#0b0d2e;padding:2px 8px;margin:0 0 6px}.stk~.log{padding:2px 0}.stk small{margin-inline-start:auto;font-size:20px;font-weight:500;color:#c9d0ff}
@@ -551,7 +551,7 @@ const near2=(a,k)=>k.length>5&&near(a,k);
 const rarity=p=>{return Math.max(100,Math.min(1000,800-(p>.5?184:80.8)*Math.log(p/.5)))};
 const HOLD=5,TOP=3,FADE=5; // seconds at full multiplier, the full multiplier, how slowly it then drops
 const mult=t=>t<=HOLD?TOP:1+(TOP-1)*Math.exp(-(t-HOLD)/FADE);
-const brief=n=>n<10000?fmt(n):n<100000?Math.floor(n/100)/10+'K':Math.floor(n/1000)+'K';const fmt=n=>Math.round(n).toLocaleString('en-US');
+let tight=0;const brief=(n,at=2)=>n<(tight>=at?1000:10000)?fmt(n):n<100000?Math.floor(n/100)/10+'K':Math.floor(n/1000)+'K';const fmt=n=>Math.round(n).toLocaleString('en-US');
 const pc=p=>(p<10?p.toFixed(1):Math.round(p))+'%';
 // max: the largest share of players for this tier; engine: strength
 const TIERS=[
@@ -798,10 +798,11 @@ const till=()=>{const n=il(),s=86400-n.hour*3600-n.minute*60-n.second,z=v=>Strin
  waits=()=>played()?`הטיסה הבאה בעוד <b class="num till" dir="ltr">${till()}</b>`:'הטיסה של היום כבר מחכה לך!';
 let shut=null,shutNo=0,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&!document.hidden&&Date.now()-triedDay>60000){triedDay=Date.now();getDaily()}const p=played();if(p!==shut||flightNo()!==shutNo){shut=p;shutNo=flightNo();if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}if(p){const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
 const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
-function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':brief(km)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
+function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':brief(km,1)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
+function fitTop(){if(!intro.isConnected)return;for(tight=0;tight<3;tight++){intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();if($('badges').getBoundingClientRect().left>=$('bang').getBoundingClientRect().right+4)break}}
 function showName(){const sub=intro.querySelector('.ttl span'),n=runNow(),going=midGame(),locked=!going&&played();
  $('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic meteor"></s>`;
- intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();$('flNo').innerHTML=`טיסה מספר <bdi dir="ltr">#${fmt(flightNo())}</bdi>`;
+ intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();setTimeout(fitTop,0);$('flNo').innerHTML=`טיסה מספר <bdi dir="ltr">#${fmt(flightNo())}</bdi>`;
  $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/5`;
  if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום. ${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
 // Name filter. The lists are encoded only so the page source is not full of them; a server must check again once names are public.
@@ -1056,7 +1057,7 @@ const okP=q=>q&&Number.isFinite(q.dust)&&q.dust>=0&&Array.isArray(q.own)&&q.own.
 try{const q=JSON.parse(localStorage.getItem('rare-purse'));if(okPurse(q))purse=q}catch{}
 async function gift(){const w=/^#gift=([\w-]{8,40})$/.exec(location.hash)?.[1];if(!w)return;history.replaceState(null,'',location.pathname+location.search);try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(w)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!=='bb22c7c06ca187f60d30e699b604e436f11b5227809cce56c7bea0dc6025e6cc')return;purse.dust+=100000;bank();Snd.tier(5)}catch{}}
 let ready=false; // purchases can earn an achievement, but not while the page is still being set up
-const bank=()=>{try{localStorage.setItem('rare-purse',JSON.stringify(purse))}catch{}document.querySelectorAll('.dust').forEach(e=>e.textContent=(e.closest('#badges')?brief:fmt)(purse.dust));if(ready)toast(awards())};
+const bank=()=>{try{localStorage.setItem('rare-purse',JSON.stringify(purse))}catch{}document.querySelectorAll('.dust').forEach(e=>e.textContent=(e.closest('#badges')?brief:fmt)(purse.dust));setTimeout(fitTop,0);if(ready)toast(awards())};
 const earned=()=>Math.floor(S.score/100)+S.log.reduce((a,l)=>a+(l.name?BONUS[l.k]:0),0);
 // The shop holds three ships and three engines, one of each grade, and restocks every Sunday at midnight.
 const GRADE=['','רגיל','נדיר','מיוחד'];let peek=0; // peek: weeks ahead, for testing only
@@ -1946,7 +1947,7 @@ const room=(()=>{
   if(e>2520&&cb){const f=cb;cb=null;dead=true;f()}
  }
  const frame=n=>{if(dead)return;requestAnimationFrame(frame);if(!t0&&n-last<70)return;last=n;draw(n)};
- size();requestAnimationFrame(frame);const again=()=>{if(!dead&&!t0)size()};addEventListener('resize',again);document.fonts?.ready.then(again);
+ size();requestAnimationFrame(frame);const again=()=>{if(!dead&&!t0)size()};addEventListener('resize',again);document.fonts?.ready.then(()=>{again();fitTop()});addEventListener('resize',fitTop);
  return{go(f){Snd.power();picture();cb=f;t0=performance.now()},stop(){dead=true},resume(){const was=dead;dead=false;t0=0;cb=null;last=0;size();if(was)requestAnimationFrame(frame)}};
 })();
 // somebody who was never here before: first who he is, then the lesson. The control room waits until after it
