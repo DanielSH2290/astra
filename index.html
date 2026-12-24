@@ -44,8 +44,8 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 </style>
 <div id="intro">
  <div id="badges"><div class="bdg"><small>ימים ברציפות</small><div id="streak" class="off"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
- <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span></div>
- <div class="act"><small id="flNo"></small><button class="go" id="begin">התחל</button><button class="go" id="hangar1">האנגר</button><button class="go" id="squad1">הטייסת</button></div>
+ <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span><small id="flNo"></small></div>
+ <div class="act"><button class="go" id="begin">התחל</button><button class="go" id="hangar1">האנגר</button><button class="go" id="squad1">הטייסת</button></div>
 </div>
 <main id="game">
 <style>
@@ -236,7 +236,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 #intro .act{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:min(100% - 48px,330px);left:50%;right:auto;inset-inline:auto;left:50%;translate:-50% 0}
 /* a console plate lifts the buttons off the room; it hangs outside the row, so nothing moves */
 #intro .act::before{content:"";position:absolute;z-index:-1;top:-14px;bottom:-14px;left:50%;width:calc(100% + 28px);transform:translateX(-50%);background:#12143f;border:4px solid #98a3ea;box-shadow:0 0 0 4px #0b0d2e,0 8px 0 4px #0b0d2e,0 0 26px 14px #0b0d2eb0}
-#flNo{position:absolute;top:-27px;left:50%;transform:translateX(-50%);padding:1px 12px 2px;background:#0b0d2e;border:3px solid #98a3ea;color:#c9d0ff;font:500 19px/1.1 Handjet,Cousine,monospace;white-space:nowrap}#flNo b{color:#ffd93b;font-weight:700}
+#flNo{display:block;margin-top:5px;font:500 18px/1.1 Handjet,Cousine,monospace;color:#a9b1cc;text-shadow:2px 0 #0a0d2a,-2px 0 #0a0d2a,0 2px #0a0d2a,0 -2px #0a0d2a}
 #begin{flex:1 0 100%;max-width:330px}#squad1{--c:#5df08a;min-height:60px;font-size:25px;flex:1 1 120px;min-width:0;padding:0 8px}#hangar1{flex:1 1 120px;min-width:0;--c:#35e0ff;min-height:60px;padding:0 8px;font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}#hangar1 .ic{width:33px;height:33px;margin:-8px 0;vertical-align:-8px}.purse .ic{width:44px;height:44px;vertical-align:-11px}#hangar1 .num{text-shadow:none;font-size:24px}
 #shop{position:fixed;inset:0;z-index:30;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(14px,calc(50% - 330px)) 28px}
 #shop[hidden]{display:none}
@@ -717,7 +717,7 @@ const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
 function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':fmt(km)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
 function showName(){const sub=intro.querySelector('.ttl span'),n=runNow(),going=midGame(),locked=!going&&played();
  $('streak').className=n?'':'off';$('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic ${n?'meteor':'cold'}"></s>`;
- intro.querySelector('.dust').textContent=fmt(purse.dust);dayBadge();$('flNo').innerHTML=`טיסה מספר <b dir="ltr">#${fmt(flightNo())}</b>`;
+ intro.querySelector('.dust').textContent=fmt(purse.dust);dayBadge();$('flNo').innerHTML=`טיסה מספר <bdi dir="ltr">#${fmt(flightNo())}</bdi>`;
  $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/5`;
  if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום. ${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
 // Name filter. The lists are encoded only so the page source is not full of them; a server must check again once names are public.
@@ -1576,7 +1576,7 @@ const room=(()=>{
  function size(){W=Math.ceil(innerWidth/RC);H=Math.ceil(innerHeight/RC);V.width=R.width=W;V.height=R.height=H;V.style.cssText=`width:${W*RC}px;height:${H*RC}px`;
   // a grid of small screens; the one in the middle column, second row, is the rocket's
   const top=Math.ceil(intro.querySelector('.ttl').getBoundingClientRect().bottom/RC)+11,PT=Math.floor((intro.querySelector('.act').getBoundingClientRect().top-18)/RC),avail=PT-top,two=avail>=44,crew=two?35:23,room=Math.max(9,avail-crew),G=3;let cols=Math.max(3,Math.floor((W-4)/36));if(cols%2===0)cols--;
-  const rows=Math.max(1,Math.min(5,Math.floor((room+G)/19))),SI=Math.max(9,Math.round(W*.07)),w=Math.floor((W-2*SI-8-(cols-1)*G)/cols),h=Math.min(26,Math.floor((room-(rows-1)*G)/rows)),x0=Math.round((W-cols*w-(cols-1)*G)/2);
+  const rows=Math.max(1,Math.min(2,Math.floor((room+G)/13)),Math.min(5,Math.floor((room+G)/19))),SI=Math.max(9,Math.round(W*.07)),w=Math.floor((W-2*SI-8-(cols-1)*G)/cols),h=Math.min(26,Math.floor((room-(rows-1)*G)/rows)),x0=Math.round((W-cols*w-(cols-1)*G)/2);
   const at=(c,r)=>({x:x0+c*(w+G),y:top+r*(h+G)}),mc=(cols-1)/2,mr=rows>1?1:0;M={two,f1:two?PT-23:PT-12,f2:PT-7,w,h,...at(mc,mr),top,x0,right:x0+cols*w+(cols-1)*G,SI,cells:[]};
   let i=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(c!==mc||r!==mr)M.cells.push({...at(c,r),k:[0,6,1,4,3,8,5,7,2][i%9],t:i++*370});
   M.z=Math.max(H/h,W/w);wall()}
