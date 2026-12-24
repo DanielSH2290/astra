@@ -350,6 +350,11 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
+// season 1 began on 24.12.2026 with the new scoring: whatever a phone kept from the trial games is cleared once.
+// The pilot's name, the sound settings and the lesson that was already seen stay. A copy of the old values waits in rare-old
+try{if(localStorage.getItem('rare-season')!=='1'){const o={};for(const k of ['today','days','streak','stats','ach','purse','squads','squad','crews','live','fly','asked','daily']){const v=localStorage.getItem('rare-'+k);if(v!=null){o[k]=v;localStorage.removeItem('rare-'+k)}}
+ if(Object.keys(o).length)try{localStorage.setItem('rare-old',JSON.stringify(o))}catch{}
+ localStorage.setItem('rare-season','1')}}catch{}
 // Each list runs from the most common answer to the rarest. "|" separates spellings.
 // The question bank. Lists run from the most common answer to the rarest (sample order, until real answers are collected).
 const QS=[
@@ -514,9 +519,9 @@ function inside(list,n){const w=n.split(' ');let hit=null,best=0;
  for(const o of list)for(const key of o.keys){const k=key.split(' '),len=key.length;if(len<3||len<=best||k.length>w.length)continue;for(let i=0;i+k.length<=w.length;i++)if(k.every((x,j)=>same(w[i+j],x))){hit=o;best=len;break}}
  return hit}
 const near2=(a,k)=>k.length>5&&near(a,k);
-// rarity gives 100 to 1,000 points; speed multiplies it. Until Saturday 26.12.2026 one in 200 was already worth the full 1,000.
-// From the new week (day 20814) one in 200 is worth 800 and it keeps climbing up to about one in 2,400. The server caps by the same rule
-const rarity=p=>{const o=1000-230*Math.log(p/.5);return Math.max(100,Math.min(1000,!TEST_WORD&&(S.d||today())<20814?o:p>.5?o*.8:800+80.8*Math.log(.5/p)))};
+// rarity gives 100 to 1,000 points; speed multiplies it. One in 200 is worth 800,
+// and it keeps climbing up to about one in 2,400. The server caps by the same rule
+const rarity=p=>{return Math.max(100,Math.min(1000,800-(p>.5?184:80.8)*Math.log(p/.5)))};
 const HOLD=5,TOP=3,FADE=5; // seconds at full multiplier, the full multiplier, how slowly it then drops
 const mult=t=>t<=HOLD?TOP:1+(TOP-1)*Math.exp(-(t-HOLD)/FADE);
 const fmt=n=>Math.round(n).toLocaleString('en-US');
