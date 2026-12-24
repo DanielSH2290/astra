@@ -45,7 +45,7 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 <div id="intro">
  <div id="badges"><div class="bdg"><small>ימים ברציפות</small><div id="streak" class="off"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
  <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span></div>
- <div class="act"><button class="go" id="begin">התחל</button><button class="go" id="hangar1">האנגר</button><button class="go" id="squad1">הטייסת</button></div>
+ <div class="act"><small id="flNo"></small><button class="go" id="begin">התחל</button><button class="go" id="hangar1">האנגר</button><button class="go" id="squad1">הטייסת</button></div>
 </div>
 <main id="game">
 <style>
@@ -236,6 +236,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 #intro .act{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:min(100% - 48px,330px);left:50%;right:auto;inset-inline:auto;left:50%;translate:-50% 0}
 /* a console plate lifts the buttons off the room; it hangs outside the row, so nothing moves */
 #intro .act::before{content:"";position:absolute;z-index:-1;top:-14px;bottom:-14px;left:50%;width:calc(100% + 28px);transform:translateX(-50%);background:#12143f;border:4px solid #98a3ea;box-shadow:0 0 0 4px #0b0d2e,0 8px 0 4px #0b0d2e,0 0 26px 14px #0b0d2eb0}
+#flNo{position:absolute;top:-27px;left:50%;transform:translateX(-50%);padding:1px 12px 2px;background:#0b0d2e;border:3px solid #98a3ea;color:#c9d0ff;font:500 19px/1.1 Handjet,Cousine,monospace;white-space:nowrap}#flNo b{color:#ffd93b;font-weight:700}
 #begin{flex:1 0 100%;max-width:330px}#squad1{--c:#5df08a;min-height:60px;font-size:25px;flex:1 1 120px;min-width:0;padding:0 8px}#hangar1{flex:1 1 120px;min-width:0;--c:#35e0ff;min-height:60px;padding:0 8px;font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}#hangar1 .ic{width:33px;height:33px;margin:-8px 0;vertical-align:-8px}.purse .ic{width:44px;height:44px;vertical-align:-11px}#hangar1 .num{text-shadow:none;font-size:24px}
 #shop{position:fixed;inset:0;z-index:30;background:#12143f;color:#f1f3ff;overflow-y:auto;padding:16px max(14px,calc(50% - 330px)) 28px}
 #shop[hidden]{display:none}
@@ -707,14 +708,16 @@ function flown(){try{const t=JSON.parse(localStorage.getItem('rare-today'));retu
 const played=(d=today())=>flown()?.d===d,fresh=()=>{const q=five();return{...game(true),d:today(),...q&&{qs:q}}};
 // today's summary again, rebuilt from what was saved; null when it was saved by an older version
 function past(){const t=flown();if(!t||t.d!==today()||!Array.isArray(t.a)||t.a.length!==5)return null;const qs=t.a.map(x=>QS.findIndex(q=>q.q===x.q));if(qs.includes(-1))return null;return{...game(true),d:t.d,i:4,view:'end',paid:true,score:t.km,qs,log:t.a.map(x=>({name:x.a,say:x.a,pts:x.p,k:x.k}))}}
+// flight number 1 was the first day on which everyone had the same questions, 24 December 2026
+const flightNo=(d=today())=>Math.max(1,d-20810);
 const till=()=>{const n=il(),s=86400-n.hour*3600-n.minute*60-n.second,z=v=>String(v).padStart(2,'0');return`${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`},
  waits=()=>played()?`הטיסה הבאה בעוד <b class="num till" dir="ltr">${till()}</b>`:'הטיסה של היום כבר מחכה לך!';
-let shut=null,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&!document.hidden&&Date.now()-triedDay>60000){triedDay=Date.now();getDaily()}const p=played();if(p!==shut){shut=p;if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}if(p){const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
+let shut=null,shutNo=0,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&!document.hidden&&Date.now()-triedDay>60000){triedDay=Date.now();getDaily()}const p=played();if(p!==shut||flightNo()!==shutNo){shut=p;shutNo=flightNo();if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}if(p){const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
 const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
 function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':fmt(km)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
 function showName(){const sub=intro.querySelector('.ttl span'),n=runNow(),going=midGame(),locked=!going&&played();
  $('streak').className=n?'':'off';$('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic ${n?'meteor':'cold'}"></s>`;
- intro.querySelector('.dust').textContent=fmt(purse.dust);dayBadge();
+ intro.querySelector('.dust').textContent=fmt(purse.dust);dayBadge();$('flNo').innerHTML=`טיסה מספר <b dir="ltr">#${fmt(flightNo())}</b>`;
  $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/5`;
  if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום. ${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
 // Name filter. The lists are encoded only so the page source is not full of them; a server must check again once names are public.
@@ -1439,11 +1442,12 @@ function draw(){
   $('next').onclick=()=>{Snd.click();if(S.i<4){S.i++;S.view='ask'}else S.view='end';draw();keep()};
  }else{
   const p=places.find(x=>S.score>=x[0])[1];const pay=!S.paid&&(S.extra||!played(S.d));if(pay)S.newDay=countDay(S.d);
-  panel.innerHTML=`<h2>הגעת עד ${p}</h2><p><s class="ic dist"></s> ${fmt(S.score)} ק״מ <span class="earn"><s class="ic sdust"></s> +${fmt(earned())} אבק כוכבים</span></p><p class="stk">${runHTML(runNow())}<small>נתראה מחר!</small></p><div id="wonB"></div>${S.log.map((l,i)=>`<div class="row log"><span>${topic(QS[S.qs[i]].q)}: ${esc(l.say||l.name||'דילוג')}${l.name?` <s class="ic gem${l.k}"></s>`:''}</span><span style="color:${C[i]}">${fmt(l.pts)}</span></div>`).join('')}<button class="go wide" id="copy">העתק תוצאה לחברים</button>${!SERVER&&lost().length?`<button class="go wide" id="missC" style="--c:#5df08a">העתק תשובות שלא הוכרו (${lost().length})</button>`:''}<p class="wait" id="waitB">${waits()}</p><button class="go wide" id="toLobby">ללובי</button>${TEST_WORD?'<button class="quiet" id="again">לבדיקה: שחק שוב</button>':''}${NOTE}`;
+  panel.innerHTML=`<h2>הגעת עד ${p}</h2><p><s class="ic dist"></s> ${fmt(S.score)} ק״מ <span class="earn"><s class="ic sdust"></s> +${fmt(earned())} אבק כוכבים</span></p><p class="stk">${runHTML(runNow())}<small>נתראה מחר!</small></p><div id="wonB"></div>${S.log.map((l,i)=>`<div class="row log"><span>${topic(QS[S.qs[i]].q)}: ${esc(l.say||l.name||'דילוג')}${l.name?` <s class="ic gem${l.k}"></s>`:''}</span><span style="color:${C[i]}">${fmt(l.pts)}</span></div>`).join('')}<button class="go wide" id="copy">העתק תוצאה לחברים</button>${!SERVER&&lost().length?`<button class="go wide" id="missC" style="--c:#5df08a">העתק תשובות שלא הוכרו (${lost().length})</button>`:''}<p class="wait" id="waitB">${waits()}</p><div class="two"><button class="go" id="endSq" style="--c:#5df08a">הטייסת</button><button class="go" id="toLobby">ללובי</button></div>${TEST_WORD?'<button class="quiet" id="again">לבדיקה: שחק שוב</button>':''}${NOTE}`;
   if(pay){S.paid=true;logDay(S.score,S.d);countGame(S.score,S.log);S.won=awards();try{localStorage.setItem('rare-today',JSON.stringify({d:S.d||today(),km:S.score,k:S.log.filter(l=>l.name).map(l=>l.k),a:S.log.map((l,i)=>({q:QS[S.qs[i]].q,a:l.name?l.say||l.name:'',p:l.pts,k:l.k}))}))}catch{}if(LIVE&&!S.extra){try{localStorage.setItem('rare-fly',JSON.stringify({d:S.d||today(),a:S.log.map((l,i)=>({q:QS[S.qs[i]].q,a:l.name?l.say||l.name:'',p:l.pts,k:l.k}))}))}catch{}sendFlight()}Snd.end(S.score);purse.dust+=earned();bank();if(S.won.length)$('wonB').innerHTML=S.won.map(wonRow).join('');$('waitB').innerHTML=waits()}$('toLobby').onclick=lobby;
-  $('copy').onclick=async()=>{const t=`הגעתי עד ${p} וטסתי ${fmt(S.score)} ק״מ באסטרה 🚀\n${S.log.map(l=>l.name?TIERS[l.k].e:'⬛').join('')}`;
+  $('copy').onclick=async()=>{const t=`אסטרה, טיסה מספר ${fmt(flightNo(S.d||today()))} 🚀\nהגעתי עד ${p}: ${fmt(S.score)} ק״מ\n${S.log.map(l=>l.name?TIERS[l.k].e:'⬛').join('')}${LIVE&&/^http/.test(location.protocol)?`\n${location.origin}${location.pathname}`:''}`;
    try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק'}catch{$('copy').textContent='לא הצלחתי להעתיק'}};
   if($('missC'))$('missC').onclick=async()=>{try{await navigator.clipboard.writeText('תשובות שהמשחק לא הכיר:\n'+lost().map(x=>topic(x[0])+': '+x[1]).join('\n'));localStorage.removeItem('rare-miss');$('missC').textContent='הועתק'}catch{$('missC').textContent='לא הצלחתי להעתיק'}};
+  $('endSq').onclick=openSquad;
   if($('again'))$('again').onclick=()=>{Snd.click();S={...fresh(),extra:true};draw()};
  }
  panel.scrollTop=0;
