@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d2e">
-<meta name="description" content="5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.">
+<meta name="description" content="שאלות חדשות כל יום. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.">
 <title>אסטרה</title>
 <meta property="og:title" content="אסטרה">
-<meta property="og:description" content="5 שאלות ביום. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.">
+<meta property="og:description" content="7 שאלות ביום. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://danielsh2290.github.io/astra/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,7 +44,7 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 </style>
 <div id="intro">
  <div id="badges"><div class="bdg"><small>ימים ברציפות</small><div id="streak"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
- <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span><small id="flNo"></small></div>
+ <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>שאלות חדשות כל יום. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span><small id="flNo"></small></div>
  <div class="act"><button class="go" id="begin">התחל</button><button class="go stk2" id="hangar1"><s class="ic wrench"></s>האנגר</button><button class="go stk2" id="squad1"><s class="ic crew"></s>הטייסת</button><button class="go stk2" id="board1"><s class="ic cup"></s>המובילים</button></div>
 </div>
 <main id="game">
@@ -71,7 +71,7 @@ button,input{font:inherit;min-height:48px;border-radius:0}
  <div id="world" aria-hidden="true">
   <div class="lm" data-m="1000" data-side="l" data-name="עננים"></div>
   <div class="lm" data-m="2000" data-side="l" data-name="מטוס" data-move=fly></div>
-  <div class="lm" data-m="4000" data-side="r" data-name="כבשת חלל" data-move="drift" data-big="3.2"></div>
+  <div class="lm" data-m="4000" data-side="r" data-name="כבשה" data-move="drift" data-big="3.2"></div>
   <div class="lm" data-m="5000" data-side="l" data-name="הירח" data-big="1.75"></div>
   <div class="lm" data-m="6000" data-side="r" data-name="חללית חייזרים" data-move=wob data-big="2.9"></div>
   <div class="lm" data-m="7000" data-side="l" data-name="מאדים" data-big="1.5"></div>
@@ -563,13 +563,18 @@ const TIERS=[
  {name:'קוסמי',max:.6,c:'#ff6fd0',engine:1.95,burst:190,e:'🌌'}];
 const tierOf=p=>{let k=0;TIERS.forEach((t,i)=>{if(p<=t.max)k=i});return k};
 const badge=k=>`<s class="ic gem${k}"></s> <b class="t${k}" style="color:${TIERS[k].c}">${TIERS[k].name}</b>`;
-const places=[[12000,'החור השחור'],[10000,'מחוץ למערכת השמש'],[9000,'נפטון'],[8500,'אורנוס'],[8000,'שבתאי'],[7500,'צדק'],[7000,'מאדים'],[6000,'חללית החייזרים'],[5000,'הירח'],[4000,'כבשת החלל'],[3000,'קצה האטמוספרה'],[2000,'המטוס'],[1000,'העננים'],[0,'כמעט העננים']];
+// id: the place in the painted sky, which never changes. m: how many km it takes to get there
+const STOPS=[ // id, name in a sentence, km with five questions (null: not there yet), km with seven
+ [14000,'קצה היקום',null,20000],[12000,'החור השחור',12000,17500],[11000,'הערפילית',null,16000],[10000,'מחוץ למערכת השמש',10000,15000],[9400,'פלוטו',null,14200],[9000,'נפטון',9000,13400],[8500,'אורנוס',8500,12600],[8000,'שבתאי',8000,11800],[7500,'צדק',7500,11000],[7250,'חגורת האסטרואידים',null,10200],[7000,'מאדים',7000,9500],[6000,'חללית החייזרים',6000,8500],[5000,'הירח',5000,7000],[4000,'הכבשה',4000,5500],[3500,'תחנת החלל',null,4500],[3000,'קצה האטמוספרה',3000,3500],[2000,'המטוס',2000,2500],[1000,'העננים',1000,1500],[0,'כמעט העננים',0,0]];
+const SEVEN=20812;let NEW=!SERVER,N=NEW?7:5,places=[];const setRules=v=>{NEW=v;N=v?7:5;places=STOPS.map(([id,n,a,b])=>[v?b:a,n,id]).filter(p=>p[0]!=null)};setRules(NEW);
+// km flown -> height in the painted sky
+const deep=km=>{const L=places;for(let i=0;i<L.length;i++)if(km>=L[i][0]){const a=L[i],b=L[i-1];return b?a[2]+(km-a[0])*(b[2]-a[2])/(b[0]-a[0]):a[2]+(km-a[0])}return km};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=i=>document.getElementById(i),panel=$('panel');
 // Which five questions a game gets. 'random': new ones every game, for testing. 'daily': the same five for everyone, changing at midnight.
 const MODE='random';
 // every five is a mix: 2 or 3 everyday questions among the classic ones
-function blend(fun,classic,more){const f=more?3:2,out=[],a=fun.slice(0,f),b=classic.slice(0,5-a.length);if(a.length+b.length<5)a.push(...fun.slice(f,f+5-a.length-b.length));let turn=a.length>b.length;while(a.length||b.length){const from=turn&&a.length||!b.length?a:b;out.push(from.shift());turn=!turn}return out}
+function blend(fun,classic,more){const f=(more?3:2)+(NEW?1:0),out=[],a=fun.slice(0,f),b=classic.slice(0,N-a.length);if(a.length+b.length<N)a.push(...fun.slice(f,f+N-a.length-b.length));let turn=a.length>b.length;while(a.length||b.length){const from=turn&&a.length||!b.length?a:b;out.push(from.shift());turn=!turn}return out}
 const halves=l=>[l.filter(i=>QS[i].k),l.filter(i=>!QS[i].k)];
 function pick(){
  if(MODE==='daily'){const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
@@ -585,7 +590,7 @@ let S=game(false),q0=0,clock=0,beat=0;
 const AWAY='יצאת באמצע השאלה, אז המכפיל שלה ירד ל־\u2066×1\u2069.',live=()=>S.away===S.i?1:mult(secs());
 const secs=()=>Math.max(0,(performance.now()-q0)/1000-.6); // the question takes .6 s to type itself
 
-const C=['#35e0ff','#ffd93b','#ff7fc0','#5df08a','#ff9f4a'];
+const C=['#35e0ff','#ffd93b','#ff7fc0','#5df08a','#ff9f4a','#b79cff','#ff8a7a'];
 
 // ---------- icons: one letter per block ----------
 {const K={c:'#35e0ff',w:'#fff',r:'#ff3f5e',y:'#ffd93b',o:'#e8862a',g:'#5df08a',l:'#ff9ad0',p:'#e0479a',k:'#ff8fd8',v:'#c45cf0',u:'#7a3be0'},I={
@@ -671,11 +676,11 @@ const sqSay=e=>e==='dust'?`אין מקום לעוד טייסת. מקום נוס�
 const SAMPLE=[{name:'ברווז קוסמי 4',ship:'duck',km:9240,k:[5,3,4,2,4]},{name:'קפטן גלידה',ship:'icecream',km:6115,k:[2,4,1,3,2]},{name:'רובוט רעב 2',ship:'robot',km:3480,k:[1,0,3,2,1]},{name:'גזר מעופף',ship:'carrot',km:null,k:[]},{name:'סבתא בחלל',ship:'gold',km:7730,k:[4,3,4,2,3]},{name:'צלחת עפה',ship:'ufo',km:5240,k:[2,3,1,3,2]},{name:'לוויין שובב',ship:'shuttle',km:4410,k:[1,2,3,1,2]},{name:'פיצה על הירח',ship:'pencil',km:2680,k:[1,1,2,0,2]},{name:'כבשה 51',ship:'sheep',km:1390,k:[0,1,0,1,1]}];
 const SAMPLES=[SAMPLE,[{name:'כריש חלל 7',ship:'shark',km:7820,k:[4,2,3,4,2]},{name:'עיפרון טס',ship:'pencil',km:4390,k:[2,1,3,0,2]},{name:'כבשת על',ship:'sheep',km:2150,k:[0,1,2,1,1]},{name:'מלך השביט',ship:'gold',km:null,k:[]}]];
 const saveSq=()=>{try{if(LIVE)localStorage.setItem('rare-crews',JSON.stringify({i:sqI,list:SQS,slots,d:sqDay}));else{localStorage.setItem('rare-squads',JSON.stringify({i:sqI,list:SQS,slots}));localStorage.removeItem('rare-squad')}}catch{}if(ready)toast(awards())};
-function mine(){let t=null;try{t=JSON.parse(localStorage.getItem('rare-today'))}catch{}const ok=t&&t.d===today()&&Number.isFinite(t.km);return{name:NAME||'אני',ship:purse.ship,fire:purse.fire,km:ok?t.km:null,k:ok&&Array.isArray(t.k)?t.k.filter(x=>TIERS[x]):[],a:ok&&Array.isArray(t.a)?t.a.filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&Number.isFinite(x.p)&&TIERS[x.k]).slice(0,5):[],me:true}}
+function mine(){let t=null;try{t=JSON.parse(localStorage.getItem('rare-today'))}catch{}const ok=t&&t.d===today()&&Number.isFinite(t.km);return{name:NAME||'אני',ship:purse.ship,fire:purse.fire,km:ok?t.km:null,k:ok&&Array.isArray(t.k)?t.k.filter(x=>TIERS[x]):[],a:ok&&Array.isArray(t.a)?t.a.filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&Number.isFinite(x.p)&&TIERS[x.k]).slice(0,7):[],me:true}}
 // what the sample pilots answered: real answers to the same questions you just had, of the rarity their gems show
-function sampled(p,my,n){if(p.km==null||my.length!==5)return p;const A=my.map((m,i)=>{const Q=QS.find(q=>q.q===m.q);if(!Q)return null;const w=p.k[i]??1;let L=[];for(let d=0;d<6&&!L.length;d++)L=Q.list.filter(o=>Math.abs(tierOf(o.pct)-w)===d);const o=L[(n*7+i*3+p.name.length)%L.length];return{q:m.q,a:o.name,k:tierOf(o.pct),r:rarity(o.pct)}});if(A.some(x=>!x))return p;
- const sum=A.reduce((s,x)=>s+x.r,0);let left=p.km;A.forEach((x,i)=>{x.p=i<4?Math.round(p.km*x.r/sum):left;left-=x.p});return{...p,a:A,k:A.map(x=>x.k)}}
-function told(p,my){if(p.km==null)return'<p class="told">עוד לא טס היום.</p>';if(my.km==null)return'<p class="told">סיים קודם את 5 השאלות שלך להיום, ואז התשובות של כולם נפתחות.</p>';if(!p.a?.length)return'<p class="told">התשובות יופיעו אחרי הטיסה הבאה שלך.</p>';
+function sampled(p,my,n){if(p.km==null||my.length<5)return p;const A=my.map((m,i)=>{const Q=QS.find(q=>q.q===m.q);if(!Q)return null;const w=p.k[i]??1;let L=[];for(let d=0;d<6&&!L.length;d++)L=Q.list.filter(o=>Math.abs(tierOf(o.pct)-w)===d);const o=L[(n*7+i*3+p.name.length)%L.length];return{q:m.q,a:o.name,k:tierOf(o.pct),r:rarity(o.pct)}});if(A.some(x=>!x))return p;
+ const sum=A.reduce((s,x)=>s+x.r,0);let left=p.km;A.forEach((x,i)=>{x.p=i<A.length-1?Math.round(p.km*x.r/sum):left;left-=x.p});return{...p,a:A,k:A.map(x=>x.k)}}
+function told(p,my){if(p.km==null)return'<p class="told">עוד לא טס היום.</p>';if(my.km==null)return'<p class="told">סיים קודם את השאלות שלך להיום, ואז התשובות של כולם נפתחות.</p>';if(!p.a?.length)return'<p class="told">התשובות יופיעו אחרי הטיסה הבאה שלך.</p>';
  return`<div class="told">${p.a.map(x=>`<div><small>${topic(x.q)}</small><strong>${x.a?`${esc(x.a)} <s class="ic gem${x.k}"></s>`:'דילוג'}</strong><em dir="ltr">${x.p?'+':''}${fmt(x.p)}</em></div>`).join('')}</div>`}
 let sqFrom=null,leave=false;
 function openSquad(e){e?.stopPropagation?.();Snd.click();sqFrom=document.activeElement;leave=false;making=false;kick=null;seen=null;sqPg=0;inviting=false;$('squad').hidden=false;drawSquad();$('sqX').focus();pull()}
@@ -684,9 +689,9 @@ let calmSq=false;
 // tiny pictures of the stations, like emoji, down the side of the squadron's sky
 const DRAWN={};
 function drawing(m){if(DRAWN[m])return DRAWN[m];let c=null;
- if(m===10000)c=GAL;else if(m===12000){c=document.createElement('canvas');c.width=112;c.height=80;blackHole(c.getContext('2d'),56,40,20)}else c=MARK.find(o=>o.m===m&&!o.gate)?.s;
+ if(m===10000)c=GAL;else if(m===12000){c=document.createElement('canvas');c.width=112;c.height=80;blackHole(c.getContext('2d'),56,40,20)}else if(m===14000)c=ART[14000]();else c=MARK.find(o=>o.id===m&&!o.gate)?.s;
  return c&&c.width>1?DRAWN[m]=c.toDataURL():''}
-const emo=m=>{const u=drawing(m);return u?`<img class="emo" alt="" src="${u}">`:''},reach=km=>km==null?0:places.find(x=>km>=x[0]&&x[0]!==3000)[0];
+const emo=m=>{const u=drawing(m);return u?`<img class="emo" alt="" src="${u}">`:''},reach=km=>km==null?0:places.find(x=>km>=x[0]&&x[2]!==3000)[2];
 // the squadron's sky, from the grass to the stars. It is stretched to today's leader, so whoever flew least is down among the clouds
 // and whoever flew most is out in space. Every page of pilots has its own stretch of scenery
 let SPACE={};
@@ -718,7 +723,7 @@ function drawSquad(){
   $('ivN').onclick=()=>{Snd.click();endInv();drawSquad();pull()};if($('ivR'))$('ivR').onclick=()=>{Snd.click();delete INV.is;drawSquad()};
   if($('ivY'))$('ivY').onclick=()=>{Snd.click();const go=async()=>{if(asking||!INV)return;asking=true;$('sqM').textContent='מצטרף…';const e=await joinCrew(INV.code);asking=false;if(e){Snd.bad();$('sqM').textContent=sqSay(e);return}endInv();Snd.buy();drawSquad();sendFlight().then(pull)};NAME?go():askName(go)};
   if(v===undefined&&!INV.asked){const I=INV;I.asked=true;rpc('peek_crew',{p_code:I.code}).then(x=>I.is=x&&x.name?x:null,()=>I.is='net').then(()=>{I.asked=false;if(INV===I)drawSquad()})}return}
- if(!SQ||making){$('sqT').textContent=SQ?'טייסת חדשה':'הטייסת';B.innerHTML=`<div class="coach"><div class="face" aria-hidden="true"></div><p>${pay?`השתמשת ב־${fmt(slots)} המקומות שלך. מקום נוסף עולה <b>${fmt(SQ_COST)} אבק כוכבים</b> ונשאר שלך. יש לך ${fmt(purse.dust)}.`:'פתח טייסת, הזמן חברים, וכל יום תראו מי טס הכי רחוק באותן 5 שאלות.'}</p></div><form id="sqF"><input id="sqN" maxlength="18" autocomplete="off" enterkeyhint="done" aria-label="שם הטייסת" placeholder="שם הטייסת"><p class="msg" id="sqM" role="status"></p><button class="go wide" style="--c:#ffd93b">${pay?`פתח תמורת ${fmt(SQ_COST)} אבק`:"פתח טייסת"}</button></form><div class="haveC"><h3>קיבלת קוד מחבר?</h3><form id="sqJ"><input id="sqK" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" dir="ltr" aria-label="קוד הטייסת" placeholder="קוד של 6 תווים"><button class="go" style="--c:#5df08a">הצטרף</button></form><p class="msg" id="sqKM" role="status"></p></div>${SQ?'<button class="quiet" id="sqC">ביטול</button>':''}`;
+ if(!SQ||making){$('sqT').textContent=SQ?'טייסת חדשה':'הטייסת';B.innerHTML=`<div class="coach"><div class="face" aria-hidden="true"></div><p>${pay?`השתמשת ב־${fmt(slots)} המקומות שלך. מקום נוסף עולה <b>${fmt(SQ_COST)} אבק כוכבים</b> ונשאר שלך. יש לך ${fmt(purse.dust)}.`:'פתח טייסת, הזמן חברים, וכל יום תראו מי טס הכי רחוק באותן שאלות.'}</p></div><form id="sqF"><input id="sqN" maxlength="18" autocomplete="off" enterkeyhint="done" aria-label="שם הטייסת" placeholder="שם הטייסת"><p class="msg" id="sqM" role="status"></p><button class="go wide" style="--c:#ffd93b">${pay?`פתח תמורת ${fmt(SQ_COST)} אבק`:"פתח טייסת"}</button></form><div class="haveC"><h3>קיבלת קוד מחבר?</h3><form id="sqJ"><input id="sqK" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" dir="ltr" aria-label="קוד הטייסת" placeholder="קוד של 6 תווים"><button class="go" style="--c:#5df08a">הצטרף</button></form><p class="msg" id="sqKM" role="status"></p></div>${SQ?'<button class="quiet" id="sqC">ביטול</button>':''}`;
   $('sqJ').onsubmit=async e=>{e.preventDefault();if(asking)return;const c=codeOf($('sqK').value),tell=t=>{if($('sqKM'))$('sqKM').textContent=t};if(c.length!==6){Snd.bad();tell('הקוד הוא 6 אותיות ומספרים באנגלית.');return}if(!LIVE){Snd.bad();tell('זו גרסת הבדיקה. הצטרפות עם קוד עובדת במשחק שמחובר לשרת.');return}
    const go=async()=>{asking=true;tell('מצטרף…');const x=await joinCrew(c);asking=false;if(x){Snd.bad();tell(sqSay(x));return}making=false;Snd.buy();drawSquad();sendFlight().then(pull)};NAME?go():askName(go)};
   if(SQ)$('sqC').onclick=()=>{Snd.click();making=false;drawSquad()};
@@ -791,19 +796,19 @@ function countDay(t=today()){if(RUN.d===t&&RUN.n)return false;const n=RUN.d===t-
 function flown(){try{const t=JSON.parse(localStorage.getItem('rare-today'));return t&&Number.isFinite(t.km)?t:null}catch{return null}}
 const played=(d=today())=>flown()?.d===d,fresh=()=>{const q=five();return{...game(true),d:today(),...q&&{qs:q}}};
 // today's summary again, rebuilt from what was saved; null when it was saved by an older version
-function past(){const t=flown();if(!t||t.d!==today()||!Array.isArray(t.a)||t.a.length!==5)return null;const qs=t.a.map(x=>QS.findIndex(q=>q.q===x.q));if(qs.includes(-1))return null;return{...game(true),d:t.d,i:4,view:'end',paid:true,score:t.km,qs,log:t.a.map(x=>({name:x.a,say:x.a,pts:x.p,k:x.k}))}}
+function past(){const t=flown();if(!t||t.d!==today()||!Array.isArray(t.a)||t.a.length<5)return null;const qs=t.a.map(x=>QS.findIndex(q=>q.q===x.q));if(qs.includes(-1))return null;return{...game(true),d:t.d,i:t.a.length-1,view:'end',paid:true,score:t.km,qs,log:t.a.map(x=>({name:x.a,say:x.a,pts:x.p,k:x.k}))}}
 // flight number 1 was the first day on which everyone had the same questions, 24 December 2026
 const flightNo=(d=today())=>Math.max(1,d-20810);
 const till=()=>{const n=il(),s=86400-n.hour*3600-n.minute*60-n.second,z=v=>String(v).padStart(2,'0');return`${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`},
  waits=()=>played()?`הטיסה הבאה בעוד <b class="num till" dir="ltr">${till()}</b>`:'הטיסה של היום כבר מחכה לך!';
 let shut=null,shutNo=0,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&!document.hidden&&Date.now()-triedDay>60000){triedDay=Date.now();getDaily()}const p=played();if(p!==shut||flightNo()!==shutNo){shut=p;shutNo=flightNo();if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}if(p){const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
 const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
-function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':brief(km,1)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
+function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=reach(km)?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':brief(km,1)}</span>${km==null?'':u?`<img alt="" src="${u}">`:!reach(km)?'<s class="ic home"></s>':''}`}
 function fitTop(){if(!intro.isConnected)return;for(tight=0;tight<3;tight++){intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();if($('badges').getBoundingClientRect().left>=$('bang').getBoundingClientRect().right+4)break}}
 function showName(){const sub=intro.querySelector('.ttl span'),n=runNow(),going=midGame(),locked=!going&&played();
  $('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic meteor"></s>`;
  intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();setTimeout(fitTop,0);$('flNo').innerHTML=`טיסה מספר <bdi dir="ltr">#${fmt(flightNo())}</bdi>`;
- $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/5`;
+ $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/${S.qs.length}`;
  if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום. ${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
 // Name filter. The lists are encoded only so the page source is not full of them; a server must check again once names are public.
 const SWEAR=(()=>{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJhbnkiOlsiZnVjayIsImZ1Y2MiLCJwaHVjayIsInBodWsiLCJzaGl0IiwiYml0Y2giLCJiaWF0Y2giLCJwdXNzeSIsIndob3JlIiwic2x1dCIsIm5pZ2dlciIsIm5pZ2dhIiwiZmFnZ290IiwiaGl0bGVyIiwibW90aGVyZiIsImFzc2hvbGUiLCJhcnNlaG9sZSIsImN1bnQiLCJkaWNraGVhZCIsImRpbGRvIiwiYmxvd2pvYiIsImhhbmRqb2IiLCJwZW5pcyIsInZhZ2luYSIsInBvcm4iLCJtYXN0dXJiYXQiLCJvcmdhc20iLCJwZWRvcGhpbCIsInBhZWRvcGhpbCIsImluY2VzdCIsImhlbnRhaSIsImNvY2tzdWNrIiwiYmFzdGFyZCIsImR1bWJhc3MiLCJqYWNrYXNzIiwidHJhbm55IiwiaG9sb2NhdXN0IiwiYXVzY2h3aXR6Iiwia2lsbHlvdXJzZWxmIiwic3VpY2lkZSIsIndoaXRlcG93ZXIiLCJzaWVnaGVpbCIsImJseWF0IiwiYmx5YWQiLCJwaXpkYSIsInBpemRlIiwibmFodWkiLCJuYWh1eSIsIm11ZGFrIiwiZ2FuZG9uIiwiemFsdXBhIiwicGVuZGVqbyIsIm1pZXJkYSIsImNhYnJvbiIsImNoaW5nYSIsInNoYXJtdXQiLCJzaGFybW90Iiwia3VzZW1layIsImt1c2VtYWsiLCJrdXNhbWFrIiwia29zZW1layIsImtvc2VtYWsiLCJrb29zZW1layIsImt1c2ltYSIsImt1c29tbyIsImtvc29tbyIsImt1c29tYWsiLCJrb3NvbWFrIiwiY3VzZW1layIsImJlbnpvbmEiLCJiYXR6b25hIiwiemRheWVuIiwiemRheWluIiwibWFueWFrIiwia29rc2luZWwiLCJjb2Nrc2luZWwiLCJyZXRhcmQiLCLXm9eV16HXkNee16ciLCLXm9eV16HXkNeZ157XpyIsIteb15XXodeQ157XkCIsIteb15XXodeQ15XXnteVIiwi15vXldeh15DXldee16ciLCLXm9eV16HXkNeV15fXqtenIiwi15vXldeh15DXldeX16rXmiIsIteb15XXodeQ15fXldeq16ciLCLXm9eV16HXotee16ciLCLXm9eV16HXoteZ157XpyIsIteb15XXodeQ15HXldenIiwi15vXldeh15nXqiIsIteb15XXodeV16DXmdeqIiwi15HXoNeW15XXoNeUIiwi15HXoNeW15XXoNeQIiwi15HXqteW15XXoNeUIiwi15HXoNep15zXlteV16DXlCIsIteZ15HXoNeW15XXoNeUIiwi15HXoNeZ15bXldeg15XXqiIsItep16jXnteV15giLCLXnteg15nXkNenIiwi157XoNeZ15DXmiIsItee15DXoNeZ15DXpyIsItee16DXmdeV16ciLCLXnteg15nXldeaIiwi16rXlteT15nXmdefIiwi157XlteT15nXmdefIiwi15TXlteT15nXmdefIiwi16DXlteT15nXmdefIiwi15nXlteT15nXmdefIiwi15DXlteT15nXmdefIiwi16rXlteT15nXnyIsItee15bXk9eZ158iLCLXlNeW15PXmdefIiwi15zXm9eq15bXk9eZ15nXnyIsIteW15nXmdeg16rXmSIsItec15bXmdeZ158iLCLXnteW15nXmdefIiwi16rXlteZ15nXnyIsIteZ15bXmdeZ158iLCLXp9eV16fXodeZ16DXnCIsIten16fXodeZ16DXnCIsIteU15nXmNec16giLCLXpNeT15XXpNeZ15wiLCLXoNen16jXldek15nXnCIsIteW15XXkNeV16TXmdecIiwi15PXmdec15PXlSIsItee15XXldeq15zXoteo15HXmdedIiwi157XldeV16rXnNeZ15TXldeT15nXnSIsItee15XXldeq15zXmdep16jXkNecIiwi15DXmdeg16LXnNeT15nXnyIsIteZ16DXotec15PXmdefIiwi157XkNeT16jXpNeQ16ciLCLXnteT16jXpNeQ16ciLCLXpNeQ16fXmdeVIiwi16TXkNen15nXoNeSIiwi16HXlden15TXkdecIiwi15nXldeR15jXkdeV15kiLCLXoNeQ15fXldeZIiwi15HXoNeb15zXkdeUIiwi15fXqteZ15vXqteX16jXkCJdLCJ3b3JkIjpbInJhcGlzdCIsIndhbmsiLCJ3YW5rZXIiLCJwaWRhciIsInBpZG9yIiwic2V4eCIsInNleHh5IiwiZGlja2siLCJjb2NrayIsImZ1ayIsImZjayIsImZjdWsiLCJmdXEiLCJzaHQiLCJidGNoIiwiZGljayIsImRpY2tzIiwiZGlrIiwiY29jayIsImNvY2tzIiwiY3VtIiwiY3VtbWluZyIsImFzcyIsImFzc2VzIiwiYXJzZSIsImFuYWwiLCJhbnVzIiwic2V4Iiwic2V4eSIsInNleGkiLCJyYXBlIiwicmFwZWQiLCJuYXppIiwibmF6aXMiLCJmYWciLCJmYWdzIiwiZHlrZSIsInRpdCIsInRpdHMiLCJ0aXR0aWVzIiwiYm9vYiIsImJvb2JzIiwiYm9vYmllcyIsIm51ZGUiLCJudWRlcyIsImhvcm55IiwibWlsZiIsImhvZSIsImhvZXMiLCJ0aG90IiwicHJpY2siLCJwaXNzIiwicG9vcCIsInR1cmQiLCJjb29uIiwia2lrZSIsImNoaW5rIiwic3BpYyIsImdvb2siLCJwYWtpIiwia3lzIiwid3RmIiwic3RmdSIsImd0Zm8iLCJjcmFwIiwidHdhdCIsImppenoiLCJpc2lzIiwiaGFtYXMiLCJzdWthIiwiY3lrYSIsImh1eSIsImh1aSIsInh1eSIsInB1dGEiLCJwdXRvIiwiY3VsbyIsInZlcmdhIiwibWVyZGUiLCJwdXRhaW4iLCJzY2hlaXNzZSIsInpheWluIiwiem9uYSIsInpvbm90Iiwia3VzIiwia29vcyIsImt1c2l0IiwibWVmYWdlciIsIm1ldHVtdGFtIiwiZGViaWwiLCJpZGlvdCIsIm1vcm9uIiwic3R1cGlkIiwiMTQ4OCIsItee16DXmdeZ16ciLCLXnteg15nXmden15nXqiIsItek16fXmdeVIiwi15bXldeV16DXlCIsIteW15XXoNeU15QiLCLXlteV15XXoNeV16oiLCLXlteV16DXlCIsIteW15XXoNeV16oiLCLXlteV16DXkCIsIteW16DXldeqIiwi16nXqNec15nXnNeUIiwi16TXqNeV16bXlCIsItek16jXldem15XXqiIsIteW15nXnyIsIteW15nXmdefIiwi15bXmdeZ16DXmSIsIteW15nXmdeg15UiLCLXlteZ16DXmdedIiwi15bXmdeV158iLCLXlteZ15XXoNeZ150iLCLXlteZ15XXoNeoIiwi157XlteV15nXnyIsIteb15XXoSIsIteb15XXodeZIiwi15vXldeh15oiLCLXm9eV16HXmdeV16oiLCLXm9eV16HXldefIiwi16fXldehIiwi16TXkNenIiwi15fXqNeQIiwi15fXkNeo15AiLCLXl9eQ16jXlCIsIteX15DXqNeV16oiLCLXnteX15XXqNeR158iLCLXnteX15XXqNeR16DXqiIsItee15fXqNeR158iLCLXp9en15QiLCLXp9eQ16fXlCIsIten16fXmSIsItem15XXkNeUIiwi16TXnNeV16UiLCLXkdeq15fXqiIsItec16rXl9eqIiwi15fXldeo15HXqteX16oiLCLXkNep15vXmdedIiwi16TXmNee15QiLCLXpNeY157XldeqIiwi16bXmdem15kiLCLXpteZ16bXmdedIiwi16nXnteV16ciLCLXqdee15XXp9eZ150iLCLXpNeV16UiLCLXldeZ15HXqNeY15XXqCIsIten15XXoNeT15XXnSIsIteQ15XXqNeS15bXnteUIiwi15DXldeg16DXldeqIiwi15zXkNeV16DXnyIsItee15DXldeg158iLCLXnteQ15XXoNeg16oiLCLXkNeg15DXnNeZIiwi15DXoNeQ15wiLCLXktee15nXqNeUIiwi16nXpNeZ15oiLCLXkNeV16jXkteZ15QiLCLXpNeV16jXoNeVIiwi16HXp9ehIiwi16HXp9eh15kiLCLXoden16HXmdeqIiwi15DXldeg16EiLCLXkNeV16DXodeqIiwi16DXkNeg16HXlCIsItec15DXoNeV16EiLCLXqtee16bXldelIiwi16rXntem16bXmSIsItee16bXmdem15QiLCLXnteV16bXpteqIiwi16rXnNen16fXnNeZIiwi15zXp9en15zXmSIsIteg15DXpteZIiwi16DXkNem15nXnSIsIteg15DXpteZ16oiLCLXkNeV16nXldeV15nXpSIsItep15XXkNeUIiwi15fXnteQ16EiLCLXk9eQ16LXqSIsIteg15XXl9eR15QiLCLXm9eV16nXmSIsIteb15XXqdeZ150iLCLXm9eV16nXmdeqIiwi16DXmdeS15QiLCLXoNeZ15LXqNeZ150iLCLXoteo16EiLCLXoteo16HXmdedIiwi15DXldeX16UiLCLXntek15LXqCIsItee16TXkteo16oiLCLXntek15LXqNeZ150iLCLXkNeZ15PXmdeV15giLCLXkNeZ15PXmdeV15jXmdeqIiwi15DXmdeT15nXldeY15nXnSIsItee15jXldee15jXnSIsItee15jXldee15jXnteqIiwi157XmNeV157XmNee15nXnSIsIteT15HXmdecIiwi15PXkdeZ15zXmdeqIiwi15PXkdeZ15zXmSIsIteT15HXmdec15nXnSIsIteQ15nXnteR16bXmdecIiwi15DXmdee15HXpteZ15zXmdeqIiwi15jXmdek16kiLCLXmNeZ16TXqdeUIiwi16HXqteV157XlCIsIteh16rXldee16rXpNeUIiwi16rXnteV16oiLCLXnNeb16rXnteV16oiLCLXqteq15DXkdeTIiwi16rXqteQ15HXk9eZIiwi15TXqteQ15HXk9eV16oiLCLXnNeU16rXkNeR15MiLCLXkNee15DXqdec15oiLCLXkNeZ16DXotecIiwi16LXqNeh15oiLCLXodeV16fXlCIsIteh15XXp9eQIiwi16TXmdeW15PXlCIsItek15nXlteT16UiLCLXkNeh15TXldecIiwi15HXmdeY16kiLCLXkdec15nXkNeYIiwi16TXldeh15kiXX0='),c=>c.charCodeAt(0))));
@@ -875,10 +880,10 @@ let wantTut=true;try{wantTut=!localStorage.getItem('rare-tut')}catch{}
 // Everyone gets five other questions. Answers stay on the device; the player may copy them and send them on.
 const SVN=5;let SURVEY=null;try{const v=JSON.parse(localStorage.getItem('rare-survey'));if(Array.isArray(v))SURVEY=v.filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string')}catch{}
 // today's five, the same for everyone. They come with their answers, so an older copy of the questions is no problem
-const okDay=v=>v&&Number.isFinite(v.d)&&Number.isFinite(v.now)&&Array.isArray(v.q)&&v.q.length===5&&v.q.every(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&x.a.split(',').length>=5);
+const okDay=v=>v&&Number.isFinite(v.d)&&Number.isFinite(v.now)&&Array.isArray(v.q)&&[5,7].includes(v.q.length)&&v.q.every(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&x.a.split(',').length>=5);
 let SKEW=0,DAY=null,asking5=null;if(SERVER)try{const v=JSON.parse(localStorage.getItem('rare-daily'));if(okDay(v)){DAY=v;SKEW=Number.isFinite(v.skew)?v.skew:0}}catch{}
 function five(){if(!SERVER||DAY?.d!==today())return null;return DAY.q.map(x=>{let i=QS.findIndex(q=>q.q===x.q);if(i<0){const n={q:x.q,a:x.a,k:x.k};fill(n);i=QS.push(n)-1}return i})}
-function getDaily(){return asking5??=rpc('daily_questions',{p_player:playerId()}).then(v=>{if(!okDay(v))return false;SKEW=v.now-Date.now();if(Math.abs(SKEW)<3000)SKEW=0;DAY={...v,skew:SKEW,mine:undefined};
+function getDaily(){return asking5??=rpc('daily_questions',{p_player:playerId()}).then(v=>{if(!okDay(v))return false;SKEW=v.now-Date.now();if(Math.abs(SKEW)<3000)SKEW=0;DAY={...v,skew:SKEW,mine:undefined};if((v.q.length>5)!==NEW&&!entered&&!S.tut)try{localStorage.setItem('rare-daily',JSON.stringify(DAY));if(sessionStorage.getItem('rare-rules')!==String(v.d)){sessionStorage.setItem('rare-rules',v.d);location.reload();return new Promise(()=>{})}}catch{}
   try{localStorage.setItem('rare-daily',JSON.stringify(DAY));const m=v.mine;if(m&&Number.isFinite(m.km)&&Array.isArray(m.a)&&!played(v.d))localStorage.setItem('rare-today',JSON.stringify({d:v.d,km:m.km,k:m.a.filter(x=>x.a).map(x=>x.k),a:m.a}))}catch{}return true}).catch(()=>false).finally(()=>asking5=null)}
 const playerId=()=>{let v=null;try{v=localStorage.getItem('rare-id')}catch{}if(!/^[0-9a-f-]{36}$/.test(v||'')){const h=[...crypto.getRandomValues(new Uint8Array(16))];h[6]=h[6]&15|64;h[8]=h[8]&63|128;v=h.map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');try{localStorage.setItem('rare-id',v)}catch{}}return v};
 // every answer, from the tutorial and from real games, waits in a queue until the server has it. The server counts each player once per question
@@ -1008,7 +1013,7 @@ const Snd=(()=>{
   // arrival: a long soft sigh downwards; the background tune itself turns dark (see gloom)
   hole(){const bus=band;[38,45,50,57].forEach((n,i)=>tone(hz(n),3.2,{bus,hold:.4,to:hz(n-5),type:'triangle',v:.07,a:.5}));noise(3,{bus,f:700,to:90,v:.1,a:.7})}};
  const S0={boot,ok,apply,
-  frame(pw,flying,alt){if(!C)return;const t=C.currentTime;if(dark!==alt>=11930){dark=!dark;step=0;nextT=t+.06;apply()}eng.gain.setTargetAtTime(flying?Math.min(.46,.14+pw*.125)*(t<talk?.4:1):0,t,.22);engF.frequency.setTargetAtTime(270+Math.min(3,pw)*150,t,.3);engO.frequency.setTargetAtTime(52+Math.min(3,pw)*7,t,.3);musF.frequency.setTargetAtTime(1000+Math.min(1,alt/12000)*1900,t,.6)},
+  frame(pw,flying,alt){if(!C)return;const t=C.currentTime;if(dark!==alt>=9960){dark=!dark;step=0;nextT=t+.06;apply()}eng.gain.setTargetAtTime(flying?Math.min(.46,.14+pw*.125)*(t<talk?.4:1):0,t,.22);engF.frequency.setTargetAtTime(270+Math.min(3,pw)*150,t,.3);engO.frequency.setTargetAtTime(52+Math.min(3,pw)*7,t,.3);musF.frequency.setTargetAtTime(1000+Math.min(1,alt/12000)*1900,t,.6)},
   quiet(){if(!C)return;const t=C.currentTime;for(const b of [vox,band])b.gain.setTargetAtTime(0,t,.05);if(talk>t){talk=t;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(1,t,.3)}},
   key(){if(ok())tone(520+Math.random()*160,.035,{v:.09})},
   click(){if(ok()){tone(330,.05,{v:.16});tone(495,.07,{v:.13,at:.045})}},
@@ -1023,12 +1028,12 @@ const Snd=(()=>{
   tier(k){if(!ok())return;[()=>run([48,44,41],.13,.16,{v:.15,type:'sawtooth'}),()=>run([60,64],.08,.12,{v:.14}),()=>run([60,64,67],.075,.15,{v:.14}),()=>run([60,65,69,72],.07,.18,{v:.14}),()=>run([60,64,67,72,76],.065,.22,{v:.14}),()=>{run([57,60,64,67,72,76,79,84],.055,.3,{v:.13});run([69,76,81],.0,.9,{type:'triangle',v:.12,at:.46,vib:[6,7]})}][k]()},
   whoosh(){if(ok()){noise(.62,{f:350,to:4200,type:'bandpass',q:2.500,v:.3,a:.3});tone(180,.6,{to:760,v:.06})}},
   hit(m){if(!ok())return;const up=Math.round((m-1)*3.5);noise(.09,{f:3200,v:.4});tone(170,.22,{to:46,type:'triangle',v:.6});run([64+up,68+up,71+up,76+up],.018,.42,{v:.12});tone(hz(88+up),.35,{type:'triangle',v:.09,at:.06})},
-  station(o){if(!ok())return;for(const b of [vox,band]){b.gain.cancelScheduledValues(C.currentTime);b.gain.setTargetAtTime(1,C.currentTime,.005)}const say={4000:'sheep',5000:'moon',6000:'alien',12000:'hole'}[o.m];if(say)TALK[say]();else if(o.gate)run([52,59,64,71],.09,.6,{type:'triangle',v:.17});
+  station(o){if(!ok())return;for(const b of [vox,band]){b.gain.cancelScheduledValues(C.currentTime);b.gain.setTargetAtTime(1,C.currentTime,.005)}const say={4000:'sheep',5000:'moon',6000:'alien',12000:'hole'}[o.id];if(say)TALK[say]();else if(o.id===14000){run([48,55,60,64,67,72,76,79,84,88],.13,1.8,{type:'triangle',v:.13,vib:[4,3]});noise(2.6,{f:900,to:5200,type:'bandpass',q:.8,v:.09,a:1.2})}else if(o.id===3500){for(let i=0;i<3;i++)tone(1240,.07,{type:'sine',v:.1,at:i*.17});tone(1660,.16,{type:'sine',v:.1,at:.56})}else if(o.id===7250)for(let i=0;i<6;i++){noise(.2,{f:300+Math.random()*350,to:80,v:.16,at:i*.24+Math.random()*.08});tone(80+Math.random()*50,.16,{to:40,type:'triangle',v:.2,at:i*.24})}else if(o.id===11000)[50,57,62,66,69].forEach((n,i)=>tone(hz(n),2.6,{type:'triangle',v:.07,a:.7,at:i*.12,vib:[.6,2]}));else if(o.gate)run([52,59,64,71],.09,.6,{type:'triangle',v:.17});
    else if(o.move==='fly')noise(1.9,{f:500,to:1500,type:'bandpass',v:.13,a:.8});
    else run([67,74,79],.1,.34,{type:'triangle',v:.13})},
   exit(){if(!ok())return;hushFor(1.6,.15);noise(.5,{f:2600,to:120,v:.32});tone(150,.7,{to:34,type:'triangle',v:.5});noise(1.5,{f:5000,to:400,type:'highpass',v:.05,a:.05,at:.1});run([64,71,76,83],.13,1.5,{type:'triangle',v:.12,at:.35})},
   buy(){if(ok()){run([76,83],.07,.2,{v:.15});run([64,67,72,76],.07,.24,{v:.12,at:.18})}},
-  end(sc){if(!ok())return;const n=sc>=10000?[60,64,67,72,76,79,84]:sc>=5000?[60,64,67,72,76]:sc>=1500?[60,64,67]:[57,55,52];run(n,.11,.3,{v:.14});run([48,55],0,.9,{type:'triangle',v:.17,at:n.length*.11})}};
+  end(sc){if(!ok())return;sc=deep(sc);const n=sc>=10000?[60,64,67,72,76,79,84]:sc>=5000?[60,64,67,72,76]:sc>=1500?[60,64,67]:[57,55,52];run(n,.11,.3,{v:.14});run([48,55],0,.9,{type:'triangle',v:.17,at:n.length*.11})}};
  return Object.assign(S0,{init(){for(const ev of ['pointerdown','keydown'])addEventListener(ev,boot,true);document.addEventListener('visibilitychange',()=>{if(C)document.hidden?C.suspend():C.resume().catch(()=>{})})}});
 })();
 
@@ -1105,7 +1110,7 @@ function drawBoard(state){const v=BOARDS[bdK],B=$('bdB'),M=['ינואר','פבר
  const m=v.me,all=[...T,...near],my=all.find(p=>p.me),by=d=>my&&all.find(p=>p.i===my.i+d),up=m&&by(-1),tie=m&&[up,by(1)].find(p=>p&&p.km===m.km),fast=tie&&tie.place!==m.place, // equal distances are parted by speed, on the server
   dn=m&&all.filter(p=>p.km<m.km).sort((a,b)=>b.km-a.km)[0],card=m?`<div class="mycd"><i class="num">${fmt(m.place)}</i><p>${m.place===1?`<b>אתה מוביל!</b> ${tie?fast?`אותם ק״מ כמו ${esc(tie.name)}, אבל ענית מהר יותר.`:`תיקו עם ${esc(tie.name)}.`:dn?`הפער מהמקום הבא: ${fmt(m.km-dn.km)} ק״מ.`:'בינתיים אתה לבד בצמרת.'}`:tie?fast?`אותם ק״מ כמו <b>${esc(tie.name)}</b>. מה שקבע הוא המהירות.`:`תיקו עם <b>${esc(tie.name)}</b>!`:up?`עוד <b class="num">${fmt(up.km-m.km+1)} ק״מ</b> ותעקוף את ${esc(up.name)}.`:`${fmt(m.km)} ק״מ. ממשיכים לטפס!`}</p></div>`:'';
  const what={day:'היום',week:'השבוע',month:'החודש',all:'אף פעם'}[bdK];
- B.innerHTML=`<p class="note" id="bdN">${LIVE?'':'תצוגה לדוגמה: רק אתה אמיתי כאן. '}${head}</p>${state==='off'?'<p class="note">אין חיבור כרגע. מוצג מה שנטען קודם.</p>':''}${T.length?`<div class="pod"><img alt="" id="bdS"><img alt="" id="bdW" class="tw"><canvas aria-hidden="true"></canvas><canvas class="fr" aria-hidden="true"></canvas>${pod}</div>${card}${rows}${T.length<6?Array.from({length:Math.min(3,6-T.length)},(_,i)=>`<div class="bl free"><i>${T.length+1+i}</i><s></s><span>מקום פנוי</span><b></b></div>`).join(''):''}`:`<p class="msg">עוד אף אחד לא טס ${bdK==='day'?'היום':'בתקופה הזאת'}. היה הראשון!</p>`}${!v.me&&T.length?`<p class="msg">עוד לא טסת ${what}. סיים 5 שאלות כדי להיכנס לטבלה.</p>`:''}${v.n?`<p class="note" style="margin-top:12px">${v.n===1?'שחקן אחד':fmt(v.n)+' שחקנים'} בטבלה.</p>`:''}${facts()}<button class="go wide" id="bdI" style="--c:#ffd93b"><s class="ic rocket"></s> אתגר חברים</button>`;$('bdI').onclick=shareGame;
+ B.innerHTML=`<p class="note" id="bdN">${LIVE?'':'תצוגה לדוגמה: רק אתה אמיתי כאן. '}${head}</p>${state==='off'?'<p class="note">אין חיבור כרגע. מוצג מה שנטען קודם.</p>':''}${T.length?`<div class="pod"><img alt="" id="bdS"><img alt="" id="bdW" class="tw"><canvas aria-hidden="true"></canvas><canvas class="fr" aria-hidden="true"></canvas>${pod}</div>${card}${rows}${T.length<6?Array.from({length:Math.min(3,6-T.length)},(_,i)=>`<div class="bl free"><i>${T.length+1+i}</i><s></s><span>מקום פנוי</span><b></b></div>`).join(''):''}`:`<p class="msg">עוד אף אחד לא טס ${bdK==='day'?'היום':'בתקופה הזאת'}. היה הראשון!</p>`}${!v.me&&T.length?`<p class="msg">עוד לא טסת ${what}. סיים את הטיסה של היום כדי להיכנס לטבלה.</p>`:''}${v.n?`<p class="note" style="margin-top:12px">${v.n===1?'שחקן אחד':fmt(v.n)+' שחקנים'} בטבלה.</p>`:''}${facts()}<button class="go wide" id="bdI" style="--c:#ffd93b"><s class="ic rocket"></s> אתגר חברים</button>`;$('bdI').onclick=shareGame;
  if($('bdS')){const a=B.querySelector('.pod'),k=deepSky(a.clientWidth,a.clientHeight);$('bdS').src=k.sky;$('bdW').src=k.stars;cheer()}burn();crownUp()}
 // what everybody did together, last time's winner and the best answer
 const okFacts=v=>v&&Number.isFinite(+v.km)&&Number.isFinite(+v.flights);
@@ -1128,7 +1133,7 @@ let party=0;function cheer(){clearInterval(party);const a=document.querySelector
   for(const q of bits){if(!still){q.y+=q.v;q.x+=Math.sin(n*2+q.w)*.25}if(q.y>H-12){q.y=-2;q.x=Math.random()*W}b(k,q.c,q.x,q.y,Math.sin(n*5+q.w)>0?2:1,Math.sin(n*5+q.w)>0?1:2)}
   b(f,'#2a2f6e',0,H-13,W,1);b(f,'#12143f',0,H-12,W,12);for(let i=0;i<N;i++){const j=still?0:Math.round(Math.abs(Math.sin(n*3.2+i*1.7))*2);folk(i,4+i*(W-8)/N,H-10-j,!still&&Math.sin(n*2.1+i*2.3)>.35)}};
  step();if(!still)party=setInterval(step,60)}
-async function shareGame(e){Snd.click();const t=`אסטרה 🚀 5 שאלות ביום, וכל תשובה נדירה מעיפה אותך גבוה יותר. בוא נראה מי מגיע רחוק יותר!\n${/^http/.test(location.protocol)?location.origin+location.pathname:'https://danielsh2290.github.io/astra/'}`,b=e.currentTarget;if(navigator.share){try{await navigator.share({text:t});return}catch(x){if(x?.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);b.textContent='הקישור הועתק'}catch{b.textContent='לא הצלחתי להעתיק'}}
+async function shareGame(e){Snd.click();const t=`אסטרה 🚀 ${N} שאלות ביום, וכל תשובה נדירה מעיפה אותך גבוה יותר. בוא נראה מי מגיע רחוק יותר!\n${/^http/.test(location.protocol)?location.origin+location.pathname:'https://danielsh2290.github.io/astra/'}`,b=e.currentTarget;if(navigator.share){try{await navigator.share({text:t});return}catch(x){if(x?.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);b.textContent='הקישור הועתק'}catch{b.textContent='לא הצלחתי להעתיק'}}
 async function showBoard(k){bdK=k;drawBoard();if(LIVE)await sendFlight();const ok=await loadBoard(k);await loadFacts(k);if(bdK===k&&!$('board').hidden){const y=$('board').scrollTop;drawBoard(ok?'':'off');$('board').scrollTop=y}}
 function openBoard(e){e?.stopPropagation?.();Snd.click();bdFrom=document.activeElement;$('board').hidden=false;$('board').scrollTop=0;showBoard('day');$('bdX').focus()}
 // ships have different heights, so the crown looks for the highest pixel of the ship and floats just above it
@@ -1151,15 +1156,15 @@ const ST=(()=>{const z={d:today(),km:0,games:0,best:0,k:[0,0,0,0,0,0],skip:0,sec
  return z})();
 const saveST=()=>{try{localStorage.setItem('rare-stats',JSON.stringify(ST))}catch{}};
 function countAnswer(o,L,q){if(o){ST.k[L.k]++;ST.sec+=L.t;ST.km+=L.pts;if(o!==TEST_HIT&&(!ST.top||o.pct<ST.top.p))ST.top={a:L.say||o.name,q:topic(q),p:o.pct}}else ST.skip++;saveST()}
-function countGame(km,log){ST.games++;ST.best=Math.max(ST.best,km);if(log.length===5&&log.every(l=>l.name&&l.k>1))ST.clean=(ST.clean|0)+1;saveST()}
+function countGame(km,log){ST.games++;ST.best=Math.max(ST.best,km);if(log.length>=5&&log.every(l=>l.name&&l.k>1))ST.clean=(ST.clean|0)+1;saveST()}
 // ---------- achievements: every one has a few levels, and a level that was reached is never lost ----------
 const MC=['#d98b4a','#c9d3f5','#ffd93b','#5df08a','#ff6ad5'],ACH=[
  {id:'km',n:'חוצה החלל',to:[10000,25000,50000,100000,250000],v:()=>ST.km,t:x=>`טוס ${fmt(x)} ק״מ בסך הכול`,g:'000110000011110001111110110110110001100000011000000110000001 1000'},
- {id:'best',n:'שיא גובה',to:[3000,5000,8000,11000],v:()=>ST.best,t:x=>`הגע ל־${fmt(x)} ק״מ בטיסה אחת`,g:'0001110000011100000100000011000001111000011111101111111111111111'},
+ {id:'best',n:'שיא גובה',to:NEW?[4000,7000,11000,15500]:[3000,5000,8000,11000],v:()=>ST.best,t:x=>`הגע ל־${fmt(x)} ק״מ בטיסה אחת`,g:'0001110000011100000100000011000001111000011111101111111111111111'},
  {id:'games',n:'טייס ותיק',to:[1,10,50,100,365],v:()=>ST.games,t:x=>x===1?'סיים טיסה אחת':`סיים ${fmt(x)} טיסות`,g:'0001100000111100001001000010010000111100011111101101101100100100'},
  {id:'rare',n:'חושב אחרת',to:[10,50,200,500],v:()=>ST.k.slice(2).reduce((a,b)=>a+b,0),t:x=>`ענה ${fmt(x)} תשובות נדירות ומעלה`,g:'0000000001111110110110111111111101111110001111000001100000000000'},
  {id:'cos',n:'קוסמי',to:[1,10,50,100],v:()=>ST.k[5],t:x=>x===1?'ענה תשובה קוסמית אחת':`ענה ${fmt(x)} תשובות קוסמיות`,g:'0001100000011000111111110111111000111100011111100110011011000011'},
- {id:'clean',n:'טיסה מושלמת',to:[1,5,25],v:()=>ST.clean|0,t:x=>x===1?'טיסה שבה כל 5 התשובות נדירות ומעלה':`${x} טיסות שבהן כל 5 התשובות נדירות ומעלה`,g:'0000000000000011000001111000111011011100011110000011000000000000'},
+ {id:'clean',n:'טיסה מושלמת',to:[1,5,25],v:()=>ST.clean|0,t:x=>x===1?'טיסה שבה כל התשובות נדירות ומעלה':`${x} טיסות שבהן כל התשובות נדירות ומעלה`,g:'0000000000000011000001111000111011011100011110000011000000000000'},
  {id:'run',n:'לא מפספס יום',to:[3,7,30,100],v:()=>RUN.best,t:x=>`שחק ${x} ימים ברציפות`,g:'0001000000110000001110000111100001111110110111101100011000111100'},
  {id:'squad',n:'חבר בטייסת',to:[1,3],v:()=>SQS.length,t:x=>x===1?'הצטרף לטייסת או הקם אחת':`היה ב־${x} טייסות`,g:'0010010001110110001001000111111011111111111111111011011100100100'},
  {id:'buy',n:'אספן',to:[1,5,10,20],v:()=>purse.own.length+purse.fires.length-2,t:x=>x===1?'קנה חללית או מנוע':`קנה ${x} חלליות ומנועים`,g:'0011110001000010111111111111111111100111111111111111111101111110'},
@@ -1224,8 +1229,11 @@ $('ships').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)
 // Zoom: the scene is CELL/SRC of the drawings' own size (3/5 = 60%). Lower CELL or raise SRC to zoom out.
 const PX=4,CELL=3,SRC=5,MPX=.6,BASE=12,FINE=2,BIG=1.9,PASS=2.6; // FINE: css pixels per block of the ships (the scene uses CELL); stations: drawn at BIG units per block; each takes about PASS seconds to go by while the rocket cruises // BASE: blocks from the bottom of the stage to the rocket's nozzle
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,stage=$('stage'),air=$('air'),ag=air.getContext('2d');
-const SPR={},MARK=[...document.querySelectorAll('.lm')].map(e=>({m:+e.dataset.m,left:e.dataset.side==='l',name:e.dataset.name,move:e.dataset.move,el:e}));
-for(const [m,name] of [[3000,'יוצאים מהאטמוספרה!'],[10000,'יוצאים ממערכת השמש!'],[12000,'נשאבים לחור השחור!']]){const c=document.createElement('canvas');c.width=c.height=1;MARK.push({m,name,gate:true,s:c})}
+if(SERVER)setRules(DAY?.d===today()?DAY.q.length>5:today()>=SEVEN);const far1=id=>places.find(p=>p[2]===id)?.[0];
+const SPR={},MARK=[...document.querySelectorAll('.lm')].map(e=>({m:far1(+e.dataset.m),id:+e.dataset.m,left:e.dataset.side==='l',name:e.dataset.name,move:e.dataset.move,el:e}));
+if(NEW)for(const [id,name,left] of [[3500,'תחנת החלל',true],[7250,'אסטרואידים',false],[9400,'פלוטו',false],[11000,'ערפילית',true]])MARK.push({m:far1(id),id,name,left});
+for(const [id,name] of [[3000,'יוצאים מהאטמוספרה!'],[10000,'יוצאים ממערכת השמש!'],[12000,'נשאבים לחור השחור!'],[14000,'קצה היקום!']]){if(far1(id)==null)continue;const c=document.createElement('canvas');c.width=c.height=1;MARK.push({m:far1(id),id,name,gate:true,s:c})}
+if(NEW)for(const [id,left] of [[7500,true],[8000,false],[8500,true],[9000,false],[9400,true],[11000,false]]){const o=MARK.find(o=>o.id===id);if(o)o.left=left}
 MARK.sort((a,b)=>a.m-b.m);for(const o of MARK){o.pass=o.gate?1.5:o.move==='drift'?4.6:o.move==='fly'?3.2:PASS;o.hold=o.gate?1.1:o.pass-.6}
 for(const o of MARK){o.tag=document.createElement('span');o.tag.textContent=o.name+'\n'+fmt(o.m)+' ק״מ';o.tag.hidden=true;if(o.gate)o.tag.className='gate';$('labels').append(o.tag)}
 const BANDS=[[30,'#b8ecff'],[58,'#86d5f8'],[92,'#5bbcf0'],[150,'#3d9fe6'],[420,'#2c80d6'],[780,'#2560bd'],[1120,'#1d469b'],[1450,'#153074'],[1800,'#0e1e50'],[5880,'#090b28'],[6000,'#0f0a30'],[6140,'#160c3c'],[6960,'#1d0f49'],[7030,'#140a30'],[7100,'#0b061a'],[1e9,'#030208']]; // 1800 = 3,000 km, the edge of the air; 6000 = 10,000 km, out of the solar system; 7200 = 12,000 km, the black hole
@@ -1279,6 +1287,33 @@ function ball(E,cx,cy,r,skin,air){
   const d=grain(x,y)-.5,n=s.pal.length;let k=Math.floor((lit*.92+.2)*n+d*.95);k=Math.max(0,Math.min(n-1,k));if(air&&q>.86&&lit>.16&&d<.3)E.dot(x,y,air);else E.dot(x,y,s.pal[k])}}
 const PIT=(list,u,v,z)=>{let up=0,floor=0;for(const [a,b,R] of list){const c=Math.sqrt(Math.max(0,1-a*a-b*b)),dx=u-a,dy=v-b,dz=z-c,d=Math.sqrt(dx*dx+dy*dy+dz*dz)/R;if(d<1.25){const e=(dx*LX+dy*LY)/(R*Math.max(d,.2));if(d<.82){up+=-e*.42*d;floor=Math.max(floor,1-d)}else up+=e*.5*(1-(d-.82)/.43)}}return[up,floor]};
 const ART={
+ // the space station: a long beam, four pairs of wings, white modules
+ 3500(){const W=94,H=74,E=easel(W,H),wing=(x,y,w,h)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const f=i%7===0||j%9===0,k=.5-(i/w-.5)*.35-(j/h-.5)*.5+(grain(x+i,y+j)-.5)*.2;E.dot(x+i,y+j,f?'#ffe2a0':k>.62?'#e8a548':k>.42?'#c67c34':'#94531f')}E.box('#fff0c8',x,y,w,1);E.box('#6d3c1a',x,y+h-1,w,1)};
+  for(const x of [1,13,71,83]){wing(x,3,10,27);wing(x,44,10,27)}
+  for(const x of [6,18,76,88]){E.box('#c3cdec',x,29,1,17);E.box('#7d89b4',x+1,29,1,17)}
+  for(let x=3;x<92;x++){E.dot(x,35,'#f1f5ff');E.dot(x,36,x%4===0?'#5b6794':'#a9b6da');E.dot(x,37,(x+2)%4===0?'#5b6794':'#c3cdec');E.dot(x,38,'#7d89b4')}
+  const can=(x0,y0,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=(y+.5)/h,k=1.02-v*.95+(grain(x,y)-.5)*.16;if((x===0||x===w-1)&&(y===0||y===h-1))continue;E.dot(x0+x,y0+y,k>.78?'#ffffff':k>.56?'#e6ecfa':k>.34?'#b9c5e2':'#7f8cb8')}E.box('#6f7eb2',x0+Math.floor(w*.3),y0,1,h);E.box('#6f7eb2',x0+Math.floor(w*.7),y0,1,h)};
+  can(26,30,42,13);can(38,16,13,15);can(53,42,11,16);can(29,43,9,12);E.box('#5fe0ff',42,20,5,4);E.box('#c9f4ff',42,20,2,1);for(const x of [30,37,50,57,63])E.box('#2b3f7a',x,35,3,3);for(const x of [30,37,50,57,63])E.dot(x,35,'#9fe6ff');
+  E.box('#ff8a3c',38,14,13,2);E.box('#ff4f66',56,58,5,3);E.box('#dfe6fa',44,6,1,9);E.box('#ff4f66',43,5,3,2);
+  for(let y=0;y<8;y++)for(let x=-7;x<=7;x++)if(Math.hypot(x/7,(y-1)/6)<1&&y>=1)E.dot(33+x,56+y,x<-2?'#ffffff':x<3?'#d3dcf4':'#8d9bc8');return E.c},
+ // the asteroid belt: a crowd of rocks, the near ones large
+ 7250(){const W=132,H=104,E=easel(W,H),P=['#241d3a','#43375c','#6b5a78','#9a8590','#c8b4a8','#efe0c8'],Q=['#1e2036','#383a5c','#5a5f86','#8389ae','#b2b8d4','#e2e6f4'],L=[[14,20,6],[44,10,5],[84,14,8],[118,26,7],[8,58,5],[122,66,8],[26,90,7],[60,98,5],[100,92,9],[70,34,6],[36,46,17],[92,58,22],[60,72,13]];
+  L.forEach(([cx,cy,r],i)=>{const pal=i%3===1?Q:P,pits=Array.from({length:r>10?5:2},(_,k)=>[hash(i*9+k)*1.3-.65,hash(i*9+k+50)*1.3-.65,.14+hash(i*9+k+90)*.16]);for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const u=(x+.5-cx)/r,v=(y+.5-cy)/r,a=Math.atan2(v,u),R=.66+soft2(Math.cos(a)*1.7+5,Math.sin(a)*1.7+5,i+210)*.36,d=Math.hypot(u,v)/R;if(d>1)continue;const z=Math.sqrt(1-d*d),p=rough(u*2.4+i,v*2.4,z*2.4);let k=.3+(u*LX+v*LY+z*LZ)*.62+(p-.5)*.55+(grain(x,y)-.5)*.16;for(const [px,py,pr] of pits){const e=Math.hypot(u-px,v-py)/pr;if(e<.8)k-=.2;else if(e<1.15&&(u-px)*LX+(v-py)*LY<0)k+=.16}E.dot(x,y,pal[Math.max(0,Math.min(5,Math.floor(k*6)))])}});
+  for(let i=0;i<70;i++)E.dot(Math.floor(hash(i+400)*W),Math.floor(hash(i+480)*H),i%3?'#7a6a84':'#c8b4a8');return E.c},
+ // Pluto with its bright heart, and Charon beside it
+ 9400(){const W=92,H=74,E=easel(W,H),T=['#2c1a22','#54323a','#865448','#b57f62','#d9ab84','#f1cfa8','#ffe9cc'],D=['#1f1420','#3a2430','#5e3a3c','#865648','#a87658','#c6966e','#dcb48c'],I=['#6d5c62','#a08c8a','#cdbcb0','#ece0d0','#fff8ea','#ffffff','#ffffff'],G=['#25232e','#45424f','#6c6874','#96929a','#bcb8bc','#dad6d6','#f0eeec'],P2=[[-.45,-.4,.12],[-.62,.1,.1],[.05,-.68,.11],[.62,-.4,.09],[-.3,.72,.1]];
+  ball(E,37,37,34.5,(u,v,z)=>{const x=(u-.1)*1.75-(v-.2)*.18,y=-(v-.2)*1.6,h=x*x+(y-.62*Math.sqrt(Math.abs(x)+.02))**2-.5,w=(rough(u*4,v*4,z*4)-.5)*.05,[up,f]=PIT(P2,u,v,z),n=rough(u*1.9+2,v*2.5,z*1.9);if(h+w*2.4<0)return{pal:I,up:(solid(u*9,v*9,z*9)-.5)*.12+.04};return{pal:v+n*.35>.74||n<.43||f>.3?D:T,up:up+(rough(u*5,v*5,z*5)-.5)*.24}},'#ffe0c0');
+  ball(E,79,14,11.5,(u,v,z)=>({pal:v<-.55?D:G,up:(rough(u*3,v*3,z*3)-.5)*.4}));return E.c},
+ // a ring nebula: what a star left behind, like a great eye
+ 11000(){const W=136,H=122,E=easel(W,H),IN=['#0b2140','#0f3f66','#1a6e90','#33a8b8','#7fe0dc','#d6fff4'],MID=['#5a2a3c','#9a4440','#d8743e','#f7ab52','#ffdc8a','#fff8dc'],OUT=['#24104a','#451a72','#75289a','#b244b4','#e87cc4','#ffc4e2'],t=-.35,co=Math.cos(t),si=Math.sin(t);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=(x+.5)/W*2-1,b=(y+.5)/H*2-1,u=(a*co+b*si)*1.02,v=(-a*si+b*co)*1.22,th=Math.atan2(v,u),q=Math.hypot(u,v),C=Math.cos(th),S=Math.sin(th),
+    r=q+(soft2(C*2.2+7,S*2.2+7,71)-.5)*.2+(soft2(x/9,y/9,72)-.5)*.1,ray=soft2(C*7+20,S*7+20+q*1.5,73),n=soft2(x/8,y/7,74)*.6+soft2(x/3,y/3,75)*.4,d=grain(x,y)-.5;
+    const ring=Math.exp(-(((r-.5)/.13)**2)),halo=Math.exp(-(((r-.74)/.2)**2))*(.45+ray*.8),core=Math.exp(-((r/.36)**2));
+    let pal,k;if(r<.4){pal=IN;k=.34+core*.42+n*.24}else if(r<.6+ (ray-.5)*.12){pal=MID;k=ring*.72+n*.3}else{pal=OUT;k=halo*.86+n*.28-.16;if(k+d*.2<.2)continue}
+    E.dot(x,y,pal[Math.max(0,Math.min(5,Math.floor(k*6+d*1.1)))])}
+  const star=(x,y,z)=>{E.box('#ffffff',x-1,y-1,3,3);for(let i=2;i<=z;i++)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])E.dot(x+a*i,y+b*i,i<z-1?'#ffffff':'#bff6ff')};star(68,61,7);
+  for(let i=0;i<30;i++){const x=Math.floor(8+hash(i+610)*(W-16)),y=Math.floor(8+hash(i+660)*(H-16));E.dot(x,y,'#ffffff');if(i%6===0)star(x,y,3)}return E.c},
+ 14000(){const E=easel(72,72),L=['#fffdf2','#fff0c2','#ffcf9e','#ff9fb6','#c98af0','#7f79f2','#3f56c8','#22307e'];for(let y=0;y<72;y++)for(let x=0;x<72;x++){const u=(x-35.5)/35,v=(y-35.5)/35;if(Math.hypot(u,v)>1)continue;const k=(v+1)*4.6-u*u*1.2+Math.sin(x*.4)*.3+(grain(x,y)-.5);E.dot(x,y,L[Math.max(0,Math.min(7,Math.floor(k)))]||'#22307e')}return E.c},
  5000(){const E=easel(66,66),P=[[-.32,-.42,.2],[.28,.2,.27],[.42,-.38,.16],[-.52,.22,.17],[-.1,.62,.2],[.02,-.08,.11],[.62,.3,.12],[-.2,.16,.09],[.1,-.72,.13],[-.7,-.2,.1],[.36,.66,.1],[-.42,.56,.08]],hi=['#3b3350','#665a78','#968a98','#c4b8ae','#e6dcc4','#fbf4dc','#ffffff'],lo=['#332c48','#574c6a','#7e7386','#a59b9a','#c4baac','#dbd2bd','#ece4cf'];
   ball(E,33,33,32.5,(u,v,z)=>{const [up,f]=PIT(P,u,v,z),n=rough(u*1.7+4,v*1.7,z*1.7),m=(rough(u*5,v*5,z*5+9)-.5)*.22;return{pal:n<.47||f>.25?lo:hi,up:up+m}});return E.c},
  7000(){const E=easel(72,72),P=[[-.3,-.2,.13],[.35,-.45,.11],[-.55,.3,.1],[.5,.35,.12],[-.05,.68,.1],[.1,-.05,.07]],
@@ -1376,8 +1411,8 @@ function launchsite(g,cx,fy){
  if(!still)for(let i=0;i<9;i++){const t=(n*.35+i/9)%1,s=i%2?1:-1;g.globalAlpha=(1-t)*.75;g.fillStyle=i%3?'#ffffff':'#d6e6f8';const r=1+Math.round(t*3);g.fillRect(Math.round(cx+s*(4+t*15+hash(i)*3))-r,Math.round(fy-11-t*7*hash(i+9)),r*2,Math.max(1,r))}g.globalAlpha=1;
 }
 // one at a time, so the page never stops while they are painted
-{const todo=MARK.filter(o=>!o.gate);const next=()=>{const o=todo.shift();if(!o){paint();dayBadge();return}if(o.m===1000)o.s=CLOUD[0];else if(o.m===6000){o.turn=Array.from({length:20},(_,i)=>i).map(i=>i<6?ART[6000](i):null);for(let i=6;i<20;i++)o.turn[i]=o.turn[i%6];o.s=o.turn[0]}
- else if(o.m===4000){const c=ART[4000](),D=60;o.turn=Array.from({length:20},(_,i)=>{const f=document.createElement('canvas');f.width=f.height=D;const e=f.getContext('2d');e.imageSmoothingEnabled=false;e.translate(D/2,D/2);e.rotate(-i/20*2*Math.PI);e.drawImage(c,-23,-21);return f});o.s=o.turn[0]}else o.s=ART[o.m]();setTimeout(next,0)};setTimeout(next,0)}
+{const todo=MARK.filter(o=>!o.gate);const next=()=>{const o=todo.shift();if(!o){paint();dayBadge();return}if(o.id===1000)o.s=CLOUD[0];else if(o.id===6000){o.turn=Array.from({length:20},(_,i)=>i).map(i=>i<6?ART[6000](i):null);for(let i=6;i<20;i++)o.turn[i]=o.turn[i%6];o.s=o.turn[0]}
+ else if(o.id===4000){const c=ART[4000](),D=60;o.turn=Array.from({length:20},(_,i)=>{const f=document.createElement('canvas');f.width=f.height=D;const e=f.getContext('2d');e.imageSmoothingEnabled=false;e.translate(D/2,D/2);e.rotate(-i/20*2*Math.PI);e.drawImage(c,-23,-21);return f});o.s=o.turn[0]}else o.s=ART[o.id]();setTimeout(next,0)};setTimeout(next,0)}
 let far=0;
 function mist(out,W,H,A){
  const a=Math.min(1,Math.max(0,Math.floor((A-2950)/60)/8),Math.max(0,Math.floor((11900-A)/40)/5))*(A>9850?.5:.72);if(!a)return;const gap=74,pos=far+A*MPX*.06,k0=Math.floor((pos-H-150)/gap);out.save();out.globalCompositeOperation='lighten';out.globalAlpha=a;out.imageSmoothingEnabled=false;
@@ -1411,6 +1446,12 @@ function edge(g,W,H,cx,Y){
  g.fillStyle=EDGE[0][1];{const b=y+350;if(b<H)g.fillRect(0,Math.max(0,b),W,H-Math.max(0,b))}
  g.drawImage(c,0,y-70,W,c.height*2);aurora(g,W,cx,y);
 }
+// the end of the universe. k: 0 far away .. 1 right in front of it
+function curtain(g,W,H,cx,k){const see=stage.clientHeight/CELL,t=still?0:performance.now()/1000,e=k*k*(3-2*k),top=H-see,base=top-60+e*(see*.46+60),COL=['#fffdf2','#fff0c2','#ffcf9e','#ff9fb6','#c98af0','#7f79f2','#3f56c8','#22307e','#131a4a'];
+ for(let x=0;x<W;x+=CHUNK){const u=(x-cx)/65,w=Math.sin(x*.05+t*.7)*4+Math.sin(x*.13-t*1.1)*2,foot=base-u*u*16+w,ray=soft2(x*.18+t*.8,t*.5,31);
+  for(let i=COL.length-1;i>=0;i--){const y=snap(foot+(i-1)*(5+i*1.1)+ray*i*3.2);if(i===COL.length-1||i>5){g.fillStyle=COL[i];for(let q=Math.max(0,top-4);q<y;q+=CHUNK)if(i<6||((x+q)/CHUNK)%2)g.fillRect(x,q,CHUNK,CHUNK)}else{g.fillStyle=COL[i];g.fillRect(x,Math.max(0,snap(top-4)),CHUNK,Math.max(0,y-Math.max(0,snap(top-4))))}}
+  if(ray>.72){g.fillStyle='#ffffff';g.fillRect(x,snap(foot-8-ray*26),CHUNK,snap(10+ray*16))}}
+ for(let i=0;i<46;i++){const a=(hash(i+900)+t*(.05+hash(i+950)*.09))%1,x=cx+(hash(i+870)-.5)*W*(1-a*.25),y=H-a*(H-base);g.fillStyle=i%3?'#fff3c8':'#d9b8ff';g.fillRect(snap(x),snap(y),CHUNK,CHUNK*(i%4?1:3))}}
 function scene(out,OW,OH,A){
  const W=Math.ceil(OW/CHUNK)*CHUNK,H=Math.ceil(OH/CHUNK)*CHUNK,up=H-OH,g=BD.getContext('2d');if(BD.width!==W||BD.height!==H){BD.width=W;BD.height=H;BS.width=W/CHUNK;BS.height=H/CHUNK}
  const cam=A*MPX,cx=OW/2,fineY=y=>Math.round(OH-(y-cam)),Y=y=>snap(H-(y-cam));let b=0;
@@ -1419,7 +1460,8 @@ function scene(out,OW,OH,A){
  const n=Math.round(Math.max(0,Math.min(1,(A-2350)/700))*W*.5);
  for(let i=0;i<n;i++){const near=i%4===0,y=(hash(i)*H*1.2+cam*(near?.5:.22)+drift*(near?1:.45))%(H*1.2);if(y>rimY-3)continue;g.fillStyle=i%7===0?'#ff6fb5':i%5===0?'#35e0ff':i%4===0?'#ffd93b':'#fff';const z=A>2850&&A<4300&&speed>300?Math.min(34,speed/42)*(near?1:.5)*Math.min(1,(4300-A)/900):0;g.fillRect(snap(hash(i+500)*W),snap(y-z),CHUNK,CHUNK+snap(z))}
  if(A>9850&&A<11860){g.globalAlpha=Math.min(1,Math.floor((A-9850)/90)/6,Math.max(0,Math.ceil((11860-A)/60)/6));const see=stage.clientHeight/CELL;g.drawImage(GAL,snap(cx-115),snap(H-see*.55-115+(A-12000)*.012));g.globalAlpha=1}
- if(A>11840){const see=stage.clientHeight/CELL,open=Math.min(1,(A-11840)/150),q=Math.min(1,Math.max(0,(A-12000)/3000));blackHole(g,cx,Math.round(H-see*.6),1+open*open*19+q*15)}
+ if(A>11840&&A<14060||A>11840&&!NEW){const see=stage.clientHeight/CELL,open=Math.min(1,(A-11840)/150),q=Math.min(1,Math.max(0,(A-12000)/3000)),fall=NEW?Math.max(0,(A-13500)/560):0;blackHole(g,cx,Math.round(H-see*.6+fall*fall*see*.9),Math.max(2,(1+open*open*19+q*15)*(1-fall*.6)))}
+ if(NEW&&A>13560)curtain(g,W,H,cx,Math.min(1,(A-13560)/440))
  const front=[];const rocks=()=>{if(A<3300)return;for(let k=Math.max(17,Math.floor((cam-30)/120));k*120<cam+OH+30;k++){const c=ROCK[k%3],x=Math.round(hash(k+60)*(OW-c.width)),y=Math.round(OH-(k*120+hash(k)*70-cam));out.drawImage(c,x,y)}};for(const o of MARK)if(o.s&&o.u!=null){ // quick in from the top, slow beside the rocket, quick out below
   if(o.turn)o.s=o.turn[Math.floor(o.u*2.5*20)%20];const w=o.s.width,h=o.s.height,see=stage.clientHeight/CELL,x=2*o.u-1,go=o.u*o.pass;o.x=Math.round(o.gate?cx:o.left?cx-Math.max(60,Math.min(72,w*.5+26)):cx+Math.max(60,Math.min(72,w*.5+26))-w);
   if(o.move==='fly')o.x=Math.round(-w+(W+w)*(.5+.35*x+.15*x*x*x));if(o.move==='drift')o.x=Math.round(W+2-(W+w+4)*o.u);if(o.move==='wob')o.x+=Math.round(Math.sin(go*4)*6);
@@ -1456,7 +1498,7 @@ function drawPart(g,q,pal){
 }
 // a bow wave: bright at the tip, streaming back along both sides
 function bow(g,cx,top,f){
- const t=performance.now()/1000,hot=alt>2350&&alt<OUT,L=hot?[['#ffffff','#fff3b0','#ffb347'],['#ffe07a','#ff8a24','#e8321f'],['#ff8a24','#e8321f','#8a1f52']]:[['#ffffff','#d6f6ff','#7fd4ff'],['#d6f6ff','#86d8ff','#4a9fe0'],['#86d8ff','#4a9fe0','#2f6fc0']];if(hot)f=Math.min(1,f+.45);
+ const t=performance.now()/1000,hot=deep(alt)>2350&&deep(alt)<OUT,L=hot?[['#ffffff','#fff3b0','#ffb347'],['#ffe07a','#ff8a24','#e8321f'],['#ff8a24','#e8321f','#8a1f52']]:[['#ffffff','#d6f6ff','#7fd4ff'],['#d6f6ff','#86d8ff','#4a9fe0'],['#86d8ff','#4a9fe0','#2f6fc0']];if(hot)f=Math.min(1,f+.45);
  for(let w=0;w<(f>.55?3:2);w++){const lead=3.5+w*3.2+Math.sin(t*26+w*2)*.6,flat=3.1+f*1.3+w*1.5,len=Math.round((15+f*20)*(1-w*.16));let px=0;
   for(let i=0;i<=len;i++){const x=Math.sqrt(i*flat),k=i/len;
    if(!(w===0&&k<.4)&&(((i-t*(55+f*50)+w*3)%7)+7)%7<(k<.4?1:k<.7?2.5:4.5)){px=x;continue}
@@ -1471,7 +1513,7 @@ function outline(o){
  return o.rim=S.map((_,i)=>{let v=0,n=0;for(let k=-8;k<=8;k++){const z=9-Math.abs(k);v+=S[(i+k+180)%180]*z;n+=z}return v/n*CELL});
 }
 function hang(o,W){
- if(o.hung===W)return;o.hung=W;const R=outline(o),D=Math.PI/90,big=o.m>=5000&&!o.move,fs=big?27:25,NF=big?42:29,up=o.m>=7500&&o.m<9000,ctx=hang.c||(hang.c=document.createElement('canvas').getContext('2d'));
+ if(o.hung===W)return;o.hung=W;const R=outline(o),D=Math.PI/90,big=o.id>=5000&&!o.move,fs=big?27:25,NF=big?42:29,up=o.id>=7500&&o.id<9000||o.id===11000,ctx=hang.c||(hang.c=document.createElement('canvas').getContext('2d'));
  const fw=getComputedStyle(o.tag).fontWeight,wd=(c,r)=>{ctx.font=`${r.n?fw:700} ${r.n?fs:NF}px Handjet`;return ctx.measureText(c).width+(big?r.n?2.5:6:1)};
  const flip=t=>t.split(' ').reverse().map(w=>/[\u0590-\u05ff]/.test(w)?[...w].reverse().join(''):w).join(' '),name=flip(o.name),km=flip(fmt(o.m)+' ק״מ');
  const path=d=>{const q=[];let L=0;for(let i=0;i<=180;i++){const k=i%180,t=k*D,r=R[k]+d,e=(R[(k+1)%180]-R[(k+179)%180])/2/D,x=r*Math.cos(t)-e*Math.sin(t),y=r*Math.sin(t)+e*Math.cos(t);if(i)L+=Math.hypot(x-q[i-1].x,y-q[i-1].y);q.push({x,y,L,t})}return q};
@@ -1486,7 +1528,7 @@ function hang(o,W){
  o.tag.innerHTML=out.filter(e=>e.c!==' ').sort((a,b)=>b.x-a.x).map((e,i)=>`<i${e.n?' class="n"':''} style="font-size:${e.n?fs:NF}px;--i:${i};transform:translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px) translate(-50%,-50%) rotate(${e.t.toFixed(3)}rad)">${e.c}</i>`).join('');
 }
 function paint(){
- size();const W=air.width,H=air.height,cx=W/2,ny=H-BASE-(lift-sag)/CELL;scene(ag,W,H,alt);
+ size();const W=air.width,H=air.height,cx=W/2,ny=H-BASE-(lift-sag)/CELL;scene(ag,W,H,deep(alt));
  const rush=flying&&power>.8?Math.max(speed,620):speed;if(rush>350){ag.fillStyle='#ffffff99';const l=Math.min(34,rush/70);for(let i=0;i<Math.min(16,rush/130);i++){const x=Math.floor(Math.random()*W),y=Math.floor(Math.random()*H),z=Math.round(l*(.5+Math.random()));if(!MARK.some(o=>o.u!=null&&o.s.width>9&&x>=o.x&&x<=o.x+o.s.width&&y+z>=o.y&&y<=o.y+o.s.height))ag.fillRect(snap(x),y,CHUNK,z)}}
  for(const q of parts)drawPart(ag,q,pal);
  flame(ag,cx,ny);
@@ -1503,8 +1545,8 @@ function loop(n){
  for(const o of [...jobs]){o.t0??=n;const k=hurry?1:Math.min(1,(n-o.t0)/o.ms);o.f(k);if(k===1){jobs.splice(jobs.indexOf(o),1);o.r()}}
  speed=dt?(alt-lastA)/dt:0;
  if(flying&&!hurry){const x=air.width/2,y=air.height-BASE-(lift-sag)/CELL-20;
-  if(alt>2350&&alt<OUT&&power>.5)for(let i=0;i<2;i++)parts.push({col:['#ffe07a','#ff8a24','#ff5a2e','#e0487f'][Math.floor(Math.random()*4)],x:x+(Math.random()-.5)*7,y:y+Math.random()*5,vx:(Math.random()-.5)*46,vy:40+Math.random()*70,a:0,life:.35+Math.random()*.35,r:.8+Math.random()*.9});
-  if(lastA<OUT&&alt>=OUT){Snd.exit();if(CFG.shake){glare=.42;glareC='#ffb35c';shake=5}for(let i=0;i<70;i++){const s=i%2?1:-1,v=30+Math.random()*130;parts.push({col:['#ffffff','#ffe07a','#ff8a24','#e0487f','#a35cff'][i%5],x:x+s*Math.random()*8,y:y+4,vx:s*v,vy:20+Math.random()*60-v*.1,drag:.8,a:0,life:.6+Math.random()*.8,r:.8+Math.random()*1.5})}}}
+  if(deep(alt)>2350&&deep(alt)<OUT&&power>.5)for(let i=0;i<2;i++)parts.push({col:['#ffe07a','#ff8a24','#ff5a2e','#e0487f'][Math.floor(Math.random()*4)],x:x+(Math.random()-.5)*7,y:y+Math.random()*5,vx:(Math.random()-.5)*46,vy:40+Math.random()*70,a:0,life:.35+Math.random()*.35,r:.8+Math.random()*.9});
+  if(deep(lastA)<OUT&&deep(alt)>=OUT){Snd.exit();if(CFG.shake){glare=.42;glareC='#ffb35c';shake=5}for(let i=0;i<70;i++){const s=i%2?1:-1,v=30+Math.random()*130;parts.push({col:['#ffffff','#ffe07a','#ff8a24','#e0487f','#a35cff'][i%5],x:x+s*Math.random()*8,y:y+4,vx:s*v,vy:20+Math.random()*60-v*.1,drag:.8,a:0,life:.6+Math.random()*.8,r:.8+Math.random()*1.5})}}}
  lastA=alt;
  for(const o of MARK)if(o.u!=null&&(o.u+=dt/o.pass/pace())>=1)o.u=null;
  if(flying&&power>.5){drift+=dt*46*Math.min(1.6,power);far+=dt*5*Math.min(1.6,power)}if(!still)far+=dt*2.4; // stars keep streaming while the rocket cruises
@@ -1516,7 +1558,7 @@ function loop(n){
  parts=parts.filter(q=>q.a<q.life&&q.y<air.height+8);
  paint();
 }
-setInterval(()=>Snd.frame(power,flying,alt),45);
+setInterval(()=>Snd.frame(power,flying,deep(alt)),45);
 requestAnimationFrame(loop);addEventListener('resize',()=>paint());
 stage.addEventListener('pointerdown',()=>{if(flying){hurry=true;Snd.quiet()}});
 const run=(ms,f)=>new Promise(r=>jobs.push({ms:ms*pace(),f,r})),soft=k=>k*k*(3-2*k),mix=(a,b,k)=>a+(b-a)*k;
@@ -1583,11 +1625,11 @@ function sky(){
  $('bang').classList.toggle('off',!!S.tut||S.view==='ask'); // no reports while the clock runs: they would cost km
  if(S.view!=='end')tip(false);
  $('hud').classList.toggle('tut',!!S.tut);
- $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/5`;
+ $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/${S.tut?5:S.qs.length}`;
 }
 const ladder=k=>`<div class="lad" role="img" aria-label="נדירות: ${TIERS[k].name}, דרגה ${k+1} מתוך 6"><div>${TIERS.map((t,i)=>`<i class="${i<=k?'on':''}${i===k?' me':''}" style="--t:${t.c}"><s class="ic gem${i}"></s></i>`).join('')}</div><p><span>${TIERS[0].name}</span><span>${TIERS[5].name}</span></p></div>`;
 // the next stop on the way up
-const ahead=()=>{const L=[...places].reverse(),n=L.find(p=>p[0]>S.score);if(!n)return'<p class="nxt">הגעת עד החור השחור!</p>';const from=L[L.indexOf(n)-1][0],k=(S.score-from)/(n[0]-from);return`<div class="nxt"><p><span>התחנה הבאה: <b>${n[1]}</b></span><span>עוד <b>${fmt(n[0]-S.score)}</b> ק״מ</span></p><div><i style="width:${Math.max(3,k*100).toFixed(1)}%"></i></div></div>`};
+const ahead=()=>{const L=[...places].reverse(),n=L.find(p=>p[0]>S.score);if(!n)return`<p class="nxt">הגעת עד ${places[0][1]}!</p>`;if(n[2]===14000)return'<p class="nxt">התחנה הבאה: <b>???</b></p>';const from=L[L.indexOf(n)-1][0],k=(S.score-from)/(n[0]-from);return`<div class="nxt"><p><span>התחנה הבאה: <b>${n[1]}</b></span><span>עוד <b>${fmt(n[0]-S.score)}</b> ק״מ</span></p><div><i style="width:${Math.max(3,k*100).toFixed(1)}%"></i></div></div>`};
 const NOTE=`<p class="note">${SERVER?'הנדירות מתעדכנת לפי מה ששחקנים עונים. בהתחלה היא הערכה.':'גרסת ניסיון: הנדירות היא הערכה, לא תשובות של שחקנים אמיתיים.'}</p>`;
 
 function draw(){
@@ -1603,8 +1645,8 @@ function draw(){
   $('skip').onclick=()=>done(null);
  }else if(S.view==='result'){
   const L=S.log[S.i],me=Q.list.find(o=>o.name===L.name)||(TEST_WORD&&L.name===TEST_WORD?TEST_HIT:undefined); 
-  panel.innerHTML=`<div class="row"><div><h2 style="margin:0">${me?esc(L.say||me.name):'דילגת'}</h2><p>${me?badge(L.k):'החללית נשארה במקום'}</p></div><div class="num pts" dir="ltr">+${fmt(L.pts)}</div></div>${me?`<p class="calc"><span><s class="ic gem${L.k}"></s> נדירות <b>${fmt(L.b)}</b></span><span><s class="ic bolt"></s> מכפיל <b dir="ltr">×${L.m.toFixed(2)}</b></span><span><s class="ic"></s> זמן <b>${L.t.toFixed(1)}</b> שנ׳</span></p>`:''}${me?ladder(L.k):''}${ahead()}<button class="go wide" id="next">${S.i<4?'לשאלה הבאה':'לסיכום הטיסה'}</button>`;
-  $('next').onclick=()=>{Snd.click();if(S.i<4){S.i++;S.view='ask'}else S.view='end';draw();keep()};
+  panel.innerHTML=`<div class="row"><div><h2 style="margin:0">${me?esc(L.say||me.name):'דילגת'}</h2><p>${me?badge(L.k):'החללית נשארה במקום'}</p></div><div class="num pts" dir="ltr">+${fmt(L.pts)}</div></div>${me?`<p class="calc"><span><s class="ic gem${L.k}"></s> נדירות <b>${fmt(L.b)}</b></span><span><s class="ic bolt"></s> מכפיל <b dir="ltr">×${L.m.toFixed(2)}</b></span><span><s class="ic"></s> זמן <b>${L.t.toFixed(1)}</b> שנ׳</span></p>`:''}${me?ladder(L.k):''}${ahead()}<button class="go wide" id="next">${S.i<S.qs.length-1?'לשאלה הבאה':'לסיכום הטיסה'}</button>`;
+  $('next').onclick=()=>{Snd.click();if(S.i<S.qs.length-1){S.i++;S.view='ask'}else S.view='end';draw();keep()};
  }else{
   const p=places.find(x=>S.score>=x[0])[1];const pay=!S.paid&&(S.extra||!played(S.d));if(pay)S.newDay=countDay(S.d);
   panel.innerHTML=`<h2>הגעת עד ${p}</h2><p><s class="ic dist"></s> ${fmt(S.score)} ק״מ <span class="earn"><s class="ic sdust"></s> +${fmt(earned())} אבק כוכבים</span></p><p class="stk">${runHTML(runNow())}<small>נתראה מחר!</small></p><div id="wonB"></div>${S.log.map((l,i)=>`<div class="row log"><span>${topic(QS[S.qs[i]].q)}: ${esc(l.say||l.name||'דילוג')}${l.name?` <s class="ic gem${l.k}"></s>`:''}</span><span style="color:${C[i]}">${fmt(l.pts)}</span></div>`).join('')}<button class="go wide" id="copy">העתק תוצאה לחברים</button>${!SERVER&&lost().length?`<button class="go wide" id="missC" style="--c:#5df08a">העתק תשובות שלא הוכרו (${lost().length})</button>`:''}<p class="wait" id="waitB">${waits()}</p><div class="two"><button class="go" id="endBd" style="--c:#c9a0ff"><s class="ic cup"></s> המובילים</button><button class="go" id="endSq" style="--c:#5df08a"><s class="ic crew"></s> הטייסת</button></div><button class="go wide" id="toLobby">ללובי</button>${TEST_WORD?'<button class="quiet" id="again">לבדיקה: שחק שוב</button>':''}${NOTE}`;
@@ -1618,7 +1660,7 @@ function draw(){
  panel.scrollTop=0;
 }
 function done(o){const say=o?SAY||o.name:'';if(o&&o!==TEST_HIT){report(QS[S.qs[S.i]].q,o.name,'game');flush()}o?Snd.send():Snd.skip();const t=secs(),b=o?rarity(o.pct):0,m=live(),pts=Math.round(b*m);S.log.push({name:o?o.name:'',say,pts,b,m,t,k:o?tierOf(o.pct):0});countAnswer(o,S.log[S.i],QS[S.qs[S.i]].q);const A0=S.score;S.score+=pts;S.draft='';S.view='result';clearInterval(clock);panelH=panel.offsetHeight;if(pts&&!still)launch(S.log[S.i],A0);else draw();keep()}
-const start=d=>{awards();setTimeout(()=>{ready=true},0);if(okPurse(d?.purse)){purse=d.purse;three?.use(purse.ship);bank()}if(d&&d.v===4&&Array.isArray(d.log)&&Array.isArray(d.qs)&&d.qs.length===5&&d.qs.every(i=>QS[i])&&d.i<5&&!d.tut)S=d;if(S.on)enter(true);draw()};
+const start=d=>{awards();setTimeout(()=>{ready=true},0);if(okPurse(d?.purse)){purse=d.purse;three?.use(purse.ship);bank()}if(d&&d.v===4&&Array.isArray(d.log)&&Array.isArray(d.qs)&&d.qs.length===N&&d.qs.every(i=>QS[i])&&d.i<N&&!d.tut)S=d;if(S.on)enter(true);draw()};
 
 // ---------- the account: Google says who it is, the server keeps one record per person, and every device follows it ----------
 // The game itself goes on writing to this device as always. Every few seconds the record on the device is compared with the last one
@@ -1956,7 +1998,7 @@ let leaving=0;
 // a game in progress survives leaving the app, until midnight
 function keep(){if(swapped)return;const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,q:g.qs.map(i=>QS[i].q),s:g})):localStorage.removeItem('rare-live')}catch{}}
 function away(){if(S.on&&!S.tut&&S.view==='ask'&&!$('game').inert&&S.away!==S.i){S.away=S.i;S.draft=$('answer')?.value||'';if($('msg'))$('msg').textContent=AWAY}keep()}
-function resume(){let v;try{v=JSON.parse(localStorage.getItem('rare-live'))}catch{}const d=v?.s;if(d&&Array.isArray(v.q)&&v.q.length===5){five();d.qs=v.q.map(t=>QS.findIndex(q=>q.q===t));v.v=QV}if(!d||v.d!==today()||(v.v||'')!==QV||d.v!==4||!['ask','result'].includes(d.view)||!Number.isFinite(d.score)||!Array.isArray(d.log)||!Array.isArray(d.qs)||d.qs.length!==5||!d.qs.every(i=>QS[i])||!(d.i>=0&&d.i<5)||(d.view==='result'&&!d.log[d.i]))return;S=d;left=true;if(S.view==='ask')S.away=S.i}
+function resume(){let v;try{v=JSON.parse(localStorage.getItem('rare-live'))}catch{}const d=v?.s;if(d&&Array.isArray(v.q)&&v.q.length===N){five();d.qs=v.q.map(t=>QS.findIndex(q=>q.q===t));v.v=QV}if(!d||v.d!==today()||(v.v||'')!==QV||d.v!==4||!['ask','result'].includes(d.view)||!Number.isFinite(d.score)||!Array.isArray(d.log)||!Array.isArray(d.qs)||d.qs.length!==N||!d.qs.every(i=>QS[i])||!(d.i>=0&&d.i<N)||(d.view==='result'&&!d.log[d.i]))return;S=d;left=true;if(S.view==='ask')S.away=S.i}
 function enter(now){
  if(entered)return;if(!NAME&&!now){const go=()=>askName(()=>enter());ACC?go():signIn(go);return}
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
