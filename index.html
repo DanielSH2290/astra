@@ -126,6 +126,7 @@ p{margin:4px 0 8px}
  <p class="msg" id="repM" role="status"></p><button class="go wide" id="repS">שלח</button></form>
 </div>
 <div id="auth" role="dialog" aria-modal="true" aria-labelledby="authT" hidden>
+ <b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b>
  <h2 id="authT">הצטרפות לצוות</h2>
  <div class="coach"><div class="face" aria-hidden="true"></div><p>עם חשבון, השם, אבק הכוכבים והחלליות שלך נשמרים ועוברים איתך לכל מכשיר.</p></div>
  <p class="note" id="authN" hidden></p>
@@ -143,6 +144,7 @@ p{margin:4px 0 8px}
  <div class="two"><button type="button" class="go" id="whoR">הפתע אותי</button><button class="go" id="whoS">זה השם שלי</button></div>
  <button type="button" class="quiet" id="whoX" hidden>ביטול</button>
 </form></div>
+<canvas id="bgs" aria-hidden="true"></canvas>
 <div id="squad" role="dialog" aria-modal="true" aria-labelledby="sqT" hidden>
  <header><h2 id="sqT">הטייסת</h2><button class="go" id="sqX">חזרה</button></header>
  <div id="sqB"></div>
@@ -244,10 +246,10 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 .bar i{height:16px}.bar{--w:8px}
 .bar i,.bar.me i{background:repeating-linear-gradient(to left,var(--b,#35e0ff) 0 8px,#0000 8px 12px)}.bar.me i{--b:#ffd93b}
 #intro .ttl{font-size:clamp(46px,15.6vw,104px);text-shadow:4px 4px 0 #b5305f,8px 8px 0 #1b1547}
-#intro .logo{position:relative;display:block;width:max-content;margin:17px auto 0;font-size:clamp(74px,25.5vw,150px);line-height:.78;font-weight:700;rotate:-8deg;color:#ffd93b;text-shadow:0 -3px 0 #fff3b0,4px 0 #1b1547,-4px 0 #1b1547,0 -6px #1b1547,4px 4px 0 #ff8a24,4px 8px 0 #e0284f,4px 12px 0 #8a1f52,8px 14px 0 #1b1547,0 14px 0 #1b1547}
-#intro .logo i{font-style:normal;display:inline-block;animation:bob 2.4s steps(6) calc(var(--n)*-.3s) infinite}.logo i:nth-child(2){--n:1}.logo i:nth-child(3){--n:2}.logo i:nth-child(4){--n:3}.logo i:nth-child(5){--n:4}.logo i:first-child{--n:0}@keyframes bob{50%{transform:translateY(-4px)}}
+:is(#intro,#auth) .logo{position:relative;display:block;width:max-content;margin:17px auto 0;font-size:clamp(74px,25.5vw,150px);line-height:.78;font-weight:700;rotate:-8deg;color:#ffd93b;text-shadow:0 -3px 0 #fff3b0,4px 0 #1b1547,-4px 0 #1b1547,0 -6px #1b1547,4px 4px 0 #ff8a24,4px 8px 0 #e0284f,4px 12px 0 #8a1f52,8px 14px 0 #1b1547,0 14px 0 #1b1547}
+:is(#intro,#auth) .logo i{font-style:normal;display:inline-block;animation:bob 2.4s steps(6) calc(var(--n)*-.3s) infinite}.logo i:nth-child(2){--n:1}.logo i:nth-child(3){--n:2}.logo i:nth-child(4){--n:3}.logo i:nth-child(5){--n:4}.logo i:first-child{--n:0}@keyframes bob{50%{transform:translateY(-4px)}}
 /* a white shooting star circles the name: behind the letters on the way back, in front on the way round */
-#intro .logo{isolation:isolate}#intro .logo .orb{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;pointer-events:none;image-rendering:pixelated;z-index:1}#intro .logo .orb.back{z-index:-1}
+:is(#intro,#auth) .logo{isolation:isolate}:is(#intro,#auth) .logo .orb{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;pointer-events:none;image-rendering:pixelated;z-index:1}:is(#intro,#auth) .logo .orb.back{z-index:-1}
 #intro .ttl span{text-wrap:balance;font:500 21px/1.2 Handjet,Cousine,monospace;text-shadow:2px 0 #0a0d2a,-2px 0 #0a0d2a,0 2px #0a0d2a,0 -2px #0a0d2a,2px 2px #0a0d2a,-2px 2px #0a0d2a,2px -2px #0a0d2a,-2px -2px #0a0d2a;max-width:310px;margin-inline:auto}
 #intro .act{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:min(100% - 48px,330px);left:50%;right:auto;inset-inline:auto;left:50%;translate:-50% 0}
 /* a console plate lifts the buttons off the room; it hangs outside the row, so nothing moves */
@@ -307,7 +309,9 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 .opt input::-moz-range-thumb{width:20px;height:32px;border-radius:0;background:#ffd93b;border:4px solid #0b0d2e}
 .tog{min-width:130px;min-height:48px!important;font-size:22px!important;--c:#5df08a}.tog.off{--c:#98a3ea}
 .nolines #game::after{display:none}
-#nameN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tName{--c:#ffd93b;min-height:48px;font-size:22px;padding:0 10px;white-space:nowrap}#tName[disabled]{opacity:1;background:#2a2e63;color:#c9d0ff;border-color:#2a2e63;box-shadow:none;cursor:default}#whoX{display:block;margin:10px auto 0;min-height:44px}#whoX[hidden]{display:none}#authT{outline:0}#optN[hidden]{display:none}
+#nameN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tName{--c:#ffd93b;min-height:48px;font-size:22px;padding:0 10px;white-space:nowrap}#tName[disabled]{opacity:1;background:#2a2e63;color:#c9d0ff;border-color:#2a2e63;box-shadow:none;cursor:default}#whoX{display:block;margin:10px auto 0;min-height:44px}#whoX[hidden]{display:none}#authT{outline:0}#bgs{display:none;position:fixed;inset:0;z-index:39;width:100%;height:100%;background:#070a24;image-rendering:pixelated}#auth:not([hidden])~#bgs,#who:not([hidden])~#bgs{display:block}#who,#auth{background:none!important}
+#auth{padding-top:max(18px,4vh)!important}#auth .logo{margin-bottom:44px}#auth h2{text-align:center;font-size:36px!important}:is(#auth,#who) .coach{background:#0b0d2ee6;border:4px solid #3d438f;padding:10px}:is(#auth,#who) h2,#auth .quiet,.pol a{text-shadow:2px 0 #0a0d2a,-2px 0 #0a0d2a,0 2px #0a0d2a,0 -2px #0a0d2a}#auth .quiet{color:#fff;font-size:24px;line-height:1.15}#auth .quiet small{display:block;font-size:19px;color:#c3ccf5}#auth #authN{background:#0b0d2ee6;padding:8px 10px}@media(max-height:620px){#auth .logo{margin-bottom:32px;font-size:62px!important}}
+#hud.tut #step{font-size:44px;line-height:.95;color:#ffd93b;padding:2px 14px 6px;margin-top:-10px;border-color:#ffd93b}#optN[hidden]{display:none}
 .lad{margin:14px 0 4px}.lad div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.lad i{display:grid;place-items:center;height:44px;background:#0b0d2e;border:4px solid #2a2e63}.lad i .ic{opacity:.22;vertical-align:0}.lad i.on{border-color:color-mix(in srgb,var(--t) 45%,#12143f)}.lad i.on .ic{opacity:.6}.lad i.me{border-color:var(--t);background:#1b1f55}.lad i.me .ic{opacity:1;transform:scale(1.25)}
 .lad p,.nxt p{display:flex;justify-content:space-between;gap:12px;margin:5px 0 0;color:#a9b2ea;font-size:19px}.nxt{margin:14px 0 18px}.nxt p{margin:0 0 6px;font-size:21px}.nxt b{color:#fff}.nxt div{height:20px;background:#0b0d2e;border:4px solid #3d438f}.nxt i{display:block;height:100%;background:repeating-linear-gradient(to left,#ffd93b 0 8px,#0000 8px 12px)}
 .coach{display:flex;gap:14px;align-items:center;margin-bottom:12px}.coach .face{flex:none;width:80px;height:80px;background:var(--i-coach) 0 0/100% 100%;image-rendering:pixelated;border:4px solid var(--low)}
@@ -809,7 +813,7 @@ async function banned(v){if(rude(v))return true;try{return await rpc('is_clean',
 if(rude(NAME))NAME='';
 // ---------- sign-in. AUTH is null in the test copy, which has no server ----------
 const AUTH=SERVER?{google}:null;let afterAuth=null;
-function signIn(then,from=''){afterAuth=then;authFrom=from;$('aX').textContent=from?'ביטול':'המשך בלי חשבון';$('authM').textContent='';$('auth').hidden=false;$('authT').tabIndex=-1;$('authT').focus({preventScroll:true})}
+function signIn(then,from=''){afterAuth=then;authFrom=from;$('aX').innerHTML=from?'ביטול':'המשך בלי חשבון<small>(אפשר להתחבר אחר כך בהגדרות)</small>';$('authM').textContent='';$('auth').hidden=false;$('authT').tabIndex=-1;$('authT').focus({preventScroll:true})}
 const signedIn=()=>{$('auth').hidden=true;const f=afterAuth;afterAuth=null;f?.()};
 for(const [id,k,n] of [['aG','google','Google'],['aA','apple','Apple']])$(id).onclick=async()=>{
  if(!AUTH){Snd.bad();$('authM').textContent=`הכניסה עם ${n} עובדת באתר. זה עותק בדיקה.`;return}
@@ -1572,6 +1576,7 @@ function sky(){
  $('mx').style.cssText=S.view==='ask'?'':'display:none';
  $('bang').classList.toggle('off',!!S.tut||S.view==='ask'); // no reports while the clock runs: they would cost km
  if(S.view!=='end')tip(false);
+ $('hud').classList.toggle('tut',!!S.tut);
  $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/5`;
 }
 const ladder=k=>`<div class="lad" role="img" aria-label="נדירות: ${TIERS[k].name}, דרגה ${k+1} מתוך 6"><div>${TIERS.map((t,i)=>`<i class="${i<=k?'on':''}${i===k?' me':''}" style="--t:${t.c}"><s class="ic gem${i}"></s></i>`).join('')}</div><p><span>${TIERS[0].name}</span><span>${TIERS[5].name}</span></p></div>`;
@@ -1938,14 +1943,23 @@ $('game').inert=true;Snd.init();initCfg();
 try{three=build3D();$('stage').classList.add('has3d')}catch(e){three=null}
 {// the shooting star: one lap round the logo, then it rests under the name for a few seconds. The tail is where it was a moment ago
  const LAP=2600,REST=4000,where=n=>{const t=((n%(LAP+REST))+LAP+REST)%(LAP+REST),k=Math.min(1,t/LAP);return Math.PI/2+6.283*(k*k*(3-2*k))};
- const L=intro.querySelector('.logo'),[B,F]=L.querySelectorAll('.orb'),Z=3,b=B.getContext('2d'),f=F.getContext('2d');let last=0,born=performance.now()+700;
+ for(const L of document.querySelectorAll('.logo')){const [B,F]=L.querySelectorAll('.orb'),Z=3,b=B.getContext('2d'),f=F.getContext('2d');let last=0,born=performance.now()+700;
  const draw=n=>{const lw=L.offsetWidth,lh=L.offsetHeight,w=Math.ceil((lw+76)/Z),h=Math.ceil((lh+84)/Z);for(const c of [B,F])if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=w*Z+'px';c.style.height=h*Z+'px'}
   b.clearRect(0,0,w,h);f.clearRect(0,0,w,h);const rx=w/2-5,ry=h/2-8,cx=w/2,cy=h/2+2,t0=n-born,a0=calm?Math.PI/2:where(t0),N=150,lap=!calm&&t0%(LAP+REST)<LAP+620;
   if(lap)for(let i=N;i>=0;i--){const k=i/N,m=t0-k*620;if(m<0)continue;const past=where(m),a=past>a0+.001&&a0<Math.PI/2+3?past-6.283:past,s=Math.sin(a),x=cx+Math.cos(a)*rx,y=cy+s*ry,g=s>0?f:b,near=.75+s*.25;
    if(k>.45&&hash(i*3.7+Math.floor(n/90))<(k-.45)*1.5)continue; // the tail breaks up
    const r=Math.max(1,Math.round((1-k)*3.4*near));g.fillStyle=k<.35?'#ffffff':k<.6?'#e6f4ff':k<.8?'#b5dcff':'#7fb4e8';g.fillRect(Math.round(x-r/2),Math.round(y-r/2),r,r)}
   const s=Math.sin(a0),x=Math.round(cx+Math.cos(a0)*rx),y=Math.round(cy+s*ry),g=s>0?f:b,q=lap&&t0%(LAP+REST)<LAP?(Math.floor(n/140)%2?4:3):[2,3,4,4,3,2][Math.floor(n/130)%6];g.fillStyle='#ffffff';g.fillRect(x-1,y-1,3,3);g.fillRect(x-q,y,q*2+1,1);g.fillRect(x,y-q,1,q*2+1)};
- const go=n=>{if(!calm)requestAnimationFrame(go);if(!L.isConnected){born=n+700;return}if(n-last<40)return;last=n;draw(n)};if(calm)draw(500);else requestAnimationFrame(go)}
+ const go=n=>{if(!calm)requestAnimationFrame(go);if(!L.offsetWidth){born=n+700;return}if(n-last<40)return;last=n;draw(n)};if(calm){const f=()=>L.offsetWidth&&draw(500);f();new ResizeObserver(f).observe(L)}else requestAnimationFrame(go)}}
+{// the sky behind the sign-in: a nebula, slow stars and the Earth rising from below
+ const V=$('bgs'),Z=4,g=V.getContext('2d'),K=document.createElement('canvas'),k=K.getContext('2d');let W=0,H=0,last=0;
+ const paint=()=>{W=V.width=K.width=Math.ceil(innerWidth/Z);H=V.height=K.height=Math.ceil(innerHeight/Z);const R=Math.max(W*1.05,90),cx=W*.38,cy=H+R-Math.min(44,H*.22),SKY=['#05061a','#070a24','#0c0f33','#17124a','#2a1a62','#43267c'];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dt=GRAIN[(y&3)*4+(x&3)]-.5,n1=Math.sin(x*.05+y*.035)+Math.sin(x*.03-y*.07+2)+Math.sin(x*.11+y*.06+4)*.5,v=(n1+2.5)/5;let c=SKY[Math.max(0,Math.min(5,Math.floor((v*v*1.15+dt*.2)*6)))];
+   const ex=x-cx,ey=y-cy,d=Math.hypot(ex,ey);if(d<R+4){if(d>R)c=d>R+2.6?'#16306c':d>R+1.2?'#3a7fd8':'#9fdcff';else{const u=ex/R,w=ey/R,z=Math.sqrt(Math.max(0,1-u*u-w*w)),n=rough(u*4.6+3,w*4.6+1,z*4.6),cl=rough(u*5+20,w*9,z*5+5),lit=.62-(R-d)/46+u*.3+dt*.2,st=l=>l[Math.max(0,Math.min(l.length-1,Math.floor(lit*l.length)))];
+    c=cl+dt*.05>.6?st(['#33457c','#5f78b4','#9fb6e0','#dbe8fb','#ffffff']):n+dt*.03>.555?st(['#0c2c30','#15503c','#2a7f4e','#4fb465','#8fdc78']):st(['#081740','#0f2f78','#1a55b4','#3486e8','#6cb8ff'])}}
+   k.fillStyle=c;k.fillRect(x,y,1,1)}V.sky=(x,y)=>Math.hypot(x-cx,y-cy)>R+5};
+ const draw=n=>{if(W!==Math.ceil(innerWidth/Z)||H!==Math.ceil(innerHeight/Z))paint();g.drawImage(K,0,0);for(let i=0;i<90;i++){const x=Math.floor((hash(i+3)*W+(calm?0:n/1000*(i%3?.35:.9)))%W),y=Math.floor(hash(i+71)*H);if(!V.sky(x,y))continue;const t=Math.sin(n/520+i*2.1);g.fillStyle=t>.7?'#ffffff':i%7===0?'#ffb0e6':i%5===0?'#8fe9ff':t<-.6?'#5a6499':'#c9d3ff';g.fillRect(x,y,1,1);if(i%14===0&&t>.4){g.fillStyle='#ffffff70';g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}};
+ const go=n=>{requestAnimationFrame(go);if(n-last<110||!V.offsetWidth)return;last=n;draw(n)};requestAnimationFrame(go)}
 $('begin').onclick=()=>enter();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,purse}));
 bank();
