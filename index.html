@@ -45,7 +45,7 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 <div id="intro">
  <div id="badges"><div class="bdg"><small>ימים ברציפות</small><div id="streak" class="off"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
  <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span><small id="flNo"></small></div>
- <div class="act"><button class="go" id="begin">התחל</button><button class="go stk2" id="hangar1"><s class="ic wrench"></s>האנגר</button><button class="go stk2" id="squad1"><s class="ic crew"></s>הטייסת</button><button class="go stk2" id="board1"><s class="ic cup"></s>המובילים</button></div>
+ <div class="act"><button class="go" id="begin">התחל</button><button class="go stk2" id="hangar1" style="--c:#aab6dc"><s class="ic wrench"></s>האנגר</button><button class="go stk2" id="squad1" style="--c:#aab6dc"><s class="ic crew"></s>הטייסת</button><button class="go stk2" id="board1" style="--c:#aab6dc"><s class="ic cup"></s>המובילים</button></div>
 </div>
 <main id="game">
 <style>
@@ -307,7 +307,9 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 .opt input::-moz-range-thumb{width:20px;height:32px;border-radius:0;background:#ffd93b;border:4px solid #0b0d2e}
 .tog{min-width:130px;min-height:48px!important;font-size:22px!important;--c:#5df08a}.tog.off{--c:#98a3ea}
 .nolines #game::after{display:none}
-#nameN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tName{--c:#ffd93b;min-height:48px;font-size:22px;padding:0 10px;white-space:nowrap}#tName[disabled]{opacity:1;background:#2a2e63;color:#c9d0ff;border-color:#2a2e63;box-shadow:none;cursor:default}#whoX{display:block;margin:10px auto 0;min-height:44px}#whoX[hidden]{display:none}#optN[hidden]{display:none}
+#nameN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tName{--c:#ffd93b;min-height:48px;font-size:22px;padding:0 10px;white-space:nowrap}#tName[disabled]{opacity:1;background:#2a2e63;color:#c9d0ff;border-color:#2a2e63;box-shadow:none;cursor:default}#whoX{display:block;margin:10px auto 0;min-height:44px}#whoX[hidden]{display:none}#authT{outline:0}#optN[hidden]{display:none}
+.lad{margin:14px 0 4px}.lad div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.lad i{display:grid;place-items:center;height:44px;background:#0b0d2e;border:4px solid #2a2e63}.lad i .ic{opacity:.22;vertical-align:0}.lad i.on{border-color:color-mix(in srgb,var(--t) 45%,#12143f)}.lad i.on .ic{opacity:.6}.lad i.me{border-color:var(--t);background:#1b1f55}.lad i.me .ic{opacity:1;transform:scale(1.25)}
+.lad p,.nxt p{display:flex;justify-content:space-between;gap:12px;margin:5px 0 0;color:#a9b2ea;font-size:19px}.nxt{margin:14px 0 18px}.nxt p{margin:0 0 6px;font-size:21px}.nxt b{color:#fff}.nxt div{height:20px;background:#0b0d2e;border:4px solid #3d438f}.nxt i{display:block;height:100%;background:repeating-linear-gradient(to left,#ffd93b 0 8px,#0000 8px 12px)}
 .coach{display:flex;gap:14px;align-items:center;margin-bottom:12px}.coach .face{flex:none;width:80px;height:80px;background:var(--i-coach) 0 0/100% 100%;image-rendering:pixelated;border:4px solid var(--low)}
 .coach p{margin:0;font-size:23px;line-height:1.25}.coach b{color:#ffd93b}
 .wait{text-align:center;font-size:25px;margin:12px 0 4px}.wait .till{font-size:30px;color:#35e0ff}.ttl .till{color:#ffe14d;font-size:25px}
@@ -807,7 +809,7 @@ async function banned(v){if(rude(v))return true;try{return await rpc('is_clean',
 if(rude(NAME))NAME='';
 // ---------- sign-in. AUTH is null in the test copy, which has no server ----------
 const AUTH=SERVER?{google}:null;let afterAuth=null;
-function signIn(then,from=''){afterAuth=then;authFrom=from;$('aX').textContent=from?'ביטול':'המשך בלי חשבון';$('authM').textContent='';$('auth').hidden=false;$('aG').focus()}
+function signIn(then,from=''){afterAuth=then;authFrom=from;$('aX').textContent=from?'ביטול':'המשך בלי חשבון';$('authM').textContent='';$('auth').hidden=false;$('authT').tabIndex=-1;$('authT').focus({preventScroll:true})}
 const signedIn=()=>{$('auth').hidden=true;const f=afterAuth;afterAuth=null;f?.()};
 for(const [id,k,n] of [['aG','google','Google'],['aA','apple','Apple']])$(id).onclick=async()=>{
  if(!AUTH){Snd.bad();$('authM').textContent=`הכניסה עם ${n} עובדת באתר. זה עותק בדיקה.`;return}
@@ -893,7 +895,7 @@ let held=null;
 function beginTut(mid){wantTut=false;if(mid&&!S.tut){held=S;if(S.view==='ask'){S.away=S.i;S.draft=$('answer')?.value||S.draft||''}}let had=[];try{const v=JSON.parse(localStorage.getItem('rare-tutq'));if(Array.isArray(v))had=v}catch{}
  let l=[...QS.keys()].filter(i=>EASY.test(QS[i].q));if(!l.length)l=[0];const f=l.filter(i=>!had.includes(i)),q=(f.length?f:l)[Math.floor(Math.random()*(f.length||l.length))];try{localStorage.setItem('rare-tutq',JSON.stringify([...(f.length?had:[]),q]))}catch{}
  S={...game(true),qs:[0,0,0,0,0],tut:1,v:4,les:{q:QS[q].q}};keep();draw()}
-function endTut(){$('mx').style.display='';try{localStorage.setItem('rare-tut','1')}catch{}Snd.send();if(held){S=held;held=null;keep();draw()}else if(played()||(SERVER&&!five())){S=game(false);lobby();if(!played())getDaily()}else{S=fresh();draw()}}
+function endTut(){$('mx').style.display='';try{localStorage.setItem('rare-tut','1')}catch{}Snd.send();if(held){S=held;held=null;keep();draw()}else if(played()||(SERVER&&!five())){S=game(false);lobby();if(!played())getDaily()}else{S=game(false);lobby()}if(!entered&&INV)openSquad()}
 function drawTut(){
  $('step').textContent='אימון';$('mx').style.display='none';panel.style.setProperty('--c','#35e0ff');
  const les=S.les,Q=QS.find(q=>q.q===les.q)||QS[0],top=Q.list[0],coach=t=>`<div class="coach"><div class="face" aria-hidden="true"></div><p>${t}</p></div>`,skip='<button class="quiet" id="ts">דלג על ההדרכה</button>',
@@ -910,7 +912,7 @@ function drawTut(){
    :`<h2>רק ${km(o)} ק״מ</h2>${coach(`${les.own?`גם <b>${pc(o.pct)}</b> מהאנשים ענו <b>${say}</b>`:`<b>${pc(o.pct)}</b> מהאנשים עונים <b>${say}</b>`}, אז המנוע חלש. ומה אם תענה <b>${esc(rare.name)}</b>? רק <b>${pc(rare.pct)}</b> חושבים על זה.`)}<button class="go wide" id="tn">שגר ${esc(rare.name)}</button>${skip}`;
   $('tn').onclick=()=>good?(Snd.click(),S.tut++,draw()):fly(rare,rare.name)}
  else{
-  panel.innerHTML=`<h2>זה כל המשחק!</h2>${coach('תשובה <b>נכונה</b> שמעט אנשים חשבו עליה טסה <b>הכי רחוק</b>. וכדאי למהר: ב־5 השניות הראשונות המרחק מוכפל <b>×3</b>.')}<div class="tiers">${TIERS.map((_,k)=>`<span>${badge(k)}</span>`).join('')}</div><button class="go wide" id="tn">לשיגור!</button>`;
+  panel.innerHTML=`<h2>זה כל המשחק!</h2>${coach('תשובה <b>נכונה</b> שמעט אנשים חשבו עליה טסה <b>הכי רחוק</b>. וכדאי למהר: ב־5 השניות הראשונות המרחק מוכפל <b>×3</b>.')}<div class="tiers">${TIERS.map((_,k)=>`<span>${badge(k)}</span>`).join('')}</div><button class="go wide" id="tn">לחדר הבקרה</button>`;
   $('tn').onclick=endTut}
  if($('ts'))$('ts').onclick=endTut;panel.scrollTop=0;
 }
@@ -1572,8 +1574,10 @@ function sky(){
  if(S.view!=='end')tip(false);
  $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/5`;
 }
-const bar=(o,m,top,say)=>`<div class="bar ${m?'me':''}"><span>${esc(say||o.name)}</span><i style="width:${(o.pct/top*100).toFixed(1)}%"></i><span>${pc(o.pct)}</span></div>`;
-const NOTE=`<p class="note">${SERVER?'האחוזים מתעדכנים לפי מה ששחקנים עונים. בהתחלה הם הערכה.':'גרסת ניסיון: האחוזים הם נתוני דוגמה, לא תשובות של שחקנים אמיתיים.'}</p>`;
+const ladder=k=>`<div class="lad" role="img" aria-label="נדירות: ${TIERS[k].name}, דרגה ${k+1} מתוך 6"><div>${TIERS.map((t,i)=>`<i class="${i<=k?'on':''}${i===k?' me':''}" style="--t:${t.c}"><s class="ic gem${i}"></s></i>`).join('')}</div><p><span>${TIERS[0].name}</span><span>${TIERS[5].name}</span></p></div>`;
+// the next stop on the way up
+const ahead=()=>{const L=[...places].reverse(),n=L.find(p=>p[0]>S.score);if(!n)return'<p class="nxt">הגעת עד החור השחור!</p>';const from=L[L.indexOf(n)-1][0],k=(S.score-from)/(n[0]-from);return`<div class="nxt"><p><span>התחנה הבאה: <b>${n[1]}</b></span><span>עוד <b>${fmt(n[0]-S.score)}</b> ק״מ</span></p><div><i style="width:${Math.max(3,k*100).toFixed(1)}%"></i></div></div>`};
+const NOTE=`<p class="note">${SERVER?'הנדירות מתעדכנת לפי מה ששחקנים עונים. בהתחלה היא הערכה.':'גרסת ניסיון: הנדירות היא הערכה, לא תשובות של שחקנים אמיתיים.'}</p>`;
 
 function draw(){
  sky();clearInterval(clock);if(S.tut){drawTut();return}const Q=QS[S.qs[S.i]];panel.style.setProperty('--c',S.view==='end'?C[1]:C[S.i]);
@@ -1587,9 +1591,8 @@ function draw(){
    inp.blur();done(o)};
   $('skip').onclick=()=>done(null);
  }else if(S.view==='result'){
-  const L=S.log[S.i],me=Q.list.find(o=>o.name===L.name)||(TEST_WORD&&L.name===TEST_WORD?TEST_HIT:undefined),top=Q.list[0].pct;
-  const show=[...new Set([Q.list[0],Q.list[1],me,Q.list[Q.list.length-1]].filter(Boolean))].sort((a,b)=>b.pct-a.pct);
-  panel.innerHTML=`<div class="row"><div><h2 style="margin:0">${me?esc(L.say||me.name):'דילגת'}</h2><p>${me?badge(L.k):'החללית נשארה במקום'}</p></div><div class="num pts" dir="ltr">+${fmt(L.pts)}</div></div>${me?`<p class="calc"><span><s class="ic gem${L.k}"></s> נדירות <b>${fmt(L.b)}</b></span><span><s class="ic bolt"></s> מכפיל <b dir="ltr">×${L.m.toFixed(2)}</b></span><span><s class="ic"></s> זמן <b>${L.t.toFixed(1)}</b> שנ׳</span></p>`:''}${show.map(o=>bar(o,o===me,top,o===me?L.say:'')).join('')}<button class="go wide" id="next">${S.i<4?'לשאלה הבאה':'לסיכום הטיסה'}</button>`;
+  const L=S.log[S.i],me=Q.list.find(o=>o.name===L.name)||(TEST_WORD&&L.name===TEST_WORD?TEST_HIT:undefined); 
+  panel.innerHTML=`<div class="row"><div><h2 style="margin:0">${me?esc(L.say||me.name):'דילגת'}</h2><p>${me?badge(L.k):'החללית נשארה במקום'}</p></div><div class="num pts" dir="ltr">+${fmt(L.pts)}</div></div>${me?`<p class="calc"><span><s class="ic gem${L.k}"></s> נדירות <b>${fmt(L.b)}</b></span><span><s class="ic bolt"></s> מכפיל <b dir="ltr">×${L.m.toFixed(2)}</b></span><span><s class="ic"></s> זמן <b>${L.t.toFixed(1)}</b> שנ׳</span></p>`:''}${me?ladder(L.k):''}${ahead()}<button class="go wide" id="next">${S.i<4?'לשאלה הבאה':'לסיכום הטיסה'}</button>`;
   $('next').onclick=()=>{Snd.click();if(S.i<4){S.i++;S.view='ask'}else S.view='end';draw();keep()};
  }else{
   const p=places.find(x=>S.score>=x[0])[1];const pay=!S.paid&&(S.extra||!played(S.d));if(pay)S.newDay=countDay(S.d);
@@ -1640,7 +1643,7 @@ const say2=t=>toast([],`<div class="won"><div><p>${t}</p></div></div>`);
 // a reload is the simplest way to make the whole game believe the new record
 const swap=(rev,save,player,own)=>{if(player)put('id',player);restore(own||save);agreed(rev,save);ready=false;ACC&&put('auth',ACC);swapped=true;location.reload()};let swapped=false;
 async function link(){const l=record(),v=await mine4('link_account',{p_player:playerId(),p_save:l});if(!obj(v)||!Number.isFinite(v.rev)||!obj(v.save))throw Error('bad');
- if(v.player===playerId()){if(v.fresh){agreed(v.rev,v.save);say2('מחובר! ההתקדמות שלך נשמרת בחשבון.');return}swap(v.rev,v.save,null,merge(v.save,l,v.save));return}
+ if(v.player===playerId()){if(v.fresh){agreed(v.rev,v.save);if(!newbie)say2('מחובר! ההתקדמות שלך נשמרת בחשבון.');return}swap(v.rev,v.save,null,merge(v.save,l,v.save));return}
  const has=!v.fresh&&((l.stats?.games|0)>0||(l.purse?.dust|0)>0||(l.purse?.own?.length|0)>1);
  if(has&&!await choose(v.save,l)){drop();return}
  put('guest',{id:playerId(),...l});for(const k of ['today','live','fly','crews','daily','asked','queue','miss','inv'])put(k,null);put('hello','1');swap(v.rev,v.save,v.player)}
@@ -1648,7 +1651,7 @@ function choose(s,l){return new Promise(done=>{const line=o=>`${fmt(o.purse?.dus
  $('authN').innerHTML=`<b>בחשבון:</b> ${line(s)}<br><b>במכשיר הזה:</b> ${line(l)}<br><br>אם תטען את החשבון, מה שעשית במכשיר הזה בלי חשבון לא יישמר.`;$('authM').textContent='';
  const b=document.createElement('button');b.className='go wide';b.id='authL';b.textContent='טען את החשבון';$('aG').after(b);$('aX').textContent='ביטול, להישאר בלי חשבון';const end=v=>{Snd.click();$('auth').hidden=true;b.remove();$('aG').hidden=false;$('authN').hidden=true;$('authT').textContent='הצטרפות לצוות';$('aX').onclick=was;done(v)},was=$('aX').onclick;b.onclick=()=>end(true);$('aX').onclick=()=>end(false);b.focus()})}
 function drop(){ACC=PACT=null;put('auth',null);put('base',null);accRow()}
-const quietNow=()=>!entered&&!S.tut&&!['shop','set','squad','board','who','auth','rep'].some(k=>$(k)&&!$(k).hidden);
+let coming=false;const quietNow=()=>coming||!entered&&!S.tut&&!['shop','set','squad','board','who','auth','rep'].some(k=>$(k)&&!$(k).hidden);
 function sync(pull){if(!SERVER||!ACC||swapped)return Promise.resolve(false);if(!PACT||PACT.u!==ACC.u)return !quietNow()?Promise.resolve(false):syncing??=link().then(()=>true).catch(()=>false).finally(()=>{syncing=null;accRow()});
  return syncing??=(async()=>{const l=record(),moved=canon(l)!==canon(PACT.save);if(!moved&&!pull&&!due)return true;if(due&&!quietNow())return false;const open=PACT.sent,send=moved&&!due&&!open;if(send){PACT.sent=l;put('base',PACT)} // an unanswered save is asked about before a new one goes out
   const v=await mine4('sync_account',{p_rev:PACT.rev,p_save:send?l:null});
@@ -1662,13 +1665,14 @@ async function signOut(){const M=$('accM');$('accB').disabled=true;M.textContent
  const t=ACC?.a;swapped=true;ready=false;if(t)try{await fetch(`${SERVER.url}/auth/v1/logout?scope=local`,{method:'POST',headers:{apikey:SERVER.key,Authorization:'Bearer '+t},signal:AbortSignal.timeout?.(4000)})}catch{}
  for(const k of [...SAVED,'name','crews','live','fly','daily','asked','queue','miss','inv','auth','base','id','guest','old'])put(k,null);location.reload()}
 let outSure=false;function accRow(){if(!SERVER)return;$('optA').hidden=false;const mid=S.on&&!S.tut&&['ask','result'].includes(S.view);$('accN').innerHTML=ACC?`החשבון שלך<small>${esc(ACC.m)}</small>`:'חשבון';$('accB').textContent=ACC?(outSure?'כן, להתנתק':'התנתק'):'התחבר עם Google';$('accB').disabled=mid;$('accM').textContent=mid?'אפשר להתחבר ולהתנתק אחרי שהטיסה נגמרת.':ACC?(outSure?'ההתקדמות נשמרת בחשבון. במכשיר הזה תתחיל מחדש עד שתתחבר שוב.':'ההתקדמות נשמרת לבד.'):PACT?'צריך להתחבר שוב כדי להמשיך לשמור.':'בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.'}
-function bootAcc(){if(!SERVER)return;$('accB').onclick=()=>{Snd.click();if(!ACC){signIn(()=>{},'accB');return}if(!outSure){outSure=true;accRow();return}outSure=false;signOut()};$('setX').addEventListener('click',()=>{outSure=false});
+function bootAcc(){if(!SERVER)return false;$('accB').onclick=()=>{Snd.click();if(!ACC){signIn(()=>{},'accB');return}if(!outSure){outSure=true;accRow();return}outSure=false;signOut()};$('setX').addEventListener('click',()=>{outSure=false});
  const u=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),code=u.get('code'),err=u.get('error')||h.get('error');
+ const wait=on=>{coming=on;if(!newbie)return;$('auth').hidden=!on;$('authM').textContent=on?'מתחבר…':'';$('aG').disabled=$('aX').disabled=on;if(!on&&!swapped)welcome()};
  if(code||err){history.replaceState(null,'',location.pathname);let v=null;try{v=localStorage.getItem('rare-pkce');localStorage.removeItem('rare-pkce')}catch{}
-  if(err||!v){if(err!=='access_denied')say2('הכניסה עם Google לא הצליחה. נסה שוב.')}else authPost('token?grant_type=pkce',{auth_code:code,code_verifier:v}).then(x=>{keepTok(x);return sync(true)}).then(k=>{if(!k&&!swapped&&ACC)say2('התחברת, אבל אין חיבור לשרת. ננסה שוב לבד.')}).catch(()=>{Snd.bad();say2('הכניסה עם Google לא הצליחה. נסה שוב.')})}
+  if(err||!v){if(newbie)welcome();if(err!=='access_denied')say2('הכניסה עם Google לא הצליחה. נסה שוב.')}else{wait(true);authPost('token?grant_type=pkce',{auth_code:code,code_verifier:v}).then(x=>{keepTok(x);return sync(true)}).then(k=>{if(!k&&!swapped&&ACC)say2('התחברת, אבל אין חיבור לשרת. ננסה שוב לבד.')}).catch(()=>{Snd.bad();say2('הכניסה עם Google לא הצליחה. נסה שוב.')}).finally(()=>wait(false))}}
  else{if(get('hello')){put('hello',null);if(ACC)say2('ברוך שובך! טענו את ההתקדמות שלך.')}sync(true)}
  addEventListener('storage',e=>{if(e.key==='rare-id'&&e.oldValue&&e.newValue!==e.oldValue){swapped=true;location.reload()}}); // another tab changed the account
- setInterval(()=>{if(!document.hidden)sync(false)},4000);document.addEventListener('visibilitychange',()=>sync(!document.hidden));addEventListener('online',()=>sync(true))}
+ setInterval(()=>{if(!document.hidden)sync(false)},4000);document.addEventListener('visibilitychange',()=>sync(!document.hidden));addEventListener('online',()=>sync(true));return!!(code||err)}
 
 // ---------- 3D: the rocket ----------
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,intro=$('intro');
@@ -1751,7 +1755,9 @@ const room=(()=>{
  const V=document.createElement('canvas'),g=V.getContext('2d'),R=document.createElement('canvas'),rq=R.getContext('2d'),K=document.createElement('canvas'),P=document.createElement('canvas');V.setAttribute('aria-hidden','true');intro.prepend(V);
  const RC=4;let q=rq; // the room is drawn in blocks of RC css pixels, bigger than the game's own
  let W=0,H=0,M,t0=0,cb=null,dead=false,last=0;
- const b=(c,x,y,w,h)=>{q.fillStyle=c;q.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ // every screen in the room speaks one colour: brightness stays, hue goes. Whoever pops up keeps his own colours
+ const INK=['#0d1220','#182134','#2b3850','#4b5f7e','#8ea6c4','#d5e0ee'],inked={};let ink=false;const mono=c=>inked[c]??=(()=>{if(c.length!==7)return c;const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),l=(r*.34+g*.5+b*.16)/255;return INK[l<.09?0:l<.2?1:l<.36?2:l<.56?3:l<.93?4:5]})();
+ const b=(c,x,y,w,h)=>{q.fillStyle=ink?mono(c):c;q.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const F=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
  const digits=(t,x,y,c)=>{for(const k of t){if(k===':'){b(c,x,y+1,1,1);b(c,x,y+3,1,1);x+=2;continue}if(k==='-'){b(c,x,y+2,2,1);x+=3;continue}const f=F[+k];for(let i=0;i<15;i++)if(f[i]==='1')b(c,x+i%3,y+Math.floor(i/3),1,1);x+=4}};
  const LAND=[[.06,.2,.2,.2],[.12,.4,.1,.12],[.2,.52,.1,.3],[.44,.2,.14,.16],[.45,.4,.14,.34],[.58,.18,.28,.26],[.7,.44,.1,.12],[.8,.62,.12,.14]];
@@ -1805,17 +1811,28 @@ const room=(()=>{
  intro.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input'))return;const i=spot(e);if(i==null||i<0)return;held=i;zap(i)});
  intro.addEventListener('pointermove',e=>{if(held==null)return;const i=spot(e);if(i!=null&&i>=0&&i!==held){held=i;zap(i)}});
  for(const t of ['pointerup','pointercancel','blur','touchend','contextmenu'])addEventListener(t,()=>held=null);
- function seat(x,y,z,i,n,cheer){ // one controller seen from behind, with a monitor
-  const k=(c,a,d,w,h)=>b(c,x+a*z,y+d*z,w*z,h*z),hair=['#2b1c18','#7a4a24','#d9a441','#1b1b26','#a3432c','#c9ccd8'][i%6],skin=['#e9b48c','#a86a44','#f2caa4','#7c4a30'][i%4],shirt=['#ff8a3c','#f1f3ff'][i%2];
-  k('#0d1430',-6,-7,21,12);k('#5f70a8',-6,-7,21,1);k(['#0f3f5c','#10473a','#3d2a5e'][i%3],-5,-6,19,10);
-  for(let j=0;j<4;j++)k(['#35e0ff','#5df08a','#ffd93b'][(i+j)%3],-4,-5+j*2,3+hash(i*9+j+Math.floor(n/700))*13,1);
-  const up=cheer?Math.round(Math.sin(n/110+i*2)+1):0,d=cheer?-up*.5:Math.sin(n/900+i*1.7)>.93?1:0;
-  if(cheer){k(shirt,-1,-3-up,2,11+up);k(shirt,8,-3-up,2,11+up);k(skin,-1,-5-up,2,2);k(skin,8,-5-up,2,2)}
-  k(hair,2,d,5,5);k(skin,3,5+d,3,1);k('#10142c',2,-1+d,5,1);k('#ff3f5e',1,1+d,1,3);k('#10142c',7,1+d,1,3);k(shirt,0,6,9,7);k('#0b0f26',1,9,7,9);k('#26336a',1,9,7,1);
- }
- function row(y,z,pitch,n,cheer,o,m,much){const N=much||(m?Math.floor((W-2*m)/pitch):Math.ceil(W/pitch)+1),x0=W/2-(N-1)/2*pitch,D=W-2*m;b('#00000040',m-1,y+18*z,D+2,2*z);b('#8fa6b8',m,y+4*z,D,14*z);b('#d5e2ea',m,y+4*z,D,z);b('#61788c',m,y+11*z,D,7*z);b('#4b6074',m,y+17*z,D,z);
-  for(let i=0;i<N;i++){const x=x0+i*pitch;for(let j=0;j<4;j++)b(hash(i*31+j+o+Math.floor(n/600+j*.3))>.45?['#ff3f5e','#ffd93b','#5df08a','#35e0ff'][j]:'#3c5064',x-pitch/2+2+j*2*z,y+6*z,z,z);seat(x-4.5*z,y-4*z,z,i+o,n,cheer)}}
- function toys(n){const {f1}=SC,l=M.SI+12,r=W-M.SI-14;b('#f1f3ff',l,f1+1,3,3);b('#ff5f86',l,f1+2,3,1);b('#c9d0ff',l+3,f1+2,1,1);for(let i=0;i<3;i++)b('#ffffff66',l+1+Math.round(Math.sin(n/300+i)),f1-1-i-(Math.floor(n/300)%2),1,1);b('#ffffff',r,f1+1,4,3);b('#dfe6f7',r,f1+3,4,1);b('#453f5c',r-1,f1+(Math.floor(n/900)%4===0?0:1),2,2);b('#ffffff',r-1,f1+(Math.floor(n/900)%4===0?0:1),1,1)}
+ // the control desk: a wide grey bench with a sloping panel, and one controller seen from behind
+ function desk(n,cheer){
+  const two=M.two,z=two?2:1,F=M.f2+3,h=two?20:14,m=M.SI+(two?5:4),L=m,D=W-2*m,T=F-h,cx=Math.round(W/2),lit=(i,s)=>hash(i*31+Math.floor(n/s+hash(i)*7))>.5;
+  b('#00000055',L-3,F-1,D+6,3);
+  // top edge, the panel, the front
+  for(let y=0;y<h;y++){const t=y/h,o=y<2?0:y<h*.62?Math.round((y-2)*.35):Math.round((h*.62-2)*.35),x=L-(two?4:2)+(two?4:2)-o,w=D+o*2;
+   b(y===0?'#d3dae6':y===1?'#aab4c6':y<h*.62?['#8c97ac','#848fa5','#7c879d'][Math.min(2,Math.floor(t*4.5))]:y===Math.ceil(h*.62)?'#c3ccda':'#5d6880',x,T+y,w,1)}
+  const py=T+3,pw=D-4,fy=T+Math.ceil(h*.62)+2;
+  // on the panel: two dark displays, dials, rows of keys. Hardly any colour, one amber lamp
+  const dw=Math.floor(pw*.2),dh=Math.max(4,Math.floor(h*.62)-5);
+  for(const s of [0,1]){const x=s?L+D-4-dw:L+4;b('#39435a',x-1,py-1,dw+2,dh+2);b('#0d1424',x,py,dw,dh);
+   for(let i=0;i<dw-2;i++){const v=.5+.3*Math.sin((i+Math.floor(n/170))/(s?2.6:4)+s*2);b('#8ea6c4',x+1+i,py+1+v*(dh-3),1,1)}
+   const kx=s?x-3-Math.floor(pw*.12):x+dw+3,kw=Math.floor(pw*.12);for(let r=0;r*2<dh;r++)for(let c=0;c*3+2<=kw;c++){const id=s*90+r*13+c;b(lit(id,900)?'#d5e0ee':'#59657d',kx+c*3,py+r*2,2,1)}}
+  b(Math.floor(n/800)%2?'#ffd93b':'#7a6a34',cx+(two?15:9),py,2,1);b('#59657d',cx-(two?17:11),py,2,1);
+  // the front: plain plates and a vent
+  for(let x=L+6;x<L+D-4;x+=two?14:10)b('#4b556b',x,fy,1,F-fy);for(const s of [0,1])for(let y=fy+1;y<F-1;y+=2)b('#4b556b',s?L+D-14:L+8,y,6,1);
+  b('#3a4358',L-Math.round((h*.62-2)*.35),F-1,D+2*Math.round((h*.62-2)*.35),1);
+  // the controller: headset, a light shirt, a grey chair
+  const up=cheer?Math.round(Math.sin(n/110)+1):0,d=cheer?-up*.5:Math.sin(n/1100)>.95?1:0,look=cheer?0:[0,0,1,0,0,-1][Math.floor(n/1700)%6],X=cx-4.5*z,Y=F-(two?13:12)*z+(two?1:2),k=(c,a,e,w,g)=>b(c,X+a*z,Y+e*z,w*z,g*z);
+  if(cheer){k('#e3e8f0',-1,-3-up,2,11+up);k('#e3e8f0',8,-3-up,2,11+up);k('#d9a27c',-1,-5-up,2,2);k('#d9a27c',8,-5-up,2,2)}else{const t=Math.floor(n/260)%7<2?1:0;k('#cfd6e2',-2,6-t,3,2);k('#cfd6e2',8,6,3,2);k('#d9a27c',-3,5-t,2,2);k('#d9a27c',10,5,2,2)}
+  k('#d9a27c',3,5+d,3,1);k('#3b2a22',2+look*.5,d,5,5);k('#4d382d',2+look*.5,d,5,1);k('#1a2033',2+look*.5,-1+d,5,1);k('#8b97ad',1+look*.5,1+d,1,3);k('#8b97ad',7+look*.5,1+d,1,3);
+  k('#e3e8f0',0,6,9,7);k('#cfd6e2',0,6,9,1);k('#2b3348',0,8,9,7);k('#4b576f',0,8,9,1);k('#363f57',1,10,7,3);k('#2b3348',4,15,1,2);k('#e3e8f0',-1,7,1,2);k('#e3e8f0',9,7,1,2)}
  function size(){W=Math.ceil(innerWidth/RC);H=Math.ceil(innerHeight/RC);V.width=R.width=W;V.height=R.height=H;V.style.cssText=`width:${W*RC}px;height:${H*RC}px`;
   // a grid of small screens; the one in the middle column, second row, is the rocket's
   const top=Math.ceil(intro.querySelector('.ttl').getBoundingClientRect().bottom/RC)+11,PT=Math.floor((intro.querySelector('.act').getBoundingClientRect().top-18)/RC),avail=PT-top,two=avail>=44,crew=two?35:23,room=Math.max(9,avail-crew),G=3;let cols=Math.max(3,Math.floor((W-4)/36));if(cols%2===0)cols--;
@@ -1849,8 +1866,8 @@ const room=(()=>{
   for(let y=0;y<CH;y++)for(let x=0;x<W;x++)b(ramp(HULL,.1+((x+y)%8===0||(x-y+800)%8===0?.2:0)+(y===CH-1?.35:0)),x,y,1,1);
   for(const c of [W*.27,W*.73]){const w=Math.round(W*.15);b('#e8fbff',c-w,CH,w*2,2);b('#7fe3ff',c-w,CH+2,w*2,1);b('#35e0ff40',c-w-1,CH+3,w*2+2,1)}
   // side walls: pipes, a lamp and a hazard strip
-  for(const m of [0,1]){const X=k=>m?W-1-k:k;for(let y=CH;y<FY+20&&y<H;y++){b('#c2602f',X(1),y,1,1);b('#ff9a4d',X(2),y,1,1);if(y%19<2){b('#53618f',X(0),y,1,1);b('#9caad0',X(1),y,1,1);b('#9caad0',X(2),y,1,1)}}
-   const y0=Math.round((M.top+bot)/2)-5;for(let y=0;y<10;y++)for(let x=3;x<SI-1;x++)b((x+y)%4<2?'#ffd93b':'#14162e',X(x),y0+y,1,1)}
+  for(const m of [0,1]){const X=k=>m?W-1-k:k;for(let y=CH;y<FY+20&&y<H;y++){b('#4a5680',X(1),y,1,1);b('#7482ad',X(2),y,1,1);if(y%19<2){b('#53618f',X(0),y,1,1);b('#9caad0',X(1),y,1,1);b('#9caad0',X(2),y,1,1)}}
+   const y0=Math.round((M.top+bot)/2)-5;for(let y=0;y<10;y++)for(let x=3;x<SI-1;x++)b((x+y)%4<2?'#5a6794':'#1a2145',X(x),y0+y,1,1)}
   // window: frame, space, a nebula and the Earth coming in from the corner
   for(let y=wy-3;y<wy+wh+3;y++)for(let x=wx-3;x<wx+ww+3;x++){if(!inWin(x,y,3))continue;if(!inWin(x,y)){const o=!inWin(x,y,2);b(o?'#0e1330':!inWin(x,y,1)?'#9caad0':'#53618f',x,y,1,1);continue}
    const n1=Math.sin(x*.09+y*.05)+Math.sin(x*.05-y*.13+2)+Math.sin(x*.17+y*.11+4)*.5,k=(n1+2.5)/5;b(ramp(['#05061a','#070a24','#0c0f33','#1a1450','#2f1c68'],k*k*1.25+dith(x,y)*.18),x,y,1,1);
@@ -1876,20 +1893,16 @@ const room=(()=>{
   {const {wx,wy,ww,wh}=SC;for(let i=0;i<46;i++){const x=Math.floor(wx+(hash(i+3)*ww+n/1000*(i%3===0?1.1:.5))%ww),y=Math.floor(wy+hash(i+71)*wh);if(!inWin(x,y)||Math.hypot(x-(wx+ww*.07),y-(wy+wh+18))<37)continue;const t=Math.sin(n/500+i*2.1);b(t>.75?'#ffffff':i%6===0?'#ffb0e6':i%5===0?'#8fe9ff':t<-.6?'#5a6499':'#c9d3ff',x,y,1,1);if(i%15===0&&t>.55){b('#ffffff70',x-1,y,3,1);b('#ffffff70',x,y-1,1,3)}}
    const t=(n/1000)%26,x=Math.round(wx-16+t*(ww+32)/20),y=Math.round(wy+wh*.72-t*.55);if(t<20)for(const [a,c,w,h,k] of [...[-13,-10,8,11].flatMap(k=>[[k,-5,2,5,'#c98a3a'],[k,2,2,5,'#c98a3a'],[k,-5,1,5,'#ffd06a'],[k,2,1,5,'#ffd06a'],[k,-3,2,1,'#8a5426'],[k,4,2,1,'#8a5426']]),[-13,0,26,2,'#8d9bc8'],[-13,0,26,1,'#dfe6fa'],[-5,-2,10,5,'#c3cdec'],[-5,-2,10,1,'#ffffff'],[-5,2,10,1,'#7d89b4'],[-3,-1,1,1,'#5fe0ff'],[-1,-1,1,1,'#5fe0ff'],[1,-1,1,1,'#5fe0ff'],[-2,3,3,4,'#aeb9dc'],[-2,3,1,4,'#ffffff'],[0,-5,2,3,'#aeb9dc'],[0,-5,1,3,'#ffffff'],[5,-1,2,3,'#ff8a3c'],[-6,-6,1,4,'#9caad0'],[-6,-7,1,1,Math.floor(n/400)%2?'#ff3f5e':'#7a2038']])for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(inWin(x+a+i,y+c+j))b(k,x+a+i,y+c+j,1,1)}
   // status lights on the strip between the window and the screens
-  for(let i=0;i<Math.floor((W-2*SI)/5);i++){const on2=hash(i*13+Math.floor(n/700+hash(i)*5))>.35;b(on2?['#5df08a','#35e0ff','#ffd93b','#ff5f86'][(i*7)%4]:'#28315c',SI+3+i*5,M.top-6,2,1)}
+  for(let i=0;i<Math.floor((W-2*SI)/5);i++){const on2=hash(i*13+Math.floor(n/700+hash(i)*5))>.35;b(on2?(i%9===4?'#ffd93b':'#7c8fc0'):'#28315c',SI+3+i*5,M.top-6,2,1)}
   const d=new Date(),two=v=>String(v).padStart(2,'0'),tt=two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
   // clocks above the wall screen
   
   // the wall
-  for(const o of M.cells)mini(o.x,o.y,M.w,M.h,o.k,n+o.t);
+  ink=true;for(const o of M.cells)mini(o.x,o.y,M.w,M.h,o.k,n+o.t);ink=false;
   const lit=t0||Math.floor(n/600)%2;b(e>600?'#4a5b94':lit?'#ffd93b':'#8a6a2a',M.x-2,M.y-2,M.w+4,M.h+4);b('#080d24',M.x,M.y,M.w,M.h);
   if(!on){const x=M.x+Math.floor(M.w/2),y=M.y+Math.floor(M.h/2),r=M.h*.32;for(let i=0;i<24;i++){const t=i/24*6.283;b('#2c5cb0',x+Math.cos(t)*r,y+Math.sin(t)*r,1,1)}b('#2c5cb0',x-r-3,y,r*2+7,1);b('#2c5cb0',x,y-r-2,1,r*2+5);b('#1b3a78',M.x,M.y+(n/60)%M.h,M.w,1)}
   if(!t0)[M,...M.cells].forEach((o,i)=>{guest(o,i,n);snow(o,i,n)});
-  if(SC.fit)for(const x of [SI+4,W-SI-5]){const y=FY+3;b('#00000060',x-4,y+2,9,1);b('#53618f',x-4,y-2,9,4);b('#9caad0',x-4,y-2,9,1);b('#35e0ff',x-2,y,5,1); // a plant growing in a glass capsule
-   for(let i=0;i<7;i++){const a=(i-3)/3,l=9-Math.abs(a)*3+Math.sin(n/1200+i)*.6;for(let k=0;k<l;k++)b(k>l-2?'#8ee87a':i%2?'#3fae62':'#256f47',x+a*k*.34,y-3-k,1,1)}
-   b('#c9f4ff50',x-4,y-14,9,12);b('#e8fbff',x-3,y-15,7,1);b('#9fdcf0',x-4,y-14,1,12);b('#9fdcf0',x+4,y-14,1,12);b('#ffffff',x-2,y-12,1,4);b('#53618f',x-3,y-16,7,1)}
-  const N1=Math.floor((W-2*(SI+9))/21);row(f1,1,21,n,cheer,0,SI+9,N1);
-  toys(n);if(M.two)row(M.f2,1,21,n,cheer,3,0,N1+(W>N1*21+34?1:1)+2);
+  desk(n,cheer);
   // camera
   const k=t0?Math.max(0,Math.min(1,(e-560)/1900)):0,s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,z=Math.pow(M.z,s),cx=M.x+M.w/2,cy=M.y+M.h/2,X=cx+(W/2-cx)*s,Y=cy+(H/2-cy)*s;
   g.imageSmoothingEnabled=false;g.drawImage(R,Math.round(X-cx*z),Math.round(Y-cy*z),Math.round(W*z),Math.round(H*z));
@@ -1900,6 +1913,8 @@ const room=(()=>{
  size();requestAnimationFrame(frame);const again=()=>{if(!dead&&!t0)size()};addEventListener('resize',again);document.fonts?.ready.then(again);
  return{go(f){Snd.power();picture();cb=f;t0=performance.now()},stop(){dead=true},resume(){const was=dead;dead=false;t0=0;cb=null;last=0;size();if(was)requestAnimationFrame(frame)}};
 })();
+// somebody who was never here before: first who he is, then the lesson. The control room waits until after it
+let newbie=!NAME&&wantTut;function welcome(){if(NAME){enter();return}const go=()=>askName(()=>enter());if(ACC){$('auth').hidden=true;go();return}signIn(go);$('authT').textContent='ברוך הבא לאסטרה!'}
 let leaving=0;
 // a game in progress survives leaving the app, until midnight
 function keep(){if(swapped)return;const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,q:g.qs.map(i=>QS[i].q),s:g})):localStorage.removeItem('rare-live')}catch{}}
@@ -1910,11 +1925,11 @@ function enter(now){
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
  if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=intro.querySelector('.ttl span'),B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.'}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
  const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=setTimeout(()=>intro.remove(),now?0:460)};
- intro.classList.add('go3');if(!now&&!calm&&!back&&!seen)room.go(end);else end();
+ intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
 }
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
- if(!entered)return;Snd.click();away();if(flying){hurry=true;Snd.quiet()}clearTimeout(leaving);document.activeElement?.blur?.();
+ if(!entered)return;newbie=false;$('authT').textContent='הצטרפות לצוות';Snd.click();away();if(flying){hurry=true;Snd.quiet()}clearTimeout(leaving);document.activeElement?.blur?.();
  entered=false;left=true;if(S.view==='end'){S=game(false);left=false;draw()}keep();
  $('game').before(intro);intro.classList.remove('off','go3');$('game').inert=true;room.resume();showName();$('begin').focus({preventScroll:true});
 }
@@ -1934,7 +1949,7 @@ try{three=build3D();$('stage').classList.add('has3d')}catch(e){three=null}
 $('begin').onclick=()=>enter();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,purse}));
 bank();
-resume();draw();showName();if(LIVE)sendFlight();if(INV)openSquad();bootAcc();
+resume();draw();showName();if(LIVE)sendFlight();if(INV&&!newbie)openSquad();if(!bootAcc()&&newbie)welcome();
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 if(!ready){awards();setTimeout(()=>{ready=true},0)} // outside claude.ai nobody calls start
 }
