@@ -1843,14 +1843,9 @@ const room=(()=>{
  intro.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input'))return;const i=spot(e);if(i==null||i<0)return;held=i;zap(i)});
  intro.addEventListener('pointermove',e=>{if(held==null)return;const i=spot(e);if(i!=null&&i>=0&&i!==held){held=i;zap(i)}});
  for(const t of ['pointerup','pointercancel','blur','touchend','contextmenu'])addEventListener(t,()=>held=null);
- // the control desk, and behind it an astronaut who looks back at you
+ // the control desk, and an astronaut sitting at it with his back to us
  function desk(n,cheer){
   const {two,dh:h,F,SI}=M,T=F-h,L=SI+(two?1:0),D=W-2*L,cx=Math.floor(W/2),lit=(i,s)=>hash(i*31+Math.floor(n/s+hash(i)*7))>.5;
-  // astronaut: shoulders, gloves, a round helmet with a dark visor
-  const hx=cx+(cheer?0:[0,0,0,1,0,0,-1,0][Math.floor(n/1900)%8]),hy=T-(two?5:3)+(cheer?-Math.round(Math.sin(n/110)+1):Math.sin(n/1300)>.6?1:0),rx=two?8:6.5,ry=two?7.5:6;
-  b('#8fa0ab',cx-11,T-1,22,6);b('#c9d3d8',cx-9,T-2,18,6);if(cheer){const u=Math.round(Math.sin(n/110)*1.5);for(const m of [-1,1]){b('#c9d3d8',cx+m*13-2,T-12+u*m,4,14);b('#dd9a5c',cx+m*13-2,T-15+u*m,4,4)}}
-  for(let y=-Math.ceil(ry);y<=ry;y++)for(let x=-Math.ceil(rx);x<=rx;x++){const d=Math.hypot(x/rx,y/ry);if(d>1)continue;const v=Math.hypot(x/(rx*.7),(y-.6)/(ry*.62)),l=-x*.5-y;b(v<.82?(x<-1&&y<-.4&&x+y>-5.200&&x+y<-2.8?'#a9d9d6':x+y<-1?'#23505c':x+y<3?'#183742':'#11252f'):v<1.04?'#4b5f70':d>.86?'#7a8d9b':l>2?'#e6edef':l>-3?'#c9d3d8':'#a3b1ba',hx+x,hy+y,1,1)}
-  b('#8b9aa6',hx-Math.ceil(rx)-1,hy-1,2,4);b('#8b9aa6',hx+Math.ceil(rx),hy-1,2,4);
   b('#00000050',L-2,F-1,D+4,3);
   const slope=h*.6;for(let y=0;y<h;y++){const o=Math.round(Math.min(y,slope)*.34),x=L+Math.round(slope*.34)-o,w=D-2*(Math.round(slope*.34)-o);
    b(y===0?'#ced7da':y===1?'#a9b5bb':y<slope?['#929ea6','#8a969e','#828e97'][Math.min(2,Math.floor(y/slope*3))]:y<slope+1?'#b7c2c7':'#66737d',x,T+y,w,1)}
@@ -1862,6 +1857,18 @@ const room=(()=>{
   b('#78858e',L,fy,D,1);b('#4d5963',L,F-1,D,1);
   // room for the knees
   const kw=two?24:20,ky=T+Math.ceil(slope)-2;b('#a9b5bb',cx-kw/2-1,ky-1,kw+2,1);b('#4d5963',cx-kw/2-1,ky,kw+2,F-ky);b('#222e3a',cx-kw/2,ky+1,kw,F-ky-1);b('#2d3b49',cx-kw/2+2,ky+3,kw-4,F-ky-4);
+  // the astronaut from behind: a round helmet, the air pack, arms on the desk, a swivel chair
+  const up=cheer?Math.round(Math.sin(n/110)*1.5):0,hx=cx+(cheer?0:[0,0,0,1,0,0,-1,0][Math.floor(n/1900)%8]),rx=two?8:6.5,ry=two?7.5:6,B=F+(two?4:3),sh=B-(two?21:15),hy=Math.round(sh-ry+2)+(cheer?-Math.round(Math.sin(n/110)+1):Math.sin(n/1300)>.6?1:0),sw=two?11:9;
+  b('#00000048',cx-sw,B-1,sw*2+1,2);
+  if(cheer)for(const m of [-1,1]){const x=cx+m*(sw+2)-2;b('#1d2a38',x-1,sh-15+up*m,6,20);b('#eef3f4',x,sh-11+up*m,4,16);b('#e39a55',x,sh-14+up*m,4,4)}
+  else for(const m of [-1,1]){const t=Math.floor(n/420+m)%6===0?1:0,x=cx+m*(sw+1)-2;b('#1d2a38',x-1,sh-2,6,10);b('#eef3f4',x,sh-1,4,8);b('#1d2a38',x+m-1,sh-5+t,6,5);b('#e39a55',x+m,sh-4+t,4,3)}
+  b('#1d2a38',cx-sw,sh,sw*2+1,B-sh-3);b('#1d2a38',cx-sw+1,sh-1,sw*2-1,1);b('#eef3f4',cx-sw+1,sh,sw*2-1,B-sh-4);b('#cfdade',cx-sw+1,sh+6,sw*2-1,B-sh-10);
+  for(let y=-Math.ceil(ry);y<=ry;y++)for(let x=-Math.ceil(rx);x<=rx;x++){const d=Math.hypot(x/rx,y/ry);if(d>1)continue;const l=-x*.55-y;b(d>.88?'#1d2a38':l>2.5?'#ffffff':l>-2.5?'#eef3f4':l>-5.5?'#cfdade':'#aebcc4',hx+x,hy+y,1,1)}
+  b('#6fb8c4',hx-Math.round(rx*.72),hy+2,Math.round(rx*.72)*2+1,1);for(const m of [-1,1]){b('#1d2a38',hx+m*Math.ceil(rx)-(m<0?1:1),hy-2,3,6);b('#e39a55',hx+m*Math.ceil(rx)-(m<0?0:1),hy-1,2,4)};
+  b('#e39a55',cx-5,sh+Math.round(ry*.62)-(two?1:1),11,1);
+  // air pack above the back of the chair
+  const pw2=two?6:5,py2=sh+(two?5:4);b('#1d2a38',cx-pw2-1,py2-1,pw2*2+3,B-py2-2);b('#93a5b1',cx-pw2,py2,pw2*2+1,B-py2-4);b('#b4c0c7',cx-pw2,py2,pw2*2+1,1);b('#2b3d4a',cx-pw2+2,py2+2,3,2);b(Math.floor(n/900)%2?'#6fd0b0':'#3f7f78',cx+pw2-3,py2+2,2,2);
+  const cy2=B-(two?7:6),cw=two?9:8;b('#1b2733',cx-cw,cy2,cw*2+1,B-cy2);b('#46586a',cx-cw,cy2,cw*2+1,1);b('#2b3b4b',cx-cw+2,cy2+2,cw*2-3,B-cy2-3);
  }
  function size(){W=Math.ceil(innerWidth/RC);H=Math.ceil(innerHeight/RC);V.width=R.width=W;V.height=R.height=H;V.style.cssText=`width:${W*RC}px;height:${H*RC}px`;
   // one wide panel in three parts; the radar in the middle is the rocket's. Under it stands the desk
