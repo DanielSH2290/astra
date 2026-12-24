@@ -43,9 +43,9 @@ button,input{font:inherit;min-height:48px;border-radius:0}
 #stage.has3d #rocket{display:none}
 </style>
 <div id="intro">
- <div id="badges"><div class="bdg"><small>ימים ברציפות</small><div id="streak" class="off"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
+ <div id="badges"><div class="bdg"><small>ימים ברציפות</small><div id="streak"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
  <div class="ttl"><b class="logo" role="img" aria-label="אסטרה"><canvas class="orb back"></canvas><canvas class="orb"></canvas><i>א</i><i>ס</i><i>ט</i><i>ר</i><i>ה</i></b><span>5 שאלות. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span><small id="flNo"></small></div>
- <div class="act"><button class="go" id="begin">התחל</button><button class="go stk2" id="hangar1" style="--c:#aab6dc"><s class="ic wrench"></s>האנגר</button><button class="go stk2" id="squad1" style="--c:#aab6dc"><s class="ic crew"></s>הטייסת</button><button class="go stk2" id="board1" style="--c:#aab6dc"><s class="ic cup"></s>המובילים</button></div>
+ <div class="act"><button class="go" id="begin">התחל</button><button class="go stk2" id="hangar1"><s class="ic wrench"></s>האנגר</button><button class="go stk2" id="squad1"><s class="ic crew"></s>הטייסת</button><button class="go stk2" id="board1"><s class="ic cup"></s>המובילים</button></div>
 </div>
 <main id="game">
 <style>
@@ -335,7 +335,7 @@ h2,.num{text-shadow:4px 4px 0 #0b0d2e}
 #streak,#dustB,#dayB{height:48px;min-width:80px;display:flex;align-items:center;justify-content:center;gap:3px;background:#0b0d2e;border:4px solid #ff8a24;padding:0 3px;font:700 26px/1 Handjet,Cousine,monospace;color:#ffe14d;white-space:nowrap}#streak.off{border-color:#555f9c;color:#c9d0ff}#dustB{border-color:#c45cf0;color:#ffb0e6}#dayB{border-color:#35e0ff;color:#a8f0ff}#dayB img{width:32px;height:32px;object-fit:contain}
 #badges .ic{width:32px;height:32px;margin:0;vertical-align:0}@media(max-width:374px){.bdg small{font-size:16px}#streak,#dustB,#dayB{font-size:23px;min-width:66px;gap:2px;padding:0 2px}#badges .ic,#dayB img{width:27px;height:27px}}
 .stk .ic{width:45px;height:45px;margin:-3px 0}.stk .runL,.stk small{white-space:nowrap}.runL{font-size:19px;font-weight:500;color:#f1f3ff}
-#streak:not(.off) .ic,.stk .ic{animation:burnin .5s steps(2) infinite}@keyframes burnin{50%{transform:translate(-2px,2px)}}
+#streak:not(.off) .ic,.stk .ic{animation:burnin .5s steps(2) infinite}#dustB{position:relative}#dustB .ic{animation:floaty 2.4s steps(6) infinite}@keyframes floaty{25%{transform:translateY(-3px) rotate(-6deg)}50%{transform:none}75%{transform:translateY(2px) rotate(6deg)}}#dustB::before,#dustB::after{content:"";position:absolute;left:12px;top:8px;width:3px;height:3px;background:#fff;box-shadow:0 -3px 0 #ffffffa0,0 3px 0 #ffffffa0,-3px 0 0 #ffffffa0,3px 0 0 #ffffffa0;opacity:0;animation:glit 1.8s steps(3) infinite}#dustB::after{left:29px;top:26px;animation-delay:.9s}@keyframes glit{20%{opacity:1}45%,100%{opacity:0}}@keyframes burnin{50%{transform:translate(-2px,2px)}}
 .stk{display:flex;align-items:center;gap:6px;font-size:36px;line-height:1;font-weight:700;color:#ffe14d;border:4px solid #ff8a24;background:#0b0d2e;padding:2px 8px;margin:0 0 6px}.stk~.log{padding:2px 0}.stk small{margin-inline-start:auto;font-size:20px;font-weight:500;color:#c9d0ff}
 #shop header{display:flex;align-items:center;gap:12px;position:sticky;top:-16px;background:#12143f;padding:14px 0 10px;z-index:1}
 #shop h2{font-size:40px;color:#ffd93b;margin-inline-end:auto}#shopX{min-height:48px;font-size:22px;padding:0 16px;--c:#98a3ea}
@@ -795,7 +795,7 @@ let shut=null,shutNo=0,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&
 const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
 function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=km>=1000?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':fmt(km)}</span>${km==null?'':u?`<img alt="" src="${u}">`:km<1000?'<s class="ic home"></s>':''}`}
 function showName(){const sub=intro.querySelector('.ttl span'),n=runNow(),going=midGame(),locked=!going&&played();
- $('streak').className=n?'':'off';$('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic ${n?'meteor':'cold'}"></s>`;
+ $('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic meteor"></s>`;
  intro.querySelector('.dust').textContent=fmt(purse.dust);dayBadge();$('flNo').innerHTML=`טיסה מספר <bdi dir="ltr">#${fmt(flightNo())}</bdi>`;
  $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/5`;
  if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום. ${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
@@ -1761,7 +1761,7 @@ const room=(()=>{
  const RC=4;let q=rq; // the room is drawn in blocks of RC css pixels, bigger than the game's own
  let W=0,H=0,M,t0=0,cb=null,dead=false,last=0;
  // every screen in the room speaks one colour: brightness stays, hue goes. Whoever pops up keeps his own colours
- const INK=['#0d1220','#182134','#2b3850','#4b5f7e','#8ea6c4','#d5e0ee'],inked={};let ink=false;const mono=c=>inked[c]??=(()=>{if(c.length!==7)return c;const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),l=(r*.34+g*.5+b*.16)/255;return INK[l<.09?0:l<.2?1:l<.36?2:l<.56?3:l<.93?4:5]})();
+ const INK=['#0d1220','#182134','#2b3850','#4b5f7e','#8ea6c4','#d5e0ee'],inked={};let ink=false;const mono=c=>inked[c]??=(()=>{if(c.length!==7)return c;const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),l=(r*.34+g*.5+b*.16)/255;const m=INK[l<.09?0:l<.2?1:l<.36?2:l<.56?3:l<.93?4:5],p=l<.2?.25:.42;return'#'+[r,g,b].map((v,i)=>Math.round(v*p+parseInt(m.slice(1+i*2,3+i*2),16)*(1-p)).toString(16).padStart(2,'0')).join('')})();
  const b=(c,x,y,w,h)=>{q.fillStyle=ink?mono(c):c;q.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const F=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
  const digits=(t,x,y,c)=>{for(const k of t){if(k===':'){b(c,x,y+1,1,1);b(c,x,y+3,1,1);x+=2;continue}if(k==='-'){b(c,x,y+2,2,1);x+=3;continue}const f=F[+k];for(let i=0;i<15;i++)if(f[i]==='1')b(c,x+i%3,y+Math.floor(i/3),1,1);x+=4}};
@@ -1791,10 +1791,10 @@ const room=(()=>{
   robot:FACE('.....r.....|.....s.....|.sssssssss.|.skkkkkkks.|.skckkkcks.|.skckkkcks.|.skkkkkkks.|.sssssssss.|.skmkmkmks.|.sssssssss.|...ddddd...|.sssssssss.',{r:'#ff3f5e',s:'#c3cdec',k:'#10142c',c:'#35e0ff',m:'#ffd93b',d:'#6f7fae',bg:'#4a1f2c'}),
   boom:0,ufo:0};
  const SHOW=3600,on=new Map();let bag=[];const stuck=new Set(); // stuck: snow that hangs on for two seconds
- const zap=i=>{if(i==null||i<0)return;const n=performance.now(),o=i&&M.cells[i-1];lost.set(i,n);on.delete(i);const was=stuck.delete(i);
+ const zap=i=>{if(i==null||i<0)return;const n=performance.now(),o=i&&M.cells[i-1];if(lost.has(i)){stuck.delete(i);lost.delete(i);return}lost.set(i,n);on.delete(i);
   if(o){const used=M.cells.map(c=>c.k),free=[0,1,2,3,4,5,6,7,8].filter(k=>!used.includes(k)),L=free.length?free:[0,1,2,3,4,5,6,7,8].filter(k=>k!==o.k);o.k=L[Math.floor(Math.random()*L.length)]}
-  const luck=Math.random();if(luck>.1){if(o&&!was&&luck>.75){stuck.add(i);setTimeout(()=>stuck.delete(i),1800)}return}if(!bag.length)bag=Object.keys(GUEST).sort(()=>Math.random()-.5);on.set(i,{who:bag.pop(),at:0})};
- function guest(o,i,n){const v=on.get(i);if(!v||lost.has(i))return;if(!v.at)v.at=n;const e=n-v.at;if(e>SHOW){on.delete(i);lost.set(i,n-SNOW+330);return}
+  const luck=Math.random();if(luck>.1){if(o&&luck>.75){stuck.add(i);setTimeout(()=>stuck.delete(i),1800)}return}if(!bag.length)bag=Object.keys(GUEST).sort(()=>Math.random()-.5);on.set(i,{who:bag.pop(),at:0})};
+ function guest(o,i,n){const v=on.get(i);if(!v||lost.has(i))return;if(!v.at)v.at=n;const e=n-v.at;if(e>SHOW){on.delete(i);return}
   const {x,y}=o,w=M.w,h=M.h,cx=x+Math.floor(w/2),G=GUEST[v.who];q.save();q.beginPath();q.rect(x,y,w,h);q.clip();
   if(v.who==='boom'){b('#12060c',x,y,w,h);for(let j=0;j<5;j++){const a=e-j*620;if(a<0||a>1000)continue;const X=x+w*(.2+.6*hash(j*7+i+Math.floor(v.at))),Y=y+h*(.3+.45*hash(j*13+i+Math.floor(v.at))),t=a/1000,R=(.25+.75*Math.sqrt(t))*Math.min(w*.4,h*.75);
     for(let d=-Math.ceil(R);d<=R;d++)for(let c=-Math.ceil(R);c<=R;c++){const l=Math.hypot(c,d)/R+hash(c*3+d*17+j)*.28;if(l>1||l<t*1.15-.35)continue;b(t<.12?'#ffffff':l<.4-t*.3?'#fff6c0':l<.65-t*.3?'#ffd93b':l<.9-t*.25?'#ff8a24':t<.55?'#e8321f':'#5a3a44',X+c,Y+d,1,1)}
@@ -1810,8 +1810,8 @@ const room=(()=>{
    L.forEach((t,j)=>{for(let k=0;k<t.length;k++){let c=t[k];if(c==='.')continue;if(blink&&(c==='k'||c==='y'||(c==='w'&&v.who==='alien'))&&v.who!=='robot'&&v.who!=='gramps')c=v.who==='alien'?'g':v.who==='cat'?'o':'w';if(c==='m'&&!talks&&v.who!=='robot')c=v.who==='gramps'?'d':v.who==='alien'?'g':v.who==='cat'?'o':'m';
      const wild=v.who==='gramps'&&c==='w'&&(k<3||k>11)&&j<9?Math.round(Math.sin(n/130+j*1.3)*.8)*(k<3?-1:1):0;b(G.key[c],X+(k+wild)*z,Y+j*z,z,z)}})}
   q.restore()}
- function snow(o,i,n){const at=lost.get(i);if(at==null)return;if(held===i||stuck.has(i))lost.set(i,n);const e=n-lost.get(i);if(e>SNOW){lost.delete(i);return}
-  const {x,y}=o,w=M.w,h=M.h,left=SNOW-e;if(left<190){b('#0b0b0d',x,y,w,h);const k=left/190;b('#ffffff',x+w*(1-k)/2,y+Math.floor(h/2),Math.max(1,w*k),1);return}
+ function snow(o,i,n){const at=lost.get(i);if(at==null)return;if(stuck.has(i))lost.set(i,n);if(n-lost.get(i)>SNOW){lost.delete(i);return}
+  const {x,y}=o,w=M.w,h=M.h;b('#0b0b0d',x,y,w,h);
   const bar=Math.floor(n/45)%(h+9)-5,tear=Math.random()<.3?Math.floor(Math.random()*h):-9;for(let j=0;j<h;j++){const lift=(j>=bar&&j<bar+4?1.7:0)+(j===tear?2.5:0);for(let k=0;k<w;k++)b(GREY[Math.max(0,Math.min(5,Math.floor(Math.pow(Math.random(),1.15)*6+lift-(j%2?.5:0))))],x+k,y+j,1,1)}}
  intro.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input'))return;const i=spot(e);if(i==null||i<0)return;held=i;zap(i)});
  intro.addEventListener('pointermove',e=>{if(held==null)return;const i=spot(e);if(i!=null&&i>=0&&i!==held){held=i;zap(i)}});
@@ -1903,7 +1903,7 @@ const room=(()=>{
   // clocks above the wall screen
   
   // the wall
-  ink=true;for(const o of M.cells)mini(o.x,o.y,M.w,M.h,o.k,n+o.t);ink=false;
+  ink=true;for(const o of M.cells)mini(o.x,o.y,M.w,M.h,o.k,n*.4+o.t);ink=false;
   const lit=t0||Math.floor(n/600)%2;b(e>600?'#4a5b94':lit?'#ffd93b':'#8a6a2a',M.x-2,M.y-2,M.w+4,M.h+4);b('#080d24',M.x,M.y,M.w,M.h);
   if(!on){const x=M.x+Math.floor(M.w/2),y=M.y+Math.floor(M.h/2),r=M.h*.32;for(let i=0;i<24;i++){const t=i/24*6.283;b('#2c5cb0',x+Math.cos(t)*r,y+Math.sin(t)*r,1,1)}b('#2c5cb0',x-r-3,y,r*2+7,1);b('#2c5cb0',x,y-r-2,1,r*2+5);b('#1b3a78',M.x,M.y+(n/60)%M.h,M.w,1)}
   if(!t0)[M,...M.cells].forEach((o,i)=>{guest(o,i,n);snow(o,i,n)});
