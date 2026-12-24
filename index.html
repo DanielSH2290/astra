@@ -1700,7 +1700,7 @@ const room=(()=>{
   if(k===8){for(let i=0;i<h;i+=3)b(['#ff5f86','#c77bff','#ffd93b'][(i/3)%3],x+2,y+i+1,(w-4)*(.3+.6*hash(i+Math.floor(n/1100))),2)}
  }
  // a touched screen loses its signal: black, white and grey snow, a bright bar rolling down, and at the end the picture snaps back
- const SNOW=850,GREY=['#0b0b0d','#2a2a2e','#55555b','#8b8b92','#c4c4ca','#ffffff'],lost=new Map();let held=null;
+ const SNOW=420,GREY=['#0b0b0d','#2a2a2e','#55555b','#8b8b92','#c4c4ca','#ffffff'],lost=new Map();let held=null;
  const spot=e=>{if(dead||t0)return null;const x=e.clientX/RC,y=e.clientY/RC;return[M,...M.cells].findIndex(o=>x>=o.x-1&&x<o.x+M.w+1&&y>=o.y-1&&y<o.y+M.h+1)};
  // every touch changes the channel, and now and then somebody looks out of the screen
  const FACE=(rows,key)=>({p:rows.split('|'),key});
@@ -1711,10 +1711,10 @@ const room=(()=>{
   ghost:FACE('...wwwww...|..wwwwwww..|.wwwwwwwww.|.wwkkwkkww.|.wwkkwkkww.|.wwwwwwwww.|.wwwwmwwww.|.wwwwmwwww.|.wwwwwwwww.|.wwwwwwwww.|.wwwwwwwww.|.ww.www.ww.',{w:'#eaf2ff',k:'#10122c',m:'#10122c',bg:'#1b1140'}),
   robot:FACE('.....r.....|.....s.....|.sssssssss.|.skkkkkkks.|.skckkkcks.|.skckkkcks.|.skkkkkkks.|.sssssssss.|.skmkmkmks.|.sssssssss.|...ddddd...|.sssssssss.',{r:'#ff3f5e',s:'#c3cdec',k:'#10142c',c:'#35e0ff',m:'#ffd93b',d:'#6f7fae',bg:'#4a1f2c'}),
   boom:0,ufo:0};
- const SHOW=3600,on=new Map();let bag=[];const stuck=new Set(); // stuck: snow that stays until the next touch
+ const SHOW=3600,on=new Map();let bag=[];const stuck=new Set(); // stuck: snow that hangs on for two seconds
  const zap=i=>{if(i==null||i<0)return;const n=performance.now(),o=i&&M.cells[i-1];lost.set(i,n);on.delete(i);const was=stuck.delete(i);
   if(o){const used=M.cells.map(c=>c.k),free=[0,1,2,3,4,5,6,7,8].filter(k=>!used.includes(k)),L=free.length?free:[0,1,2,3,4,5,6,7,8].filter(k=>k!==o.k);o.k=L[Math.floor(Math.random()*L.length)]}
-  const luck=Math.random();if(luck>.1){if(o&&!was&&luck>.65)stuck.add(i);return}if(!bag.length)bag=Object.keys(GUEST).sort(()=>Math.random()-.5);on.set(i,{who:bag.pop(),at:0})};
+  const luck=Math.random();if(luck>.1){if(o&&!was&&luck>.75){stuck.add(i);setTimeout(()=>stuck.delete(i),1800)}return}if(!bag.length)bag=Object.keys(GUEST).sort(()=>Math.random()-.5);on.set(i,{who:bag.pop(),at:0})};
  function guest(o,i,n){const v=on.get(i);if(!v||lost.has(i))return;if(!v.at)v.at=n;const e=n-v.at;if(e>SHOW){on.delete(i);lost.set(i,n-SNOW+330);return}
   const {x,y}=o,w=M.w,h=M.h,cx=x+Math.floor(w/2),G=GUEST[v.who];q.save();q.beginPath();q.rect(x,y,w,h);q.clip();
   if(v.who==='boom'){b('#12060c',x,y,w,h);for(let j=0;j<5;j++){const a=e-j*620;if(a<0||a>1000)continue;const X=x+w*(.2+.6*hash(j*7+i+Math.floor(v.at))),Y=y+h*(.3+.45*hash(j*13+i+Math.floor(v.at))),t=a/1000,R=(.25+.75*Math.sqrt(t))*Math.min(w*.4,h*.75);
@@ -1736,7 +1736,7 @@ const room=(()=>{
   const bar=Math.floor(n/45)%(h+9)-5,tear=Math.random()<.3?Math.floor(Math.random()*h):-9;for(let j=0;j<h;j++){const lift=(j>=bar&&j<bar+4?1.7:0)+(j===tear?2.5:0);for(let k=0;k<w;k++)b(GREY[Math.max(0,Math.min(5,Math.floor(Math.pow(Math.random(),1.15)*6+lift-(j%2?.5:0))))],x+k,y+j,1,1)}}
  intro.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input'))return;const i=spot(e);if(i==null||i<0)return;held=i;zap(i)});
  intro.addEventListener('pointermove',e=>{if(held==null)return;const i=spot(e);if(i!=null&&i>=0&&i!==held){held=i;zap(i)}});
- for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>held=null);
+ for(const t of ['pointerup','pointercancel','blur','touchend','contextmenu'])addEventListener(t,()=>held=null);
  function seat(x,y,z,i,n,cheer){ // one controller seen from behind, with a monitor
   const k=(c,a,d,w,h)=>b(c,x+a*z,y+d*z,w*z,h*z),hair=['#2b1c18','#7a4a24','#d9a441','#1b1b26','#a3432c','#c9ccd8'][i%6],skin=['#e9b48c','#a86a44','#f2caa4','#7c4a30'][i%4],shirt=['#ff8a3c','#f1f3ff'][i%2];
   k('#0d1430',-6,-7,21,12);k('#5f70a8',-6,-7,21,1);k(['#0f3f5c','#10473a','#3d2a5e'][i%3],-5,-6,19,10);
