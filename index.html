@@ -1903,7 +1903,7 @@ const room=(()=>{
   // clocks above the wall screen
   
   // the wall
-  ink=true;for(const o of M.cells)mini(o.x,o.y,M.w,M.h,o.k,n*.4+o.t);ink=false;
+  ink=true;for(const o of M.cells){q.save();q.beginPath();q.rect(o.x-1,o.y-1,M.w+2,M.h+1);q.clip();mini(o.x,o.y,M.w,M.h,o.k,n*.4+o.t);q.restore()}ink=false;
   const lit=t0||Math.floor(n/600)%2;b(e>600?'#4a5b94':lit?'#ffd93b':'#8a6a2a',M.x-2,M.y-2,M.w+4,M.h+4);b('#080d24',M.x,M.y,M.w,M.h);
   if(!on){const x=M.x+Math.floor(M.w/2),y=M.y+Math.floor(M.h/2),r=M.h*.32;for(let i=0;i<24;i++){const t=i/24*6.283;b('#2c5cb0',x+Math.cos(t)*r,y+Math.sin(t)*r,1,1)}b('#2c5cb0',x-r-3,y,r*2+7,1);b('#2c5cb0',x,y-r-2,1,r*2+5);b('#1b3a78',M.x,M.y+(n/60)%M.h,M.w,1)}
   if(!t0)[M,...M.cells].forEach((o,i)=>{guest(o,i,n);snow(o,i,n)});
