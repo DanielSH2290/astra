@@ -485,7 +485,7 @@ function applyReal(rows){if(!Array.isArray(rows))return;for(const x of QS){const
 try{applyReal(JSON.parse(localStorage.getItem('rare-real')))}catch{}
 // The server. The key is the public one: it may only call the two survey functions. Inside claude.ai pages cannot reach it, so there it stays off.
 const SERVER=window.claude?null:{url:'https://fegpgwepnnihomtdaabo.supabase.co',key:'sb_publishable_srdf14BBQ9BdNx19NtPUHg_6Isu_CBl'};
-async function rpc(fn,body={},wait=9000){if(!SERVER)throw Error('off');const c=new AbortController(),t=setTimeout(()=>c.abort(),wait);try{const r=await fetch(`${SERVER.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SERVER.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function rpc(fn,body={},wait=9000){if(!SERVER)throw Error('off');const c=new AbortController(),t=setTimeout(()=>c.abort(),wait);try{const r=await fetch(`${SERVER.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SERVER.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});if(!r.ok)throw Error(r.status);if(r.status===204)return null;return await r.json()}finally{clearTimeout(t)}}
 const near=(a,b)=>{ // at most one letter added, removed or changed
  if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
  let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;
