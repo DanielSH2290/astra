@@ -63,7 +63,7 @@ window.LOAD={step(n){goal=Math.max(goal,n)},done(f){goal=11;end=f}}}</script>
 <style>
 #intro{position:fixed;inset:0;z-index:20;background:#1b1547;transition:opacity .45s;touch-action:manipulation}
 #intro canvas{position:absolute;inset:0;display:block}
-#intro.off{opacity:0;pointer-events:none}#intro.off.fast{transition-duration:.16s}
+#intro.off{opacity:0;pointer-events:none}
 #intro>div{position:absolute;inset-inline:18px;text-align:center;transition:opacity .3s;z-index:1}
 #intro.go3>div{opacity:0}
 #intro .ttl{top:max(7vh,64px);font:700 clamp(44px,9vw,76px)/.95 Handjet,Cousine,monospace;color:#ffd93b;text-shadow:0 4px 0 #b5305f}
@@ -2220,11 +2220,9 @@ const room=(()=>{
  function lamps(e){
   const on=t0&&e<ALARM+600,X=Math.round((M.right+4+W-1)/2),Y=Math.round(M.y+M.h*.5),a=turn(e)-2.2,f=on?Math.min(1,e/160)*(e>ALARM?Math.max(0,1-(e-ALARM)/600):1):0,k=f*(.55+.45*Math.sin(turn(e)));
   // the lamp is screwed flat to the wall, and we look straight at its dome
-  const R=3.7;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const d=Math.hypot(x,y),l=(-x-y)/6;if(d>R+.9)continue;let c;
-   if(d>R)c='#0a111c';else if(d>R-1)c=l>.45?'#d5e2ea':l>-.2?'#8fa9c0':'#4a6283';else{const z=Math.sqrt(Math.max(0,1-(d/(R-.9))**2)),s=.25+z*.45+l*.3;
-    if(f>.05){let w=Math.abs(((Math.atan2(y,x)-a)%3.1416+3.1416)%3.1416);w=Math.min(w,3.1416-w);c=d<1.2||w<.42?'#fff3d8':w<.85?'#ff9a80':k>.5?'#ff3a48':'#d8203a'}else c=s>.78?'#d8485a':s>.52?'#a01c34':s>.3?'#7a1428':'#4a1020';
-    if(!(f>.05)&&x===-1&&y===-1)c='#ff9a90'}
-   b(c,X+x,Y+y,1,1)}
+  ['..kkk..','.krrrk.','krRRrrk','krRrrrk','krrrrdk','.krddk.','..kkk..'].forEach((r,y)=>[...r].forEach((o,x)=>{if(o==='.')return;x-=3;const Q=y-3;let c={k:'#0c1422',r:'#a01c34',R:'#c8304a',d:'#6f1428'}[o];
+   if(f>.05&&o!=='k'){let w=Math.abs(((Math.atan2(Q,x)-a)%3.1416+3.1416)%3.1416);w=Math.min(w,3.1416-w);c=(!x&&!Q)||w<.5?'#ffe3c8':w<.95?'#ff8a78':'#ff3a48'}
+   b(c,X+x,Y+Q,1,1)}));
   if(!f)return;
   q.save();q.fillStyle=`rgba(10,2,14,${(.28*f).toFixed(2)})`;q.fillRect(0,0,W,H);q.globalCompositeOperation='lighter';
   {const G=q.createRadialGradient(X,Y,3,X,Y,W*1.25);G.addColorStop(0,`rgba(255,40,50,${(.48*k).toFixed(3)})`);G.addColorStop(.3,`rgba(230,20,40,${(.27*k).toFixed(3)})`);G.addColorStop(1,'rgba(160,0,30,0)');q.fillStyle=G;q.fillRect(0,0,W,H)}
@@ -2268,7 +2266,7 @@ function enter(now){
  if(entered)return;if(!NAME&&!now){const go=()=>askName(()=>enter());ACC?go():signIn(go);return}
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
  if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=$('say').firstElementChild,B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.';dispatchEvent(new Event('resize'))}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
- const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');intro.classList.toggle('fast',!!seen);leaving=setTimeout(()=>intro.remove(),now?0:seen?170:460)};
+ const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=0;if(seen||back)intro.remove();else leaving=setTimeout(()=>intro.remove(),now?0:460)};
  $('learn').classList.remove('on');intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
 }
 // ---------- prizes: the first three of every day and week get stardust, on their next visit to the control room ----------
@@ -2323,7 +2321,7 @@ let metAt=0,met=false;document.addEventListener('visibilitychange',()=>{if(!docu
 function lobby(){
  if(!entered)return;newbie=false;$('authT').textContent='הצטרפות לצוות';Snd.click();away();if(flying){hurry=true;Snd.quiet()}clearTimeout(leaving);document.activeElement?.blur?.();
  entered=false;left=true;if(S.view==='end'){S=game(false);left=false;draw()}keep();
- $('game').before(intro);intro.classList.remove('off','go3','fast');$('game').inert=true;room.resume();showName();$('begin').focus({preventScroll:true});
+ $('game').before(intro);intro.classList.remove('off','go3');$('game').inert=true;room.resume();showName();$('begin').focus({preventScroll:true});
 }
 $('home').onclick=lobby;document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else if(!entered)showName()});addEventListener('pagehide',away);
 $('game').inert=true;Snd.init();initCfg();
