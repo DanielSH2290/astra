@@ -648,7 +648,7 @@ const badge=k=>`<s class="ic gem${k}"></s> <b class="t${k}" style="color:${TIERS
 // id: the place in the painted sky, which never changes. m: how many km it takes to get there
 const STOPS=[ // id, name in a sentence, km with five questions (null: not there yet), km with seven, km with seven and a turbo
  [14000,'קצה היקום',null,20000,20200],[12000,'החור השחור',12000,17500,19300],[11000,'הערפילית',null,16000,18700],[10000,'מחוץ למערכת השמש',10000,15000,18100],[9400,'פלוטו',null,14200,17500],[9000,'נפטון',9000,13400,16900],[8500,'אורנוס',8500,12600,16200],[8000,'שבתאי',8000,11800,15500],[7500,'צדק',7500,11000,14700],[7250,'חגורת האסטרואידים',null,10200,13900],[7000,'מאדים',7000,9500,13000],[6000,'חללית החייזרים',6000,8500,11800],[5000,'הירח',5000,7000,10200],[4000,'הכבשה',4000,5500,8600],[3500,'תחנת החלל',null,4500,7000],[3000,'קצה האטמוספרה',3000,3500,5400],[2000,'המטוס',2000,2500,3800],[1000,'העננים',1000,1500,2000],[0,'כמעט העננים',0,0,0]];
-const SEVEN=20812,TURDAY=20814;let NEW=!SERVER,TUR=!SERVER,N=NEW?7:5,places=[];const setRules=(v,t)=>{NEW=v;TUR=!!t;N=v?7:5;places=STOPS.map(([id,n,a,b,c])=>[v?(TUR?c:b):a,n,id]).filter(p=>p[0]!=null)};setRules(NEW,TUR);
+const SEVEN=20812,TURDAY=20813;let NEW=!SERVER,TUR=!SERVER,N=NEW?7:5,places=[];const setRules=(v,t)=>{NEW=v;TUR=!!t;N=v?7:5;places=STOPS.map(([id,n,a,b,c])=>[v?(TUR?c:b):a,n,id]).filter(p=>p[0]!=null)};setRules(NEW,TUR);
 // km flown -> height in the painted sky
 const deep=km=>{const L=places;for(let i=0;i<L.length;i++)if(km>=L[i][0]){const a=L[i],b=L[i-1];return b?a[2]+(km-a[0])*(b[2]-a[2])/(b[0]-a[0]):a[2]+(km-a[0])}return km};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -2368,7 +2368,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='e737f5f5dd9b';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='368f096eaf18';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
