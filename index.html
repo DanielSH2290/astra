@@ -2018,7 +2018,7 @@ make('spacecat',q=>astro(q,'#ff9f43',q=>{for(const m of [-1,1]){K(q,.2,.42,'#ff9
 const room=(()=>{
  const V=document.createElement('canvas'),g=V.getContext('2d'),R=document.createElement('canvas'),rq=R.getContext('2d'),K=document.createElement('canvas'),P=document.createElement('canvas');V.setAttribute('aria-hidden','true');intro.prepend(V);
  const RC=3;let q=rq; // the room is drawn in blocks of RC css pixels, bigger than the game's own
- let sayH=0,W=0,H=0,M,t0=0,cb=null,dead=false,last=0;
+ const NR=document.createElement('canvas'),nq=NR.getContext('2d');let sayH=0,W=0,H=0,M,t0=0,cb=null,dead=false,last=0;
  // every screen in the room speaks one colour: brightness stays, hue goes. Whoever pops up keeps his own colours
  const INK=['#0d1220','#182134','#2b3850','#4b5f7e','#8ea6c4','#d5e0ee'],inked={};let ink=false;const mono=c=>inked[c]??=(()=>{if(c.length!==7)return c;const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),l=(r*.34+g*.5+b*.16)/255;const m=INK[l<.09?0:l<.2?1:l<.36?2:l<.56?3:l<.93?4:5],p=l<.2?.25:.4;return'#'+[r,g,b].map((v,i)=>Math.round(v*p+parseInt(m.slice(1+i*2,3+i*2),16)*(1-p)).toString(16).padStart(2,'0')).join('')})();
  const b=(c,x,y,w,h)=>{q.fillStyle=ink?mono(c):c;q.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -2218,7 +2218,7 @@ const room=(()=>{
  // a warning lamp on the wall beside the screens. It turns red when the ship is about to leave
  const ALARM=1300,turn=e=>e/900*6.283; // about one flash a second
  function lamps(e){
-  const on=t0&&e<ALARM+600,X=Math.round((M.right+4+W-1)/2),Y=Math.round(M.y+M.h*.5),a=turn(e)-2.2,f=on?Math.min(1,e/160)*(e>ALARM?Math.max(0,1-(e-ALARM)/600):1):0,k=f*(.55+.45*Math.sin(turn(e)));
+  const on=t0&&e<ALARM,X=Math.round((M.right+4+W-1)/2),Y=Math.round(M.y+M.h*.5),a=turn(e)-2.2,f=on?Math.min(1,e/160)*Math.max(0,Math.min(1,(ALARM-e)/280)):0,k=f*(.55+.45*Math.sin(turn(e)));
   // the lamp is screwed flat to the wall, and we look straight at its dome
   ['..kkk..','.krrrk.','krRRrrk','krRrrrk','krrrrdk','.krddk.','..kkk..'].forEach((r,y)=>[...r].forEach((o,x)=>{if(o==='.')return;x-=3;const Q=y-3;let c={k:'#0c1422',r:'#a01c34',R:'#c8304a',d:'#6f1428'}[o];
    if(f>.05&&o!=='k'){let w=Math.abs(((Math.atan2(Q,x)-a)%3.1416+3.1416)%3.1416);w=Math.min(w,3.1416-w);c=(!x&&!Q)||w<.5?'#ffe3c8':w<.95?'#ff8a78':'#ff3a48'}
@@ -2244,11 +2244,12 @@ const room=(()=>{
   ink=true;for(const o of M.cells){q.save();q.beginPath();q.rect(o.x-1,o.y-1,M.w+2,M.h+1);q.clip();mini(o.x,o.y,M.w,M.h,o.k,n*.4+o.t);q.restore()}ink=false;
   if(!on)radar(n);else{b('#4a6283',M.x-1,M.y-1,M.w+2,M.h+2);b('#0c1420',M.x,M.y,M.w,M.h)}
   if(!t0)[M,...M.cells].forEach((o,i)=>{guest(o,i,n);snow(o,i,n)});
-  desk(n,cheer);lamps(raw);
+  if(raw<=ALARM)desk(n,cheer);lamps(raw);
   // camera
   const k=t0?Math.max(0,Math.min(1,(e-380)/1000)):0,s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,z=Math.pow(M.z,s),cx=M.x+M.w/2,cy=M.y+M.h/2,X=cx+(W/2-cx)*s,Y=cy+(H/2-cy)*s;
   g.imageSmoothingEnabled=false;g.drawImage(R,Math.round(X-cx*z),Math.round(Y-cy*z),Math.round(W*z),Math.round(H*z));
   if(on){const w=Math.round(M.w*z*Math.min(1,on*2.5)),h=Math.max(2,Math.round(M.h*z*Math.max(0,on*1.7-.7))),x=Math.round(X-w/2),y=Math.round(Y-h/2);g.drawImage(P,x,y,w,h);const a=Math.max(0,1-(e-300)/350);if(a>0){g.globalAlpha=Math.min(1,a);g.fillStyle='#e8fbff';g.fillRect(x,y,w,h);g.globalAlpha=1}}
+  if(raw>ALARM){if(NR.width!==W||NR.height!==H){NR.width=W;NR.height=H}nq.clearRect(0,0,W,H);q=nq;desk(n,cheer);q=rq;const z2=Math.pow(z,1.5),a=Math.min(1,(1-s)/.12);if(a>0){g.globalAlpha=a;g.drawImage(NR,Math.round(X-cx*z2),Math.round(Y-cy*z2),Math.round(W*z2),Math.round(H*z2));g.globalAlpha=1}}
   if(e>1430&&cb){const f=cb;cb=null;dead=true;f()}
  }
  const frame=n=>{if(dead)return;requestAnimationFrame(frame);if(!t0&&n-last<70)return;last=n;draw(n)};
