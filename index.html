@@ -448,7 +448,7 @@ h2,.num{text-shadow:4px 4px 0 #081022}
 #begin,#begin:active{font-size:40px;min-height:68px;transform:none;box-shadow:inset 0 -8px 0 #a8641c,inset 0 4px 0 #fff8}
 #begin:active{box-shadow:inset 0 8px 0 #a8641c}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 {
 // season 1 began on 24.12.2026 with the new scoring: whatever a phone kept from the trial games is cleared once.
@@ -2149,7 +2149,7 @@ const room=(()=>{
   const u=RC/CELL,w=P.width=Math.round(M.w*M.z*u),h=P.height=Math.round(M.h*M.z*u),c=P.getContext('2d'),ox=(w-W*u)/2,oy=(h-H*u)/2,sb=Math.round(stage.getBoundingClientRect().bottom/CELL+oy);
   const t=document.createElement('canvas');t.width=w;t.height=sb;scene(t.getContext('2d'),w,sb,0);c.drawImage(t,0,0);
   c.fillStyle='#0c1630';c.fillRect(0,sb,w,h-sb);c.fillStyle='#98a3ea';c.fillRect(0,sb,w,1);
-  if(three){three.step();const r=$('ship').getBoundingClientRect();c.imageSmoothingEnabled=false;c.drawImage(three.el,Math.round(r.left/CELL+ox),Math.round(r.top/CELL+oy),96/CELL,132/CELL)}
+  {three?.step();const im=three?three.el:$('ship').querySelector('img'),r=$('ship').getBoundingClientRect();c.imageSmoothingEnabled=false;if(im)c.drawImage(im,Math.round(r.left/CELL+ox),Math.round(r.top/CELL+oy),96/CELL,132/CELL)}
  }
  // the station: steel hull, a wide window onto space, light strips, a grated deck. Everything that never moves is drawn once per size
  const ramp=(cols,k)=>{k=Math.max(0,Math.min(.9999,k))*(cols.length-1);return cols[Math.round(k)]},dith=(x,y)=>[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]][y&3][x&3]/16-.47;
@@ -2356,7 +2356,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||entered||!NAME||S.tu
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='a84d4754d517';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='2135bd0a12bf';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
@@ -2366,7 +2366,10 @@ function lobby(){
 }
 $('home').onclick=lobby;document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else if(!entered)showName()});addEventListener('pagehide',away);
 $('game').inert=true;Snd.init();initCfg();
-try{three=build3D();$('stage').classList.add('has3d')}catch(e){three=null}
+{const still3=document.createElement('img');still3.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABCCAYAAAAR6FVNAAADo0lEQVR4AexXi5GbMBBdpwtIGbgM+8qAdHG4DKmMw2WAuzhRBnm7AptzPB6jlZLLjDysVl94b59Y4R/0n/8ygX8tYFYgK6CMQN5CygCql2cF1CFU3iAroAygenlWQB1C5Q2yAsoAqpdnBZ6FcDq003Sop2dztGPJFGDwHlxJrjokI5GMgAfvy6IofSVBmYSARH+NeSSokGYrbSDwWvgEPE91XMxWeG/K+FspOgEPFeVaATSZQ8UF6jGvdAQeoLzj9GDG9q6oBK7bR3DchXtufkTOSFEJUPdOVzP1rd4ZGq0hZzoa61boxSriEniCahaAYqfUaAQm/J7gl6HlHTDmI9rBFo2AIHyhEBI4F16Y+tKUv05AUEU8mZMSOJ0GYhPQiYooBCY3fdnTDLppOuq7M/X9QFxvWvuFgmnjvAdRCNCSYmaIzuE7whyp7Dmt1kifR4zcTSJ5G9Cvu+IQWGHgaDt3IVAQWw3RsTmt+njGejSsHp2Ah+GjvSQb9mXJEXeruHPbz9aU0QkY3jplQR1Q9TDxYMDbyhicxujja1xpwe1Qi06Agbjh4l/cUydZqGk7GoYzD12tWGlx7QyoJCHQ4eVlJc72TNZaMu2ROkR/je97KYAtsga31D8/DX32hq7DztdGcd/oHRA8P/d02u0X7H/4Jefsfx3p3TYYX3pQVVxRtlCxB3gBIVSkJsXSnLHOThQ52JNM0RZqAlNZTZxpSLYH0ueIQ4ttgHdsUMV5K7l/RlzB91gLp7rUBAjH8IXBI3USx7boiDiJlh2NYj25khMqPPfPcFkcPrDnZrBTExgZNEjcFPBYGKCket43MId50ueHpTwKaakGFyoCvH38JxqgCRjQAdgRxuA5wmIAL5cM3LBiNn0ot5GKgEDh7bNSwO5/MnZi4Dwuw+A3Anwt2Yd7b4buWyOgpicwR55WnsGLCJLwEWegxPUQXqU8DlQEEFgiCTGyz+yLd+QkAB/FiEYgxwVVHLUHfF7f0VDiJxUBwbKKfEvDjgFfgJj9CNhM0sGDCvFndumGnayLVAQTcHj5EGuiOfItgLVt7/+ZQZDH+Aqqqnq6J1FT6dfR9l8wAX5U4VBCgRaRR43adr8Ta2Y/t61921nb7M7nZjcMVhS4J8HrQ0xFgL+IOfIhD+Y1MUgEE+CHv2HbMBCN8X0sOVEl5D7BBEIelmJNJpAiqlvumRXYEq0Uc7MCKaK65Z5ZgS3RSjE3K6CNqnZ9VkAbQe363wAAAP//2x+eJgAAAAZJREFUAwA3zU+Uwmqq8gAAAABJRU5ErkJggg==';still3.alt='';still3.style.cssText='width:96px;height:132px;image-rendering:pixelated;display:block';let tries=0;
+ const more=()=>new Promise(ok=>{const e=document.createElement('script');e.src=tries%2?'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js':'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';e.onload=e.onerror=()=>ok();document.head.append(e)});
+ const make=()=>{const box=$('ship');try{if(typeof THREE==='undefined')throw 0;three=build3D();still3.remove();return true}catch(e){three=null;for(const c of [...box.children])if(c!==still3)c.remove();if(!still3.isConnected)box.append(still3);return false}finally{$('stage').classList.add('has3d')}};
+ const again=async()=>{if(three||tries>5)return;tries++;if(typeof THREE==='undefined')await more();if(make()){if(!$('shop').hidden)shop()}else setTimeout(again,1500*tries)};if(!make())setTimeout(again,400)}
 {// a small white star rests under the name, the same as on the loading screen
  for(const L of document.querySelectorAll('.logo')){const F=L.querySelectorAll('.orb')[1],Z=3,f=F.getContext('2d');let last=0;
  const draw=n=>{const w=Math.ceil((L.offsetWidth+76)/Z),h=Math.ceil((L.offsetHeight+96)/Z);if(F.width!==w||F.height!==h){F.width=w;F.height=h;F.style.width=w*Z+'px';F.style.height=h*Z+'px'}
