@@ -2349,14 +2349,15 @@ async function takeFr(){const q=get('ftake');if(!q||q.id!==playerId())return 0;c
 // the friend's side: who invited him, and the claim once he is signed in and has flown
 if(REF&&!REF.name)rpc('peek_invite',{p_code:REF.code}).then(v=>{if(!v){REF=null;put('ref',null)}else if(REF){REF.name=String(v.name||'').slice(0,14);put('ref',REF)}refSay()},()=>{});
 const COACH=$('auth').querySelector('.coach p'),COACH0=COACH.innerHTML;function refSay(){COACH.innerHTML=REF?`${REF.name?`<b>${esc(REF.name)}</b> הזמין אותך! `:''}התחבר עם Google, סיים טיסה, ותקבל <b>100 אבק כוכבים</b> מתנה. גם ההתקדמות שלך תישמר.`:COACH0}refSay();
-async function claimFr(){if(!REF||!ACC||ST.games<1)return;refAt=Date.now()+45000;try{const r=await mine4('claim_invite',{p_code:REF.code});if(r==='wait'||typeof r!=='string')return;REF=null;put('ref',null);refSay();if(r==='ok'){put('joined',1);frAt=0}}catch{}}
-setInterval(async()=>{if(!SERVER||document.hidden||swapped||entered||!NAME||S.tut||wantTut||midGame()||$('load'))return;const n=Date.now();if(REF&&ACC&&n>refAt)await claimFr();
- if(n>frAt&&(FR||get('joined'))){frAt=n+120000;try{if(get('ftake'))await takeFr();await askFriends()}catch{}}
+async function claimFr(){if(!REF||!ACC||ST.games<1)return;refAt=Date.now()+20000;try{const r=await mine4('claim_invite',{p_code:REF.code});if(r==='wait'||typeof r!=='string')return;REF=null;put('ref',null);refSay();if(r==='ok'){put('joined',1);frAt=0}}catch{}}
+setInterval(async()=>{if(!SERVER||document.hidden||swapped||!NAME||$('load'))return;const n=Date.now();if(REF&&ACC&&ST.games>0&&n>refAt&&!get('fly')&&!(entered&&S.view==='ask'))await claimFr(); // as soon as the flight is on the server, wherever he is
+ if(entered||S.tut||wantTut||midGame())return;
+ if(n>frAt&&(FR||get('joined'))){frAt=n+45000;try{if(get('ftake'))await takeFr();await askFriends()}catch{}}
  if(entered||PRZ?.length||document.querySelector('.sheet:not([hidden]),#week:not([hidden]),#prize:not([hidden]),#fr:not([hidden]),#who:not([hidden]),#auth:not([hidden]),#shop:not([hidden]),#squad:not([hidden]),#board:not([hidden]),#set:not([hidden]),#rep:not([hidden]),#toast.on'))return;
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='2135bd0a12bf';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='16db97f2118f';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
