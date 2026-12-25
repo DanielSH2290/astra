@@ -63,7 +63,7 @@ window.LOAD={step(n){goal=Math.max(goal,n)},done(f){goal=11;end=f}}}</script>
 <style>
 #intro{position:fixed;inset:0;z-index:20;background:#1b1547;transition:opacity .45s;touch-action:manipulation}
 #intro canvas{position:absolute;inset:0;display:block}
-#intro.off{opacity:0;pointer-events:none}
+#intro.off{opacity:0;pointer-events:none}#intro.off.fast{transition-duration:.16s}
 #intro>div{position:absolute;inset-inline:18px;text-align:center;transition:opacity .3s;z-index:1}
 #intro.go3>div{opacity:0}
 #intro .ttl{top:max(7vh,64px);font:700 clamp(44px,9vw,76px)/.95 Handjet,Cousine,monospace;color:#ffd93b;text-shadow:0 4px 0 #b5305f}
@@ -381,7 +381,7 @@ h2,.num{text-shadow:4px 4px 0 #081022}
 #intro .act .go{border-color:color-mix(in srgb,var(--c) 82%,#0f1826);color:#1c2738;box-shadow:inset 0 -6px 0 #0003,inset 0 3px 0 #fff5,0 0 0 4px #101927}
 #intro #begin{--c:#f0ba57;min-height:74px;font-size:42px;max-width:none!important}#intro #hangar1{--c:#69b7c6}#intro #squad1{--c:#76bd8d}#intro #board1{--c:#a7a1cd}
 :is(#intro,#auth) .logo{color:#f6c65c;text-shadow:0 -3px 0 #ffe7a6,4px 0 #17203a,-4px 0 #17203a,0 -6px #17203a,4px 4px 0 #e58d42,4px 8px 0 #c4473f,4px 12px 0 #7c2c3f,8px 14px 0 #17203a,0 14px 0 #17203a}
-#intro .ttl span{color:#dfe8ee}#intro .ttl .till{color:#f6c65c}.bdg small{color:#cfdce6}#intro #streak{border-color:#d9824a;color:#f3cf7c}#intro #dustB{border-color:#a676c4;color:#e6b6dc}#intro #dayB{border-color:#6bb4bf;color:#b5dde0}#intro~#gear,#intro~#bang{border-color:#8fa9c0;background:#101927}#intro :is(#streak,#dustB,#dayB){background:#101927}@media(max-height:620px){#intro .act{bottom:14px!important}#intro #begin{min-height:56px!important;font-size:33px!important}#intro :is(#hangar1,#squad1,#board1){min-height:64px!important}#intro :is(#hangar1,#squad1,#board1) .ic{width:28px!important;height:28px!important}}#badges .ic,#intro .act .ic,#intro~#gear .ic,#intro~#bang .ic{filter:saturate(.8)}#intro .ttl{top:88px!important}#intro .ttl span{margin-top:27px!important}@media(max-height:620px){#intro .ttl{top:84px!important}#intro .logo{font-size:64px!important}#intro .ttl span{margin-top:26px!important}}#bgs{display:none;position:fixed;inset:0;z-index:39;width:100%;height:100%;background:#070a24;image-rendering:pixelated}#auth:not([hidden])~#bgs,#who:not([hidden])~#bgs{display:block}#who,#auth{background:none!important}
+#intro .ttl span{color:#dfe8ee}#intro .ttl .till{color:#f6c65c}.bdg small{color:#cfdce6}#intro #streak{border-color:#d9824a;color:#f3cf7c}#intro #dustB{border-color:#a676c4;color:#e6b6dc}#intro #dayB{border-color:#6bb4bf;color:#b5dde0}#intro:not(.off)~#gear,#intro:not(.off)~#bang{border-color:#8fa9c0;background:#101927}#intro :is(#streak,#dustB,#dayB){background:#101927}@media(max-height:620px){#intro .act{bottom:14px!important}#intro #begin{min-height:56px!important;font-size:33px!important}#intro :is(#hangar1,#squad1,#board1){min-height:64px!important}#intro :is(#hangar1,#squad1,#board1) .ic{width:28px!important;height:28px!important}}#badges .ic,#intro .act .ic,#intro:not(.off)~#gear .ic,#intro:not(.off)~#bang .ic{filter:saturate(.8)}#intro .ttl{top:88px!important}#intro .ttl span{margin-top:27px!important}@media(max-height:620px){#intro .ttl{top:84px!important}#intro .logo{font-size:64px!important}#intro .ttl span{margin-top:26px!important}}#bgs{display:none;position:fixed;inset:0;z-index:39;width:100%;height:100%;background:#070a24;image-rendering:pixelated}#auth:not([hidden])~#bgs,#who:not([hidden])~#bgs{display:block}#who,#auth{background:none!important}
 #auth{padding-top:max(18px,4vh)!important}#auth .logo{margin-bottom:44px}#auth h2{text-align:center;font-size:36px!important}:is(#auth,#who) .coach{background:#081022e6;border:4px solid #2f4a70;padding:10px}:is(#auth,#who) h2,#auth .quiet,.pol a{text-shadow:2px 0 #0a0d2a,-2px 0 #0a0d2a,0 2px #0a0d2a,0 -2px #0a0d2a}#auth .quiet{color:#fff;font-size:24px;line-height:1.15}#auth .quiet small{display:block;font-size:19px;color:#c3ccf5}#auth #authN{background:#081022e6;padding:8px 10px}@media(max-height:620px){#auth .logo{margin-bottom:32px;font-size:62px!important}}
 #hud.tut #step{font-size:44px;line-height:.95;color:#ffd93b;padding:2px 14px 6px;margin-top:-10px;border-color:#ffd93b}#optN[hidden]{display:none}
 .lad{margin:14px 0 4px}.lad div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.lad i{display:grid;place-items:center;height:44px;background:#081022;border:4px solid #1d3557}.lad i .ic{opacity:.22;vertical-align:0}.lad i.on{border-color:color-mix(in srgb,var(--t) 45%,#0c1630)}.lad i.on .ic{opacity:.6}.lad i.me{border-color:var(--t);background:#1b1f55}.lad i.me .ic{opacity:1;transform:scale(1.25)}
@@ -395,13 +395,13 @@ h2,.num{text-shadow:4px 4px 0 #081022}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .go{min-height:60px}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;font-size:23px}
 #gear{position:fixed;left:26px;top:82px;z-index:12;width:44px;min-height:44px;padding:0;background:#081022;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}
-#rep{position:fixed;inset:0;z-index:45;background:#0c1630;color:#f1f3ff;overflow-y:auto;padding:16px max(16px,calc(50% - 260px)) 28px;--low:#2f4a70}#rep[hidden]{display:none}#repF{display:block}#rep header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}#rep header h2{font-size:40px;color:#ffd93b}#rep header .go{flex:none;width:auto}#repS{width:100%;margin-top:8px}#gear .ic{vertical-align:0}#intro~#gear{z-index:25;top:26px;left:10px}
-#bang{position:fixed;left:26px;top:186px;z-index:12;width:44px;min-height:44px;padding:0;background:#081022;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}#bang .ic{width:28px;height:28px;vertical-align:0}#intro~#bang{z-index:25;top:26px;left:60px}@media(max-width:389px){#intro~#gear,#intro~#bang{width:40px;min-height:40px;top:28px;left:4px}#intro~#bang{left:47px}#intro~#gear .ic{width:28px;height:28px}#intro~#bang .ic{width:24px;height:24px}}#bang.off{display:none}#intro~#bang.off{display:grid}
-#tip{position:absolute;left:calc(100% + 16px);top:50%;margin-top:-22px;height:44px;display:flex;align-items:center;white-space:nowrap;direction:rtl;padding:0 12px;background:#ffd93b;color:#0c1630;font:700 22px/1 Handjet,Cousine,monospace;box-shadow:0 0 0 4px #081022;animation:tipin .3s steps(4)}#tip[hidden],#intro~#bang #tip{display:none}
+#rep{position:fixed;inset:0;z-index:45;background:#0c1630;color:#f1f3ff;overflow-y:auto;padding:16px max(16px,calc(50% - 260px)) 28px;--low:#2f4a70}#rep[hidden]{display:none}#repF{display:block}#rep header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}#rep header h2{font-size:40px;color:#ffd93b}#rep header .go{flex:none;width:auto}#repS{width:100%;margin-top:8px}#gear .ic{vertical-align:0}#intro:not(.off)~#gear{z-index:25;top:26px;left:10px}
+#bang{position:fixed;left:26px;top:186px;z-index:12;width:44px;min-height:44px;padding:0;background:#081022;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}#bang .ic{width:28px;height:28px;vertical-align:0}#intro:not(.off)~#bang{z-index:25;top:26px;left:60px}@media(max-width:389px){#intro:not(.off)~#gear,#intro:not(.off)~#bang{width:40px;min-height:40px;top:28px;left:4px}#intro:not(.off)~#bang{left:47px}#intro:not(.off)~#gear .ic{width:28px;height:28px}#intro:not(.off)~#bang .ic{width:24px;height:24px}}#bang.off{display:none}#intro:not(.off)~#bang.off{display:grid}
+#tip{position:absolute;left:calc(100% + 16px);top:50%;margin-top:-22px;height:44px;display:flex;align-items:center;white-space:nowrap;direction:rtl;padding:0 12px;background:#ffd93b;color:#0c1630;font:700 22px/1 Handjet,Cousine,monospace;box-shadow:0 0 0 4px #081022;animation:tipin .3s steps(4)}#tip[hidden],#intro:not(.off)~#bang #tip{display:none}
 #tip::before{content:"";position:absolute;left:-8px;top:14px;width:8px;height:16px;background:#ffd93b;box-shadow:-4px 0 0 #081022,0 4px 0 #081022,0 -4px 0 #081022}@keyframes tipin{from{transform:translateX(-14px);opacity:0}}.ic.bang{background-image:var(--i-bang)}
 .kinds{display:grid;gap:8px;margin:0 0 14px}.kinds button{border:4px solid var(--low,#2f4a70);background:#081022;color:#c9d0ff;font:700 25px/1.1 Handjet,Cousine,monospace;min-height:52px;padding:6px 10px;cursor:pointer}.kinds [aria-checked=true]{background:#35e0ff;border-color:#35e0ff;color:#081022}
 #repI{display:block;width:100%;border:4px solid #35e0ff;border-radius:0;background:#081022;color:#fff;font:500 24px/1.3 Handjet,Cousine,monospace;padding:10px 12px;resize:none}#repI::placeholder{color:#8a93d8}#rep .note{font-size:18px;color:#98a3ea;margin:6px 0 0}#rep .msg{min-height:1.3em;color:#ff9f8a;font-size:21px}#rep .msg.ok{color:#5df08a}#repS{--c:#ffd93b}
-#home{position:fixed;left:26px;top:134px;z-index:12;width:44px;min-height:44px;padding:0;background:#081022;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}#home .ic{vertical-align:0;width:36px;height:36px}#gear .ic{width:32px;height:32px}#intro~#home{display:none}
+#home{position:fixed;left:26px;top:134px;z-index:12;width:44px;min-height:44px;padding:0;background:#081022;border:4px solid #98a3ea;cursor:pointer;display:grid;place-items:center}#home .ic{vertical-align:0;width:36px;height:36px}#gear .ic{width:32px;height:32px}#intro:not(.off)~#home{display:none}
 #intro #badges{z-index:3;inset-inline:auto 0;left:auto;right:10px;top:4px;display:flex;gap:6px;text-align:center}
 .bdg small{display:block;font:700 19px/20px Handjet,Cousine,monospace;color:#dfe8ff;text-shadow:1px 1px 0 #0e1330;white-space:nowrap}
 #streak,#dustB,#dayB{height:48px;min-width:80px;display:flex;align-items:center;justify-content:center;gap:3px;background:#081022;border:4px solid #ff8a24;padding:0 3px;font:700 26px/1 Handjet,Cousine,monospace;color:#ffe14d;white-space:nowrap}#streak.off{border-color:#555f9c;color:#c9d0ff}#dustB{border-color:#c45cf0;color:#ffb0e6}#dayB{border-color:#35e0ff;color:#a8f0ff}#dayB img{width:32px;height:32px;object-fit:contain}
@@ -2218,12 +2218,12 @@ const room=(()=>{
  // a warning lamp on the wall beside the screens. It turns red when the ship is about to leave
  const ALARM=1300,turn=e=>e/900*6.283; // about one flash a second
  function lamps(e){
-  const on=t0&&e<ALARM+600,X=Math.round((M.right+5+W)/2)-.5,Y=Math.round(M.y+M.h*.5)-.5,a=turn(e)-2.2,f=on?Math.min(1,e/160)*(e>ALARM?Math.max(0,1-(e-ALARM)/600):1):0,k=f*(.55+.45*Math.sin(turn(e)));
+  const on=t0&&e<ALARM+600,X=Math.round((M.right+4+W-1)/2),Y=Math.round(M.y+M.h*.5),a=turn(e)-2.2,f=on?Math.min(1,e/160)*(e>ALARM?Math.max(0,1-(e-ALARM)/600):1):0,k=f*(.55+.45*Math.sin(turn(e)));
   // the lamp is screwed flat to the wall, and we look straight at its dome
-  const R=5.6;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const d=Math.hypot(x,y),l=(-x-y)/8;if(d>R+.9)continue;let c;
-   if(d>R)c='#0a111c';else if(d>R-1.3)c=l>.45?'#d5e2ea':l>-.2?'#8fa9c0':'#4a6283';else{const z=Math.sqrt(Math.max(0,1-(d/(R-1.2))**2)),s=.25+z*.45+l*.3;
+  const R=3.7;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const d=Math.hypot(x,y),l=(-x-y)/6;if(d>R+.9)continue;let c;
+   if(d>R)c='#0a111c';else if(d>R-1)c=l>.45?'#d5e2ea':l>-.2?'#8fa9c0':'#4a6283';else{const z=Math.sqrt(Math.max(0,1-(d/(R-.9))**2)),s=.25+z*.45+l*.3;
     if(f>.05){let w=Math.abs(((Math.atan2(y,x)-a)%3.1416+3.1416)%3.1416);w=Math.min(w,3.1416-w);c=d<1.2||w<.42?'#fff3d8':w<.85?'#ff9a80':k>.5?'#ff3a48':'#d8203a'}else c=s>.78?'#d8485a':s>.52?'#a01c34':s>.3?'#7a1428':'#4a1020';
-    if(x>=-3&&x<=-2&&y>=-3&&y<=-2&&x+y>-6)c='#ffc0b8'}
+    if(!(f>.05)&&x===-1&&y===-1)c='#ff9a90'}
    b(c,X+x,Y+y,1,1)}
   if(!f)return;
   q.save();q.fillStyle=`rgba(10,2,14,${(.28*f).toFixed(2)})`;q.fillRect(0,0,W,H);q.globalCompositeOperation='lighter';
@@ -2268,7 +2268,7 @@ function enter(now){
  if(entered)return;if(!NAME&&!now){const go=()=>askName(()=>enter());ACC?go():signIn(go);return}
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
  if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=$('say').firstElementChild,B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.';dispatchEvent(new Event('resize'))}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
- const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=setTimeout(()=>intro.remove(),now?0:460)};
+ const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');intro.classList.toggle('fast',!!seen);leaving=setTimeout(()=>intro.remove(),now?0:seen?170:460)};
  $('learn').classList.remove('on');intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
 }
 // ---------- prizes: the first three of every day and week get stardust, on their next visit to the control room ----------
@@ -2323,7 +2323,7 @@ let metAt=0,met=false;document.addEventListener('visibilitychange',()=>{if(!docu
 function lobby(){
  if(!entered)return;newbie=false;$('authT').textContent='הצטרפות לצוות';Snd.click();away();if(flying){hurry=true;Snd.quiet()}clearTimeout(leaving);document.activeElement?.blur?.();
  entered=false;left=true;if(S.view==='end'){S=game(false);left=false;draw()}keep();
- $('game').before(intro);intro.classList.remove('off','go3');$('game').inert=true;room.resume();showName();$('begin').focus({preventScroll:true});
+ $('game').before(intro);intro.classList.remove('off','go3','fast');$('game').inert=true;room.resume();showName();$('begin').focus({preventScroll:true});
 }
 $('home').onclick=lobby;document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else if(!entered)showName()});addEventListener('pagehide',away);
 $('game').inert=true;Snd.init();initCfg();
