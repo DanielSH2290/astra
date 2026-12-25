@@ -102,6 +102,13 @@ window.LOAD={step(n){goal=Math.max(goal,n)},done(f){goal=11;end=f}}}</script>
 #fr ol{list-style:none;margin:0 0 16px;padding:4px 14px;background:#081022;border:4px solid #2f4a70;text-align:start;counter-reset:s}#fr li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:4px dotted #2f4a70;counter-increment:s;line-height:1.1}#fr li:first-child{border:0}#fr li::before{content:counter(s);display:grid;place-items:center;height:34px;background:#ffd93b;color:#1a1420;font:700 26px/1 Handjet,Cousine,monospace}
 #fr .ten{display:flex;justify-content:center;gap:5px;margin:16px 0 6px}#fr .ten i{width:24px;height:24px;background:#081022;border:4px solid #2f4a70}#fr .ten i.on{background:#5df08a;border-color:#2f8f6a}#fr .msg{font-size:21px;color:#c9d0ff;min-height:26px;margin:6px 0 10px}#fr a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}#fr .ic.big{display:block;width:108px;height:108px;margin:4vh auto 14px}#fr .sum b{font:700 60px/1 Handjet,Cousine,monospace;color:#ffb0e6}
 .frB{--c:#5df08a}#ships>.frB{margin:0 0 16px}
+/* turbo and the time that runs out */
+#tl{height:16px;margin:2px 0 10px;border:4px solid #2f4a70;background:#081022;direction:rtl}#tl i{display:block;height:100%;width:100%;background:repeating-linear-gradient(to left,var(--c) 0 8px,#0000 8px 12px)}#tl.end{border-color:#e0284f}#tl.end i{background:repeating-linear-gradient(to left,#ff3f5e 0 8px,#0000 8px 12px)}
+#meter.end #sec{color:#ff5f6e;animation:endS .5s steps(2) infinite}@keyframes endS{50%{color:#ffd0d4}}
+#hud #mx.tb,.chip.tb{direction:rtl}#mx bdi,.chip bdi{direction:ltr;unicode-bidi:isolate}#hud.tbo{top:23px}#hud.tbo.tut #step{margin-top:-18px}#hud.tbo .un{display:none}#hud.tbo .tot>*{position:relative;clip-path:none}#hud.tbo .tot>*::after{content:'מרחק';position:absolute;bottom:calc(100% + 5px);left:-14px;right:-1px;text-align:right;font:500 18px/1 Handjet,Cousine,monospace;color:#fff;direction:rtl;text-shadow:2px 0 #0a0d2a,-2px 0 #0a0d2a,0 2px #0a0d2a,0 -2px #0a0d2a,2px 2px #0a0d2a,-2px 2px #0a0d2a,2px -2px #0a0d2a,-2px -2px #0a0d2a}#hud.tbo #mx::after{content:'טורבו'}
+.good{margin:10px 0 0;color:#c9d0ff}.good b{color:#fff}
+.tdemo{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:#081022;border:4px solid #2f4a70;padding:8px 12px;margin:0 0 14px}.tdemo b{font:700 30px/1 Handjet,Cousine,monospace;color:#ffd93b;direction:ltr;min-width:5.2em;text-align:center;white-space:nowrap}.tdemo div{height:18px;border:4px solid #2f4a70;direction:rtl}.tdemo i{display:block;height:100%;width:100%;background:repeating-linear-gradient(to left,#ffd93b 0 8px,#0000 8px 12px)}.tdemo p{grid-column:1/-1;margin:0;font-size:21px;line-height:1.1;color:#c9d0ff}.tdemo p b{all:unset;color:#ffd93b;font-weight:700}
+@media(prefers-reduced-motion:reduce){#meter.end #sec{animation:none}}
 </style>
 <div id="intro">
  <div id="badges"><div class="bdg tap" id="runB" role="button" tabindex="0" aria-label="הפרס היומי"><small>ימים ברציפות</small><div id="streak"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
@@ -150,7 +157,7 @@ window.LOAD={step(n){goal=Math.max(goal,n)},done(f){goal=11;end=f}}}</script>
   <circle cx="37" cy="51" r="10" fill="#35e0ff"/><path d="M31 50q2-5 6-5" fill="none" stroke="#fff"/><path d="M23 88h28l-3 9H26z" fill="#7c86c9"/>
  </svg>
  <div id="ship"></div><div id="alt" class="num" hidden></div><div id="tier" class="num" hidden></div></div>
- <div id="hud"><div class="tot"><span id="mx" class="num" aria-hidden="true"><s class="ic bolt"></s> <span id="mxv">×3.00</span></span><div><s class="ic dist"></s> <span id="score" class="num">0</span> ק״מ</div></div><h1 id="step">1/5</h1></div>
+ <div id="hud"><div class="tot"><span id="mx" class="num" aria-hidden="true"><s class="ic bolt"></s> <span id="mxv">×3.00</span></span><div><s class="ic dist"></s> <span id="score" class="num">0</span> <span class="un">ק״מ</span></div></div><h1 id="step">1/5</h1></div>
 </section>
 <style>
 #panel{flex:none;max-height:74%;overflow-y:auto;border-top:2px solid var(--dim);background:#0c1630;padding:18px max(18px,calc(50% - 290px)) 18px}
@@ -622,8 +629,9 @@ function inside(list,n){const w=n.split(' ');let hit=null,best=0;
 const near2=(a,k)=>k.length>5&&near(a,k);
 // rarity gives 100 to 1,000 points; speed multiplies it. One in 200 is worth 800,
 // and it keeps climbing up to about one in 2,400. The server caps by the same rule
-const rarity=p=>{return Math.max(100,Math.min(1000,800-(p>.5?184:80.8)*Math.log(p/.5)))};
+const rarity=p=>{if(TUR){const k=tierOf(p),hi=k?TIERS[k].max:30,lo=k<5?TIERS[k+1].max:.042;return 250+400*k+150*Math.max(0,Math.min(1,Math.log(hi/p)/Math.log(hi/lo)))}return Math.max(100,Math.min(1000,800-(p>.5?184:80.8)*Math.log(p/.5)))};
 const HOLD=5,TOP=3,FADE=5; // seconds at full multiplier, the full multiplier, how slowly it then drops
+const TURBO=600,LIMIT=30,BACK=15,turbo=t=>TURBO*(t<=HOLD?1:Math.exp(-(t-HOLD)/FADE)); // one level up is 400 to 550 km, two levels are always more than the turbo
 const mult=t=>t<=HOLD?TOP:1+(TOP-1)*Math.exp(-(t-HOLD)/FADE);
 let tight=0;const brief=(n,at=2)=>n<(tight>=at?1000:10000)?fmt(n):n<100000?Math.floor(n/100)/10+'K':Math.floor(n/1000)+'K';const fmt=n=>Math.round(n).toLocaleString('en-US');
 const pc=p=>(p<10?p.toFixed(1):Math.round(p))+'%';
@@ -638,9 +646,9 @@ const TIERS=[
 const tierOf=p=>{let k=0;TIERS.forEach((t,i)=>{if(p<=t.max)k=i});return k};
 const badge=k=>`<s class="ic gem${k}"></s> <b class="t${k}" style="color:${TIERS[k].c}">${TIERS[k].name}</b>`;
 // id: the place in the painted sky, which never changes. m: how many km it takes to get there
-const STOPS=[ // id, name in a sentence, km with five questions (null: not there yet), km with seven
- [14000,'קצה היקום',null,20000],[12000,'החור השחור',12000,17500],[11000,'הערפילית',null,16000],[10000,'מחוץ למערכת השמש',10000,15000],[9400,'פלוטו',null,14200],[9000,'נפטון',9000,13400],[8500,'אורנוס',8500,12600],[8000,'שבתאי',8000,11800],[7500,'צדק',7500,11000],[7250,'חגורת האסטרואידים',null,10200],[7000,'מאדים',7000,9500],[6000,'חללית החייזרים',6000,8500],[5000,'הירח',5000,7000],[4000,'הכבשה',4000,5500],[3500,'תחנת החלל',null,4500],[3000,'קצה האטמוספרה',3000,3500],[2000,'המטוס',2000,2500],[1000,'העננים',1000,1500],[0,'כמעט העננים',0,0]];
-const SEVEN=20812;let NEW=!SERVER,N=NEW?7:5,places=[];const setRules=v=>{NEW=v;N=v?7:5;places=STOPS.map(([id,n,a,b])=>[v?b:a,n,id]).filter(p=>p[0]!=null)};setRules(NEW);
+const STOPS=[ // id, name in a sentence, km with five questions (null: not there yet), km with seven, km with seven and a turbo
+ [14000,'קצה היקום',null,20000,20200],[12000,'החור השחור',12000,17500,19300],[11000,'הערפילית',null,16000,18700],[10000,'מחוץ למערכת השמש',10000,15000,18100],[9400,'פלוטו',null,14200,17500],[9000,'נפטון',9000,13400,16900],[8500,'אורנוס',8500,12600,16200],[8000,'שבתאי',8000,11800,15500],[7500,'צדק',7500,11000,14700],[7250,'חגורת האסטרואידים',null,10200,13900],[7000,'מאדים',7000,9500,13000],[6000,'חללית החייזרים',6000,8500,11800],[5000,'הירח',5000,7000,10200],[4000,'הכבשה',4000,5500,8600],[3500,'תחנת החלל',null,4500,7000],[3000,'קצה האטמוספרה',3000,3500,5400],[2000,'המטוס',2000,2500,3800],[1000,'העננים',1000,1500,2000],[0,'כמעט העננים',0,0,0]];
+const SEVEN=20812,TURDAY=20814;let NEW=!SERVER,TUR=!SERVER,N=NEW?7:5,places=[];const setRules=(v,t)=>{NEW=v;TUR=!!t;N=v?7:5;places=STOPS.map(([id,n,a,b,c])=>[v?(TUR?c:b):a,n,id]).filter(p=>p[0]!=null)};setRules(NEW,TUR);
 // km flown -> height in the painted sky
 const deep=km=>{const L=places;for(let i=0;i<L.length;i++)if(km>=L[i][0]){const a=L[i],b=L[i-1];return b?a[2]+(km-a[0])*(b[2]-a[2])/(b[0]-a[0]):a[2]+(km-a[0])}return km};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -660,8 +668,8 @@ function pick(){
  try{localStorage.setItem('rare-asked',JSON.stringify([...old,...five].slice(-QS.length)))}catch{}
  return five}
 const game=on=>({i:0,score:0,log:[],view:'ask',draft:'',on,v:4,qs:pick()});
-let S=game(false),q0=0,clock=0,beat=0;
-const AWAY='יצאת באמצע השאלה, אז המכפיל שלה ירד ל־\u2066×1\u2069.',live=()=>S.away===S.i?1:mult(secs());
+let S=game(false),q0=0,clock=0,beat=0;const lateBack=()=>{if(TUR)q0=performance.now()-(LIMIT-BACK)*1000-600};
+const AWAY=()=>TUR?`יצאת באמצע השאלה, אז אין בה טורבו ונשארו ${BACK} שניות.`:'יצאת באמצע השאלה, אז המכפיל שלה ירד ל־\u2066×1\u2069.',live=()=>TUR?(S.away===S.i?0:Math.round(turbo(secs()))):S.away===S.i?1:mult(secs());
 const secs=()=>Math.max(0,(performance.now()-q0)/1000-.6); // the question takes .6 s to type itself
 
 const C=['#35e0ff','#ffd93b','#ff7fc0','#5df08a','#ff9f4a','#b79cff','#ff8a7a'];
@@ -890,7 +898,7 @@ function showName(){const sub=$('say').firstElementChild,n=runNow(),going=midGam
  $('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic meteor"></s>`;$('runB').classList.toggle('new',ST.games>0&&NAME&&!S.tut&&!taken());
  intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();setTimeout(fitTop,0);$('flNo').innerHTML=`טיסה מספר <bdi dir="ltr">#${fmt(flightNo())}</bdi>`;
  $('begin').disabled=locked&&!past();$('begin').textContent=locked?(past()?'התוצאה של היום':'נתראה מחר'):!going?'התחל':S.tut?'המשך את ההדרכה':`המשך, שאלה ${S.i+1}/${S.qs.length}`;
- if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום<br>${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
+ if(locked)sub.innerHTML=`${NAME?esc(NAME)+', ':''}כבר טסת היום<br>${waits()}`;else if(NAME)sub.textContent=going&&!S.tut&&S.view==='ask'?`${NAME}, ${AWAY()}`:n?`שלום ${NAME}! טוס היום כדי לשמור על הרצף.`:`שלום ${NAME}! חדר הבקרה מוכן לטיסה הבאה.`;dispatchEvent(new Event('resize'))}
 // Name filter. The lists are encoded only so the page source is not full of them; a server must check again once names are public.
 const SWEAR=(()=>{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJhbnkiOlsiZnVjayIsImZ1Y2MiLCJwaHVjayIsInBodWsiLCJzaGl0IiwiYml0Y2giLCJiaWF0Y2giLCJwdXNzeSIsIndob3JlIiwic2x1dCIsIm5pZ2dlciIsIm5pZ2dhIiwiZmFnZ290IiwiaGl0bGVyIiwibW90aGVyZiIsImFzc2hvbGUiLCJhcnNlaG9sZSIsImN1bnQiLCJkaWNraGVhZCIsImRpbGRvIiwiYmxvd2pvYiIsImhhbmRqb2IiLCJwZW5pcyIsInZhZ2luYSIsInBvcm4iLCJtYXN0dXJiYXQiLCJvcmdhc20iLCJwZWRvcGhpbCIsInBhZWRvcGhpbCIsImluY2VzdCIsImhlbnRhaSIsImNvY2tzdWNrIiwiYmFzdGFyZCIsImR1bWJhc3MiLCJqYWNrYXNzIiwidHJhbm55IiwiaG9sb2NhdXN0IiwiYXVzY2h3aXR6Iiwia2lsbHlvdXJzZWxmIiwic3VpY2lkZSIsIndoaXRlcG93ZXIiLCJzaWVnaGVpbCIsImJseWF0IiwiYmx5YWQiLCJwaXpkYSIsInBpemRlIiwibmFodWkiLCJuYWh1eSIsIm11ZGFrIiwiZ2FuZG9uIiwiemFsdXBhIiwicGVuZGVqbyIsIm1pZXJkYSIsImNhYnJvbiIsImNoaW5nYSIsInNoYXJtdXQiLCJzaGFybW90Iiwia3VzZW1layIsImt1c2VtYWsiLCJrdXNhbWFrIiwia29zZW1layIsImtvc2VtYWsiLCJrb29zZW1layIsImt1c2ltYSIsImt1c29tbyIsImtvc29tbyIsImt1c29tYWsiLCJrb3NvbWFrIiwiY3VzZW1layIsImJlbnpvbmEiLCJiYXR6b25hIiwiemRheWVuIiwiemRheWluIiwibWFueWFrIiwia29rc2luZWwiLCJjb2Nrc2luZWwiLCJyZXRhcmQiLCLXm9eV16HXkNee16ciLCLXm9eV16HXkNeZ157XpyIsIteb15XXodeQ157XkCIsIteb15XXodeQ15XXnteVIiwi15vXldeh15DXldee16ciLCLXm9eV16HXkNeV15fXqtenIiwi15vXldeh15DXldeX16rXmiIsIteb15XXodeQ15fXldeq16ciLCLXm9eV16HXotee16ciLCLXm9eV16HXoteZ157XpyIsIteb15XXodeQ15HXldenIiwi15vXldeh15nXqiIsIteb15XXodeV16DXmdeqIiwi15HXoNeW15XXoNeUIiwi15HXoNeW15XXoNeQIiwi15HXqteW15XXoNeUIiwi15HXoNep15zXlteV16DXlCIsIteZ15HXoNeW15XXoNeUIiwi15HXoNeZ15bXldeg15XXqiIsItep16jXnteV15giLCLXnteg15nXkNenIiwi157XoNeZ15DXmiIsItee15DXoNeZ15DXpyIsItee16DXmdeV16ciLCLXnteg15nXldeaIiwi16rXlteT15nXmdefIiwi157XlteT15nXmdefIiwi15TXlteT15nXmdefIiwi16DXlteT15nXmdefIiwi15nXlteT15nXmdefIiwi15DXlteT15nXmdefIiwi16rXlteT15nXnyIsItee15bXk9eZ158iLCLXlNeW15PXmdefIiwi15zXm9eq15bXk9eZ15nXnyIsIteW15nXmdeg16rXmSIsItec15bXmdeZ158iLCLXnteW15nXmdefIiwi16rXlteZ15nXnyIsIteZ15bXmdeZ158iLCLXp9eV16fXodeZ16DXnCIsIten16fXodeZ16DXnCIsIteU15nXmNec16giLCLXpNeT15XXpNeZ15wiLCLXoNen16jXldek15nXnCIsIteW15XXkNeV16TXmdecIiwi15PXmdec15PXlSIsItee15XXldeq15zXoteo15HXmdedIiwi157XldeV16rXnNeZ15TXldeT15nXnSIsItee15XXldeq15zXmdep16jXkNecIiwi15DXmdeg16LXnNeT15nXnyIsIteZ16DXotec15PXmdefIiwi157XkNeT16jXpNeQ16ciLCLXnteT16jXpNeQ16ciLCLXpNeQ16fXmdeVIiwi16TXkNen15nXoNeSIiwi16HXlden15TXkdecIiwi15nXldeR15jXkdeV15kiLCLXoNeQ15fXldeZIiwi15HXoNeb15zXkdeUIiwi15fXqteZ15vXqteX16jXkCJdLCJ3b3JkIjpbInJhcGlzdCIsIndhbmsiLCJ3YW5rZXIiLCJwaWRhciIsInBpZG9yIiwic2V4eCIsInNleHh5IiwiZGlja2siLCJjb2NrayIsImZ1ayIsImZjayIsImZjdWsiLCJmdXEiLCJzaHQiLCJidGNoIiwiZGljayIsImRpY2tzIiwiZGlrIiwiY29jayIsImNvY2tzIiwiY3VtIiwiY3VtbWluZyIsImFzcyIsImFzc2VzIiwiYXJzZSIsImFuYWwiLCJhbnVzIiwic2V4Iiwic2V4eSIsInNleGkiLCJyYXBlIiwicmFwZWQiLCJuYXppIiwibmF6aXMiLCJmYWciLCJmYWdzIiwiZHlrZSIsInRpdCIsInRpdHMiLCJ0aXR0aWVzIiwiYm9vYiIsImJvb2JzIiwiYm9vYmllcyIsIm51ZGUiLCJudWRlcyIsImhvcm55IiwibWlsZiIsImhvZSIsImhvZXMiLCJ0aG90IiwicHJpY2siLCJwaXNzIiwicG9vcCIsInR1cmQiLCJjb29uIiwia2lrZSIsImNoaW5rIiwic3BpYyIsImdvb2siLCJwYWtpIiwia3lzIiwid3RmIiwic3RmdSIsImd0Zm8iLCJjcmFwIiwidHdhdCIsImppenoiLCJpc2lzIiwiaGFtYXMiLCJzdWthIiwiY3lrYSIsImh1eSIsImh1aSIsInh1eSIsInB1dGEiLCJwdXRvIiwiY3VsbyIsInZlcmdhIiwibWVyZGUiLCJwdXRhaW4iLCJzY2hlaXNzZSIsInpheWluIiwiem9uYSIsInpvbm90Iiwia3VzIiwia29vcyIsImt1c2l0IiwibWVmYWdlciIsIm1ldHVtdGFtIiwiZGViaWwiLCJpZGlvdCIsIm1vcm9uIiwic3R1cGlkIiwiMTQ4OCIsItee16DXmdeZ16ciLCLXnteg15nXmden15nXqiIsItek16fXmdeVIiwi15bXldeV16DXlCIsIteW15XXoNeU15QiLCLXlteV15XXoNeV16oiLCLXlteV16DXlCIsIteW15XXoNeV16oiLCLXlteV16DXkCIsIteW16DXldeqIiwi16nXqNec15nXnNeUIiwi16TXqNeV16bXlCIsItek16jXldem15XXqiIsIteW15nXnyIsIteW15nXmdefIiwi15bXmdeZ16DXmSIsIteW15nXmdeg15UiLCLXlteZ16DXmdedIiwi15bXmdeV158iLCLXlteZ15XXoNeZ150iLCLXlteZ15XXoNeoIiwi157XlteV15nXnyIsIteb15XXoSIsIteb15XXodeZIiwi15vXldeh15oiLCLXm9eV16HXmdeV16oiLCLXm9eV16HXldefIiwi16fXldehIiwi16TXkNenIiwi15fXqNeQIiwi15fXkNeo15AiLCLXl9eQ16jXlCIsIteX15DXqNeV16oiLCLXnteX15XXqNeR158iLCLXnteX15XXqNeR16DXqiIsItee15fXqNeR158iLCLXp9en15QiLCLXp9eQ16fXlCIsIten16fXmSIsItem15XXkNeUIiwi16TXnNeV16UiLCLXkdeq15fXqiIsItec16rXl9eqIiwi15fXldeo15HXqteX16oiLCLXkNep15vXmdedIiwi16TXmNee15QiLCLXpNeY157XldeqIiwi16bXmdem15kiLCLXpteZ16bXmdedIiwi16nXnteV16ciLCLXqdee15XXp9eZ150iLCLXpNeV16UiLCLXldeZ15HXqNeY15XXqCIsIten15XXoNeT15XXnSIsIteQ15XXqNeS15bXnteUIiwi15DXldeg16DXldeqIiwi15zXkNeV16DXnyIsItee15DXldeg158iLCLXnteQ15XXoNeg16oiLCLXkNeg15DXnNeZIiwi15DXoNeQ15wiLCLXktee15nXqNeUIiwi16nXpNeZ15oiLCLXkNeV16jXkteZ15QiLCLXpNeV16jXoNeVIiwi16HXp9ehIiwi16HXp9eh15kiLCLXoden16HXmdeqIiwi15DXldeg16EiLCLXkNeV16DXodeqIiwi16DXkNeg16HXlCIsItec15DXoNeV16EiLCLXqtee16bXldelIiwi16rXntem16bXmSIsItee16bXmdem15QiLCLXnteV16bXpteqIiwi16rXnNen16fXnNeZIiwi15zXp9en15zXmSIsIteg15DXpteZIiwi16DXkNem15nXnSIsIteg15DXpteZ16oiLCLXkNeV16nXldeV15nXpSIsItep15XXkNeUIiwi15fXnteQ16EiLCLXk9eQ16LXqSIsIteg15XXl9eR15QiLCLXm9eV16nXmSIsIteb15XXqdeZ150iLCLXm9eV16nXmdeqIiwi16DXmdeS15QiLCLXoNeZ15LXqNeZ150iLCLXoteo16EiLCLXoteo16HXmdedIiwi15DXldeX16UiLCLXntek15LXqCIsItee16TXkteo16oiLCLXntek15LXqNeZ150iLCLXkNeZ15PXmdeV15giLCLXkNeZ15PXmdeV15jXmdeqIiwi15DXmdeT15nXldeY15nXnSIsItee15jXldee15jXnSIsItee15jXldee15jXnteqIiwi157XmNeV157XmNee15nXnSIsIteT15HXmdecIiwi15PXkdeZ15zXmdeqIiwi15PXkdeZ15zXmSIsIteT15HXmdec15nXnSIsIteQ15nXnteR16bXmdecIiwi15DXmdee15HXpteZ15zXmdeqIiwi15jXmdek16kiLCLXmNeZ16TXqdeUIiwi16HXqteV157XlCIsIteh16rXldee16rXpNeUIiwi16rXnteV16oiLCLXnNeb16rXnteV16oiLCLXqteq15DXkdeTIiwi16rXqteQ15HXk9eZIiwi15TXqteQ15HXk9eV16oiLCLXnNeU16rXkNeR15MiLCLXkNee15DXqdec15oiLCLXkNeZ16DXotecIiwi16LXqNeh15oiLCLXodeV16fXlCIsIteh15XXp9eQIiwi16TXmdeW15PXlCIsItek15nXlteT16UiLCLXkNeh15TXldecIiwi15HXmdeY16kiLCLXkdec15nXkNeYIiwi16TXldeh15kiXX0='),c=>c.charCodeAt(0))));
  // the same rules as is_clean on the server: whole words, words spread out with spaces, and spellings that only sound the same
@@ -971,7 +979,7 @@ const SVN=5;let SURVEY=null;try{const v=JSON.parse(localStorage.getItem('rare-su
 const okDay=v=>v&&Number.isFinite(v.d)&&Number.isFinite(v.now)&&Array.isArray(v.q)&&[5,7].includes(v.q.length)&&v.q.every(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&x.a.split(',').length>=5);
 let SKEW=0,DAY=null,asking5=null;if(SERVER)try{const v=JSON.parse(localStorage.getItem('rare-daily'));if(okDay(v)){DAY=v;SKEW=Number.isFinite(v.skew)?v.skew:0}}catch{}
 function five(){if(!SERVER||DAY?.d!==today())return null;return DAY.q.map(x=>{let i=QS.findIndex(q=>q.q===x.q);if(i<0){const n={q:x.q,a:x.a,k:x.k};fill(n);i=QS.push(n)-1}return i})}
-function getDaily(){return asking5??=rpc('daily_questions',{p_player:playerId()}).then(v=>{if(!okDay(v))return false;SKEW=v.now-Date.now();if(Math.abs(SKEW)<3000)SKEW=0;DAY={...v,skew:SKEW,mine:undefined};if((v.q.length>5)!==NEW&&!entered&&!S.tut)try{localStorage.setItem('rare-daily',JSON.stringify(DAY));if(sessionStorage.getItem('rare-rules')!==String(v.d)){sessionStorage.setItem('rare-rules',v.d);location.reload();return new Promise(()=>{})}}catch{}
+function getDaily(){return asking5??=rpc('daily_questions',{p_player:playerId()}).then(v=>{if(!okDay(v))return false;SKEW=v.now-Date.now();if(Math.abs(SKEW)<3000)SKEW=0;DAY={...v,skew:SKEW,mine:undefined};if(((v.q.length>5)!==NEW||v.d>=TURDAY!==TUR)&&!entered&&!S.tut)try{localStorage.setItem('rare-daily',JSON.stringify(DAY));if(sessionStorage.getItem('rare-rules')!==String(v.d)){sessionStorage.setItem('rare-rules',v.d);location.reload();return new Promise(()=>{})}}catch{}
   try{localStorage.setItem('rare-daily',JSON.stringify(DAY));const m=v.mine;if(m&&Number.isFinite(m.km)&&Array.isArray(m.a)&&!played(v.d))localStorage.setItem('rare-today',JSON.stringify({d:v.d,km:m.km,k:m.a.filter(x=>x.a).map(x=>x.k),a:m.a}))}catch{}return true}).catch(()=>false).finally(()=>asking5=null)}
 const playerId=()=>{let v=null;try{v=localStorage.getItem('rare-id')}catch{}if(!/^[0-9a-f-]{36}$/.test(v||'')){const h=[...crypto.getRandomValues(new Uint8Array(16))];h[6]=h[6]&15|64;h[8]=h[8]&63|128;v=h.map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');try{localStorage.setItem('rare-id',v)}catch{}}return v};
 // every answer, from the tutorial and from real games, waits in a queue until the server has it. The server counts each player once per question
@@ -1015,8 +1023,8 @@ function drawTut(){
    :`<h2>רק ${km(o)} ק״מ</h2>${coach(`${les.own?`גם <b>${pc(o.pct)}</b> מהאנשים ענו <b>${say}</b>`:`<b>${pc(o.pct)}</b> מהאנשים עונים <b>${say}</b>`}, אז המנוע חלש. ומה אם תענה <b>${esc(rare.name)}</b>? רק <b>${pc(rare.pct)}</b> חושבים על זה.`)}<button class="go wide" id="tn">שגר ${esc(rare.name)}</button>${skip}`;
   $('tn').onclick=()=>good?(Snd.click(),S.tut++,draw()):fly(rare,rare.name)}
  else{
-  panel.innerHTML=`<h2>זה כל המשחק!</h2>${coach('תשובה <b>נכונה</b> שמעט אנשים חשבו עליה טסה <b>הכי רחוק</b>. וכדאי למהר: ב־5 השניות הראשונות המרחק מוכפל <b>×3</b>.')}<div class="tiers">${TIERS.map((_,k)=>`<span>${badge(k)}</span>`).join('')}</div><button class="go wide" id="tn">לחדר הבקרה</button>`;
-  $('tn').onclick=endTut}
+  panel.innerHTML=`<h2>זה כל המשחק!</h2>${coach(TUR?`תשובה <b>נכונה</b> שמעט אנשים חשבו עליה טסה <b>הכי רחוק</b>. יש לך <b>${LIMIT} שניות</b> לכל שאלה.`:'תשובה <b>נכונה</b> שמעט אנשים חשבו עליה טסה <b>הכי רחוק</b>. וכדאי למהר: ב־5 השניות הראשונות המרחק מוכפל <b>×3</b>.')}${TUR?`<div class="tdemo"><b class="num"><s class="ic bolt"></s> <span id="tdN">+${TURBO}</span></b><div aria-hidden="true"><i id="tdB"></i></div><p>ענית מהר? ה<b>טורבו</b> מוסיף עד ${TURBO} ק״מ. אחרי ${HOLD} שניות הוא מתחיל לרדת.</p></div>`:''}<div class="tiers">${TIERS.map((_,k)=>`<span>${badge(k)}</span>`).join('')}</div><button class="go wide" id="tn">לחדר הבקרה</button>`;
+  $('tn').onclick=endTut;if(TUR&&!still){const t0=performance.now();const go=()=>{const n=$('tdN');if(!n)return;const t=(performance.now()-t0)/1000%17,v=Math.round(turbo(t));n.textContent='+'+v;$('tdB').style.width=(v/TURBO*100).toFixed(1)+'%';setTimeout(go,80)};go()}}
  if($('ts'))$('ts').onclick=endTut;panel.scrollTop=0;
 }
 
@@ -1168,7 +1176,7 @@ try{const q=JSON.parse(localStorage.getItem('rare-purse'));if(okPurse(q))purse=q
 async function gift(){const w=/^#gift=([\w-]{8,40})$/.exec(location.hash)?.[1];if(!w)return;history.replaceState(null,'',location.pathname+location.search);try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(w)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!=='bb22c7c06ca187f60d30e699b604e436f11b5227809cce56c7bea0dc6025e6cc')return;purse.dust+=100000;bank();Snd.tier(5)}catch{}}
 let ready=false; // purchases can earn an achievement, but not while the page is still being set up
 const bank=()=>{try{localStorage.setItem('rare-purse',JSON.stringify(purse))}catch{}document.querySelectorAll('.dust').forEach(e=>e.textContent=(e.closest('#badges')?brief:fmt)(purse.dust));setTimeout(fitTop,0);if(ready)toast(awards())};
-const earned=()=>Math.floor(S.score/100)+S.log.reduce((a,l)=>a+(l.name?BONUS[l.k]:0),0);
+const earned=()=>Math.floor(S.score/(TUR?170:100))+S.log.reduce((a,l)=>a+(l.name?BONUS[l.k]:0),0);
 // The shop holds four ships and four engines: two common ones, a special one that is easy to reach and a special one to save for. It restocks every Sunday at midnight.
 const GRADE=['','רגיל','','מיוחד'];let peek=0; // peek: weeks ahead, for testing only
 // the game's day is Israel's, by the server's clock: everyone gets the new questions at the same moment, whatever their phone says
@@ -1288,7 +1296,7 @@ function countGame(km,log){ST.games++;ST.best=Math.max(ST.best,km);if(log.length
 // ---------- achievements: every one has a few levels, and a level that was reached is never lost ----------
 const MC=['#d98b4a','#c9d3f5','#ffd93b','#5df08a','#ff6ad5'],ACH=[
  {id:'km',n:'חוצה החלל',to:[10000,25000,50000,100000,250000],v:()=>ST.km,t:x=>`טוס ${fmt(x)} ק״מ בסך הכול`,g:'000110000011110001111110110110110001100000011000000110000001 1000'},
- {id:'best',n:'שיא גובה',to:NEW?[4000,7000,11000,15500]:[3000,5000,8000,11000],v:()=>ST.best,t:x=>`הגע ל־${fmt(x)} ק״מ בטיסה אחת`,g:'0001110000011100000100000011000001111000011111101111111111111111'},
+ {id:'best',n:'שיא גובה',to:TUR?[7000,12000,15500,18500]:NEW?[4000,7000,11000,15500]:[3000,5000,8000,11000],v:()=>ST.best,t:x=>`הגע ל־${fmt(x)} ק״מ בטיסה אחת`,g:'0001110000011100000100000011000001111000011111101111111111111111'},
  {id:'games',n:'טייס ותיק',to:[1,10,50,100,365],v:()=>ST.games,t:x=>x===1?'סיים טיסה אחת':`סיים ${fmt(x)} טיסות`,g:'0001100000111100001001000010010000111100011111101101101100100100'},
  {id:'rare',n:'חושב אחרת',to:[10,50,200,500],v:()=>ST.k.slice(2).reduce((a,b)=>a+b,0),t:x=>`ענה ${fmt(x)} תשובות נדירות ומעלה`,g:'0000000001111110110110111111111101111110001111000001100000000000'},
  {id:'cos',n:'קוסמי',to:[1,10,50,100],v:()=>ST.k[5],t:x=>x===1?'ענה תשובה קוסמית אחת':`ענה ${fmt(x)} תשובות קוסמיות`,g:'0001100000011000111111110111111000111100011111100110011011000011'},
@@ -1370,7 +1378,7 @@ $('ships').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)
 // Zoom: the scene is CELL/SRC of the drawings' own size (3/5 = 60%). Lower CELL or raise SRC to zoom out.
 const PX=4,CELL=3,SRC=5,MPX=.6,BASE=12,FINE=2,BIG=1.9,PASS=2.6; // FINE: css pixels per block of the ships (the scene uses CELL); stations: drawn at BIG units per block; each takes about PASS seconds to go by while the rocket cruises // BASE: blocks from the bottom of the stage to the rocket's nozzle
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,stage=$('stage'),air=$('air'),ag=air.getContext('2d');
-if(SERVER)setRules(DAY?.d===today()?DAY.q.length>5:today()>=SEVEN);const far1=id=>places.find(p=>p[2]===id)?.[0];
+if(SERVER)setRules(DAY?.d===today()?DAY.q.length>5:today()>=SEVEN,today()>=TURDAY);const far1=id=>places.find(p=>p[2]===id)?.[0];
 const SPR={},MARK=[...document.querySelectorAll('.lm')].map(e=>({m:far1(+e.dataset.m),id:+e.dataset.m,left:e.dataset.side==='l',name:e.dataset.name,move:e.dataset.move,el:e}));
 if(NEW)for(const [id,name,left] of [[3500,'תחנת החלל',true],[7250,'אסטרואידים',false],[9400,'פלוטו',false],[11000,'ערפילית',true]])MARK.push({m:far1(id),id,name,left});
 for(const [id,name] of [[3000,'יוצאים מהאטמוספרה!'],[10000,'יוצאים ממערכת השמש!'],[12000,'נשאבים לחור השחור!'],[14000,'קצה היקום!']]){if(far1(id)==null)continue;const c=document.createElement('canvas');c.width=c.height=1;MARK.push({m:far1(id),id,name,gate:true,s:c})}
@@ -1738,7 +1746,7 @@ const crosses=(a,b)=>MARK.some(o=>!o.seen&&o.m>a&&o.m<=b);
 
 // rarity km first, then the multiplier lands on the number and the rocket boosts to the final height
 async function launch(L,A0){
- clearTimeout(settle);flying=true;hurry=false;const T=TIERS[L.k],weak=L.k===0,E=T.engine,num=$('alt'),tag=$('tier'),mulC=$('mx').className.replace('num',''),show=v=>{num.innerHTML=`<s class="ic dist"></s> ${fmt(v)} <small>ק״מ</small>${L.plain||L.flat?'':`<span class="mul${mulC}"><s class="ic bolt"></s>×${L.m.toFixed(2)}</span>`}`};
+ clearTimeout(settle);flying=true;hurry=false;const T=TIERS[L.k],weak=L.k===0,E=T.engine,num=$('alt'),tag=$('tier'),mulC=$('mx').className.replace('num','').replace(' tb',''),show=v=>{num.innerHTML=`<s class="ic dist"></s> ${fmt(v)} <small>ק״מ</small>${L.plain||L.flat?'':`<span class="mul${mulC}"><s class="ic bolt"></s>${L.x!=null?'+'+L.x:'×'+L.m.toFixed(2)}</span>`}`};
  pal=fire().pal;fierce=E;
  panel.innerHTML=`<h2>${esc(L.say||L.name)}</h2><p>${L.plain?'נרשם! טסים הלאה':badge(L.k)}</p>`;panel.style.height=panelH+'px';panel.classList.add('move');void panel.offsetHeight;panel.style.height='116px';
  stage.classList.add('fly');num.className='num';num.hidden=false;show(0);
@@ -1753,7 +1761,7 @@ async function launch(L,A0){
  if(!hurry)Snd.tier(L.k);blast(L.k);shake=2.2*E;
  run(1100,k=>{lift=mix(l0,up,soft(k))});
  if(weak&&!crosses(A0,A0+L.b))await run(2100,k=>{const d=L.b*push(k);alt=A0+d;show(d);Snd.tick(k)});
- else await travel(A0,A0+L.b,k=>{if(weak){power=.35+Math.random()*.4;if(Math.random()<.06)cough(2)}else{power=1.2*E;shake=1.2*E*Math.max(0,1-k*3)}show(L.b*k);Snd.tick(k)},1100+L.b*.9);
+ else await travel(A0,A0+L.b,k=>{if(weak){power=.35+Math.random()*.4;if(Math.random()<.06)cough(2)}else{power=1.2*E;shake=1.2*E*Math.max(0,1-k*3)}show(L.b*k);Snd.tick(k)},1100+Math.min(1000,L.b)*.9);
  sag=shake=0;run(250,k=>{power=mix(weak?.3:1.2*E,.45*Math.min(1,E),k)});
  if(!L.plain&&!L.flat){
  if(!hurry)Snd.whoosh();
@@ -1780,9 +1788,10 @@ function sky(){
  $('mx').style.cssText=S.view==='ask'?'':'display:none';
  $('bang').classList.toggle('off',!!S.tut||S.view==='ask'); // no reports while the clock runs: they would cost km
  panel.classList.toggle('low',S.view==='end');tip(S.view!=='ask'&&!S.tut);
- $('hud').classList.toggle('tut',!!S.tut);
+ $('hud').classList.toggle('tut',!!S.tut);$('hud').classList.toggle('tbo',TUR);
  $('step').textContent=S.view==='end'?NAME||'סוף הטיסה':`${S.i+1}/${S.tut?5:S.qs.length}`;
 }
+const better=Q=>{const l=[5,4,3].map(k=>Q.list.find(o=>tierOf(o.pct)===k)).filter(Boolean);return l.length?`<p class="good">אפשר היה לענות: ${l.map(o=>`<b>${esc(o.name)}</b>`).join(', ')}</p>`:''};
 const ladder=k=>`<div class="lad" role="img" aria-label="נדירות: ${TIERS[k].name}, דרגה ${k+1} מתוך 6"><div>${TIERS.map((t,i)=>`<i class="${i<=k?'on':''}${i===k?' me':''}" style="--t:${t.c}"><s class="ic gem${i}"></s></i>`).join('')}</div><p><span>${TIERS[0].name}</span><span>${TIERS[5].name}</span></p></div>`;
 // the next stop on the way up
 const ahead=()=>{const L=[...places].reverse(),n=L.find(p=>p[0]>S.score);if(!n)return`<p class="nxt">הגעת עד ${places[0][1]}!</p>`;if(n[2]===14000)return'<p class="nxt">התחנה הבאה: <b>???</b></p>';const from=L[L.indexOf(n)-1][0],k=(S.score-from)/(n[0]-from);return`<div class="nxt"><p><span>התחנה הבאה: <b>${n[1]}</b></span><span>עוד <b>${fmt(n[0]-S.score)}</b> ק״מ</span></p><div><i style="width:${Math.max(3,k*100).toFixed(1)}%"></i></div></div>`};
@@ -1791,17 +1800,19 @@ const NOTE=`<p class="note">${SERVER?'הנדירות מתעדכנת לפי מה 
 function draw(){
  sky();clearInterval(clock);if(S.tut){drawTut();return}const Q=QS[S.qs[S.i]];panel.style.setProperty('--c',S.view==='end'?C[1]:C[S.i]);
  if(S.view==='ask'){
-  panel.innerHTML=`<div class="ask"><h2>${Q.q}</h2><div id="meter" aria-hidden="true"><s class="ic"></s><span id="sec" class="num">0.0</span></div></div><form id="f"><input id="answer" autocomplete="off" enterkeyhint="send" maxlength="40" aria-label="התשובה שלך" placeholder="הכי נדיר שיש"><button class="go">שגר</button></form><p class="msg" id="msg"></p><button class="quiet" id="skip">דלג, 0 ק״מ</button>${S.i?'':NOTE}`;
-  const inp=$('answer');inp.value=S.draft;if(S.away===S.i)$('msg').textContent=AWAY;inp.oninput=()=>{Snd.key();S.draft=inp.value;$('msg').textContent=''};
+  panel.innerHTML=`<div class="ask"><h2>${Q.q}</h2><div id="meter" aria-hidden="true"><s class="ic"></s><span id="sec" class="num">${TUR?LIMIT:'0.0'}</span></div></div>${TUR?'<div id="tl" aria-hidden="true"><i></i></div>':''}<form id="f"><input id="answer" autocomplete="off" enterkeyhint="send" maxlength="40" aria-label="התשובה שלך" placeholder="הכי נדיר שיש"><button class="go">שגר</button></form><p class="msg" id="msg"></p><button class="quiet" id="skip">דלג, 0 ק״מ</button>${S.i?'':NOTE}`;
+  const inp=$('answer');inp.value=S.draft;if(S.away===S.i)$('msg').textContent=AWAY();inp.oninput=()=>{Snd.key();S.draft=inp.value;$('msg').textContent=''};
   if(S.on&&matchMedia('(pointer:fine)').matches)inp.focus();
-  if(S.on){q0=performance.now();const tick=()=>{const m=live();$('mxv').textContent='×'+m.toFixed(2);$('sec').textContent=secs().toFixed(1);$('mx').className=m===TOP?'num':m>1.8?'num mid':'num low'};tick();clock=setInterval(()=>{tick();const n=Math.floor(secs());if(entered&&S.away!==S.i&&n>beat&&n>2&&n<16){beat=n;Snd.second(mult(n))}},60);beat=0}
+  if(S.on){q0=performance.now();if(S.away===S.i)lateBack();const tick=()=>{const m=live();if(TUR){const l=Math.max(0,LIMIT-secs()),e=l<=10;$('mxv').innerHTML=`<bdi dir="ltr">+${m}</bdi>`;$('sec').textContent=Math.ceil(l);$('meter').classList.toggle('end',e);$('tl').classList.toggle('end',e);$('tl').firstElementChild.style.width=(l/LIMIT*100).toFixed(1)+'%';$('mx').className=(m===TURBO?'num':m>240?'num mid':'num low')+' tb';return}$('mxv').textContent='×'+m.toFixed(2);$('sec').textContent=secs().toFixed(1);$('mx').className=m===TOP?'num':m>1.8?'num mid':'num low'};tick();clock=setInterval(()=>{tick();const n=Math.floor(secs());if(entered&&S.away!==S.i&&n>beat&&n>2&&n<16){beat=n;Snd.second(mult(n))}else if(TUR&&entered&&n>beat&&n>=LIMIT-10){beat=n;Snd.second(n>=LIMIT-3?3:1)}
+    // time is up: what is already written still counts
+    if(TUR&&entered&&!document.hidden&&!$('game').inert&&secs()>=LIMIT){const o=norm(inp.value)?find(Q.list,inp.value):null;if(!o&&norm(inp.value))miss(Q.q,inp.value);inp.blur();done(o,!o)}},60);beat=0}
   $('f').onsubmit=e=>{e.preventDefault();if(!norm(inp.value)){Snd.bad();$('msg').textContent='כתוב תשובה בעברית';return}
-   const o=find(Q.list,inp.value);if(!o){miss(Q.q,inp.value);Snd.bad();$('msg').textContent=S.away===S.i?'התשובה לא ברשימה שלנו. נסה אחרת.':'התשובה לא ברשימה שלנו. נסה אחרת, המכפיל ממשיך לרדת.';return}
+   const o=find(Q.list,inp.value);if(!o){miss(Q.q,inp.value);Snd.bad();$('msg').textContent=S.away===S.i?'התשובה לא ברשימה שלנו. נסה אחרת.':TUR?'התשובה לא ברשימה שלנו. מהר, נסה אחרת!':'התשובה לא ברשימה שלנו. נסה אחרת, המכפיל ממשיך לרדת.';return}
    inp.blur();done(o)};
   $('skip').onclick=()=>done(null);
  }else if(S.view==='result'){
   const L=S.log[S.i],me=Q.list.find(o=>o.name===L.name)||(TEST_WORD&&L.name===TEST_WORD?TEST_HIT:undefined); 
-  panel.innerHTML=`<div class="row"><div><h2 style="margin:0">${me?esc(L.say||me.name):'דילגת'}</h2><p>${me?badge(L.k):'החללית נשארה במקום'}</p></div><div class="num pts" dir="ltr">+${fmt(L.pts)}</div></div>${me?`<p class="calc"><span><s class="ic gem${L.k}"></s> נדירות <b>${fmt(L.b)}</b></span><span><s class="ic bolt"></s> מכפיל <b dir="ltr">×${L.m.toFixed(2)}</b></span><span><s class="ic"></s> זמן <b>${L.t.toFixed(1)}</b> שנ׳</span></p>`:''}${me?ladder(L.k):''}${ahead()}<button class="go wide" id="next">${S.i<S.qs.length-1?'לשאלה הבאה':'לסיכום הטיסה'}</button>`;
+  panel.innerHTML=`<div class="row"><div><h2 style="margin:0">${me?esc(L.say||me.name):L.late?'נגמר הזמן':'דילגת'}</h2><p>${me?badge(L.k):'החללית נשארה במקום'}</p></div><div class="num pts" dir="ltr">+${fmt(L.pts)}</div></div>${me?`<p class="calc"><span><s class="ic gem${L.k}"></s> נדירות <b>${fmt(L.b)}</b></span>${L.x!=null?`<span><s class="ic bolt"></s> טורבו <b dir="ltr">+${fmt(L.x)}</b></span>`:`<span><s class="ic bolt"></s> מכפיל <b dir="ltr">×${L.m.toFixed(2)}</b></span>`}<span><s class="ic"></s> זמן <b>${L.t.toFixed(1)}</b> שנ׳</span></p>`:''}${me?ladder(L.k):TUR?better(Q):''}${ahead()}<button class="go wide" id="next">${S.i<S.qs.length-1?'לשאלה הבאה':'לסיכום הטיסה'}</button>`;
   $('next').onclick=()=>{Snd.click();if(S.i<S.qs.length-1){S.i++;S.view='ask'}else S.view='end';draw();keep()};
  }else{
   const p=places.find(x=>S.score>=x[0])[1];const pay=!S.paid&&(S.extra||!played(S.d));if(pay)S.newDay=countDay(S.d);
@@ -1815,7 +1826,7 @@ function draw(){
  }
  panel.scrollTop=0;
 }
-function done(o){const say=o?SAY||o.name:'';if(o&&o!==TEST_HIT){report(QS[S.qs[S.i]].q,o.name,'game');flush()}o?Snd.send():Snd.skip();const t=secs(),b=o?rarity(o.pct):0,m=live(),pts=Math.round(b*m);S.log.push({name:o?o.name:'',say,pts,b,m,t,k:o?tierOf(o.pct):0});countAnswer(o,S.log[S.i],QS[S.qs[S.i]].q);const A0=S.score;S.score+=pts;S.draft='';S.view='result';clearInterval(clock);panelH=panel.offsetHeight;if(pts&&!still)launch(S.log[S.i],A0);else draw();keep()}
+function done(o,late=false){const say=o?SAY||o.name:'';if(o&&o!==TEST_HIT){report(QS[S.qs[S.i]].q,o.name,'game');flush()}o?Snd.send():Snd.skip();const t=secs(),b=o?TUR?Math.round(rarity(o.pct)):rarity(o.pct):0,x=o&&TUR?live():0,m=TUR?1+2*x/TURBO:live(),pts=TUR?b+x:Math.round(b*m);S.log.push({name:o?o.name:'',say,pts,b,m,t,...(TUR?{x}:{}),...(late?{late:1}:{}),k:o?tierOf(o.pct):0});countAnswer(o,S.log[S.i],QS[S.qs[S.i]].q);const A0=S.score;S.score+=pts;S.draft='';S.view='result';clearInterval(clock);panelH=panel.offsetHeight;if(pts&&!still)launch(S.log[S.i],A0);else draw();keep()}
 const start=d=>{awards();setTimeout(()=>{ready=true},0);if(okPurse(d?.purse)){purse=d.purse;three?.use(purse.ship);bank()}if(d&&d.v===4&&Array.isArray(d.log)&&Array.isArray(d.qs)&&d.qs.length===N&&d.qs.every(i=>QS[i])&&d.i<N&&!d.tut)S=d;if(S.on)enter(true);draw()};
 
 // ---------- the account: Google says who it is, the server keeps one record per person, and every device follows it ----------
@@ -2270,13 +2281,13 @@ let newbie=!NAME&&wantTut;function welcome(){if(NAME){enter();return}const go=()
 let leaving=0;
 // a game in progress survives leaving the app, until midnight
 function keep(){if(swapped)return;const g=S.tut?held:S;try{g&&g.on&&g.view!=='end'?localStorage.setItem('rare-live',JSON.stringify({d:g.d||today(),v:QV,q:g.qs.map(i=>QS[i].q),s:g})):localStorage.removeItem('rare-live')}catch{}}
-function away(){if(S.on&&!S.tut&&S.view==='ask'&&!$('game').inert&&S.away!==S.i){S.away=S.i;S.draft=$('answer')?.value||'';if($('msg'))$('msg').textContent=AWAY}keep()}
+function away(){if(S.on&&!S.tut&&S.view==='ask'&&!$('game').inert&&S.away!==S.i){S.away=S.i;S.draft=$('answer')?.value||'';if($('msg'))$('msg').textContent=AWAY()}keep()}
 function resume(){let v;try{v=JSON.parse(localStorage.getItem('rare-live'))}catch{}const d=v?.s;if(d&&Array.isArray(v.q)&&v.q.length===N){five();d.qs=v.q.map(t=>QS.findIndex(q=>q.q===t));v.v=QV}if(!d||v.d!==today()||(v.v||'')!==QV||d.v!==4||!['ask','result'].includes(d.view)||!Number.isFinite(d.score)||!Array.isArray(d.log)||!Array.isArray(d.qs)||d.qs.length!==N||!d.qs.every(i=>QS[i])||!(d.i>=0&&d.i<N)||(d.view==='result'&&!d.log[d.i]))return;S=d;left=true;if(S.view==='ask')S.away=S.i}
 function enter(now){
  if(entered)return;if(!NAME&&!now){const go=()=>askName(()=>enter());ACC?go():signIn(go);return}
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
  if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=$('say').firstElementChild,B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.';dispatchEvent(new Event('resize'))}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
- const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=0;if(seen||back)intro.remove();else leaving=setTimeout(()=>intro.remove(),now?0:460)};
+ const end=()=>{$('game').inert=false;if(S.view==='ask'&&S.away===S.i)lateBack();if(!back)draw();room.stop();intro.classList.add('off');leaving=0;if(seen||back)intro.remove();else leaving=setTimeout(()=>intro.remove(),now?0:460)};
  $('learn').classList.remove('on');intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
 }
 // ---------- prizes: the first three of every day and week get stardust, on their next visit to the control room ----------
@@ -2357,7 +2368,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='4e7030005f15';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='e737f5f5dd9b';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
@@ -2365,7 +2376,7 @@ function lobby(){
  entered=false;left=true;if(S.view==='end'){S=game(false);left=false;draw()}keep();
  $('game').before(intro);intro.classList.remove('off','go3');$('game').inert=true;room.resume();showName();$('begin').focus({preventScroll:true});
 }
-$('home').onclick=lobby;document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else if(!entered)showName()});addEventListener('pagehide',away);
+$('home').onclick=lobby;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&entered&&S.on&&S.view==='ask'&&S.away===S.i)lateBack();if(document.hidden)away();else if(!entered)showName()});addEventListener('pagehide',away);
 $('game').inert=true;Snd.init();initCfg();
 {const still3=document.createElement('img');still3.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABCCAYAAAAR6FVNAAADo0lEQVR4AexXi5GbMBBdpwtIGbgM+8qAdHG4DKmMw2WAuzhRBnm7AptzPB6jlZLLjDysVl94b59Y4R/0n/8ygX8tYFYgK6CMQN5CygCql2cF1CFU3iAroAygenlWQB1C5Q2yAsoAqpdnBZ6FcDq003Sop2dztGPJFGDwHlxJrjokI5GMgAfvy6IofSVBmYSARH+NeSSokGYrbSDwWvgEPE91XMxWeG/K+FspOgEPFeVaATSZQ8UF6jGvdAQeoLzj9GDG9q6oBK7bR3DchXtufkTOSFEJUPdOVzP1rd4ZGq0hZzoa61boxSriEniCahaAYqfUaAQm/J7gl6HlHTDmI9rBFo2AIHyhEBI4F16Y+tKUv05AUEU8mZMSOJ0GYhPQiYooBCY3fdnTDLppOuq7M/X9QFxvWvuFgmnjvAdRCNCSYmaIzuE7whyp7Dmt1kifR4zcTSJ5G9Cvu+IQWGHgaDt3IVAQWw3RsTmt+njGejSsHp2Ah+GjvSQb9mXJEXeruHPbz9aU0QkY3jplQR1Q9TDxYMDbyhicxujja1xpwe1Qi06Agbjh4l/cUydZqGk7GoYzD12tWGlx7QyoJCHQ4eVlJc72TNZaMu2ROkR/je97KYAtsga31D8/DX32hq7DztdGcd/oHRA8P/d02u0X7H/4Jefsfx3p3TYYX3pQVVxRtlCxB3gBIVSkJsXSnLHOThQ52JNM0RZqAlNZTZxpSLYH0ueIQ4ttgHdsUMV5K7l/RlzB91gLp7rUBAjH8IXBI3USx7boiDiJlh2NYj25khMqPPfPcFkcPrDnZrBTExgZNEjcFPBYGKCket43MId50ueHpTwKaakGFyoCvH38JxqgCRjQAdgRxuA5wmIAL5cM3LBiNn0ot5GKgEDh7bNSwO5/MnZi4Dwuw+A3Anwt2Yd7b4buWyOgpicwR55WnsGLCJLwEWegxPUQXqU8DlQEEFgiCTGyz+yLd+QkAB/FiEYgxwVVHLUHfF7f0VDiJxUBwbKKfEvDjgFfgJj9CNhM0sGDCvFndumGnayLVAQTcHj5EGuiOfItgLVt7/+ZQZDH+Aqqqnq6J1FT6dfR9l8wAX5U4VBCgRaRR43adr8Ta2Y/t61921nb7M7nZjcMVhS4J8HrQ0xFgL+IOfIhD+Y1MUgEE+CHv2HbMBCN8X0sOVEl5D7BBEIelmJNJpAiqlvumRXYEq0Uc7MCKaK65Z5ZgS3RSjE3K6CNqnZ9VkAbQe363wAAAP//2x+eJgAAAAZJREFUAwA3zU+Uwmqq8gAAAABJRU5ErkJggg==';still3.alt='';still3.style.cssText='width:96px;height:132px;image-rendering:pixelated;display:block';let tries=0;
  const more=()=>new Promise(ok=>{const e=document.createElement('script');e.src=tries%2?'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js':'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';e.onload=e.onerror=()=>ok();document.head.append(e)});
