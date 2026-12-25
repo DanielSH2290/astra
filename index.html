@@ -88,6 +88,14 @@ window.LOAD={step(n){goal=Math.max(goal,n)},done(f){goal=11;end=f}}}</script>
 #week .shot{image-rendering:pixelated;display:block;margin:0 auto 10px;width:216px;height:auto}#week canvas.shot{border:4px solid #c45cf0;width:252px}#week .opn h2{font-size:52px}#week .opn .go.wide{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#week *,#week .rays::before,#badges .bdg.new::after{animation:none!important}}
 @media(max-height:660px){#week h2{font-size:38px}.wk7 .ic.sdust{width:32px;height:32px;margin:3px auto 2px}.wk7 b{font-size:26px}.wk7{gap:6px;margin-bottom:10px}#week p{margin-bottom:10px}.bx{width:78px;height:69px}.wk7>div.d7{grid-template-columns:78px 1fr}.wk7>div{padding:5px 4px 6px}}
+/* a sign that drops in from above, stays a few seconds and leaves */
+#learn{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline:max(10px,calc(50% - 210px));z-index:26;display:flex;align-items:center;justify-content:center;gap:14px;background:#0b1422;color:#dfe8ee;border:4px solid #4a6283;box-shadow:inset 0 3px 0 #9db4ca,inset 0 -3px 0 #273852,0 0 0 4px #0a111c,0 10px 0 4px #08102299;padding:12px 12px 13px;text-align:start;font:500 21px/1.08 Handjet,Cousine,monospace;pointer-events:none;transform:translateY(-190px);visibility:hidden}
+#learn img{flex:none;width:57px;height:51px;image-rendering:pixelated}
+#learn b{display:block;font-weight:700;font-size:28px;line-height:1.05;color:#f6c65c}
+#learn.on{animation:dropL 7s linear forwards}
+@keyframes dropL{0%{transform:translateY(-190px);visibility:visible;animation-timing-function:cubic-bezier(.3,0,.7,1)}5%{transform:translateY(14px);animation-timing-function:ease-out}8%{transform:translateY(-9px);animation-timing-function:ease-in}11%{transform:translateY(4px)}13%,92%{transform:none;visibility:visible;animation-timing-function:ease-in}100%{transform:translateY(-190px);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#learn.on{animation:stayL 7s linear forwards!important}@keyframes stayL{0%,95%{transform:none;visibility:visible}100%{transform:none;visibility:hidden}}}
+#intro.go3.alm>:is(.ttl,#say){opacity:1}
 </style>
 <div id="intro">
  <div id="badges"><div class="bdg tap" id="runB" role="button" tabindex="0" aria-label="הפרס היומי"><small>ימים ברציפות</small><div id="streak"></div></div><div class="bdg"><small>אבק כוכבים</small><div id="dustB"><span class="num dust">0</span><s class="ic sdust"></s></div></div><div class="bdg"><small>אתמול, ק״מ</small><div id="dayB"></div></div></div>
@@ -95,6 +103,7 @@ window.LOAD={step(n){goal=Math.max(goal,n)},done(f){goal=11;end=f}}}</script>
  <div id="say"><span>שאלות חדשות כל יום. תשובה נדירה ומהירה מעיפה אותך גבוה יותר.</span></div>
  <div class="act"><button class="go" id="begin">התחל</button><button class="go stk2" id="hangar1"><s class="ic wrench"></s>האנגר</button><button class="go stk2" id="squad1"><s class="ic crew"></s>הטייסת</button><button class="go stk2" id="board1"><s class="ic cup"></s>המובילים</button></div>
 </div>
+<div id="learn" role="status"><img alt=""><div><b>המשחק עדיין לומד מילים!</b>תשובה שלא התקבלה נשמרת ונבדקת.</div></div>
 <main id="game">
 <style>
 #stage{position:relative;flex:1 1 0;min-height:130px;overflow:hidden;direction:ltr}
@@ -2153,7 +2162,7 @@ const room=(()=>{
   for(let y=0;y<CH;y++)for(let x=0;x<W;x++)b(ramp(HULL,.1+((x+y)%8===0||(x-y+800)%8===0?.2:0)+(y===CH-1?.35:0)),x,y,1,1);
   // side walls: pipes, a lamp and a hazard strip
   for(const m of [0,1]){const X=k=>m?W-1-k:k;for(let y=CH;y<FY+20&&y<H;y++){b('#3d5470',X(1),y,1,1);b('#6a86a6',X(2),y,1,1);if(y%19<2){b('#4a6283',X(0),y,1,1);b('#8fa9c0',X(1),y,1,1);b('#8fa9c0',X(2),y,1,1)}}
-   const y0=Math.round((M.top+bot)/2)-5;for(let y=0;y<10;y++)for(let x=3;x<SI-1;x++)b((x+y)%4<2?'#4a6283':'#1b2840',X(x),y0+y,1,1)}
+  }
   // window: frame, space, a nebula and the Earth coming in from the corner
   for(let y=wy-3;y<wy+wh+3;y++)for(let x=wx-3;x<wx+ww+3;x++){if(!inWin(x,y,3))continue;if(!inWin(x,y)){const o=!inWin(x,y,2);b(o?'#121b2b':!inWin(x,y,1)?'#8fa9c0':'#4a6283',x,y,1,1);continue}
    const n1=Math.sin(x*.09+y*.05)+Math.sin(x*.05-y*.13+2)+Math.sin(x*.17+y*.11+4)*.5,k=(n1+2.5)/5;b(ramp(['#0b111f','#0d1526','#121d36','#1c274d','#2a3264'],k*k*1.2+dith(x,y)*.18),x,y,1,1);
@@ -2206,8 +2215,24 @@ const room=(()=>{
     if(go){og.fillStyle='#d3e4ff14';for(const m of [-20,-4,13])og.fillRect(Math.round(tx+m*z),Math.round(ty-6),Math.round(8*z),Math.round(y-ty))}
     put(og,MAN,tx,y,go?Math.round(Math.sin(slip*9)*3)*.03:0,z*sq[0],z*sq[1]);og.restore();O.dataset.on='1'}}
   q.restore()}
+ // a warning lamp on the wall beside the screens. It turns red when the ship is about to leave
+ const ALARM=1300,turn=e=>e/900*6.283; // about one flash a second
+ function lamps(e){
+  const on=t0&&e<ALARM+600,X=Math.round((M.right+5+W)/2)-.5,Y=Math.round(M.y+M.h*.5)-.5,a=turn(e)-2.2,f=on?Math.min(1,e/160)*(e>ALARM?Math.max(0,1-(e-ALARM)/600):1):0,k=f*(.55+.45*Math.sin(turn(e)));
+  // the lamp is screwed flat to the wall, and we look straight at its dome
+  const R=5.6;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const d=Math.hypot(x,y),l=(-x-y)/8;if(d>R+.9)continue;let c;
+   if(d>R)c='#0a111c';else if(d>R-1.3)c=l>.45?'#d5e2ea':l>-.2?'#8fa9c0':'#4a6283';else{const z=Math.sqrt(Math.max(0,1-(d/(R-1.2))**2)),s=.25+z*.45+l*.3;
+    if(f>.05){let w=Math.abs(((Math.atan2(y,x)-a)%3.1416+3.1416)%3.1416);w=Math.min(w,3.1416-w);c=d<1.2||w<.42?'#fff3d8':w<.85?'#ff9a80':k>.5?'#ff3a48':'#d8203a'}else c=s>.78?'#d8485a':s>.52?'#a01c34':s>.3?'#7a1428':'#4a1020';
+    if(x>=-3&&x<=-2&&y>=-3&&y<=-2&&x+y>-6)c='#ffc0b8'}
+   b(c,X+x,Y+y,1,1)}
+  if(!f)return;
+  q.save();q.fillStyle=`rgba(10,2,14,${(.28*f).toFixed(2)})`;q.fillRect(0,0,W,H);q.globalCompositeOperation='lighter';
+  {const G=q.createRadialGradient(X,Y,3,X,Y,W*1.25);G.addColorStop(0,`rgba(255,40,50,${(.48*k).toFixed(3)})`);G.addColorStop(.3,`rgba(230,20,40,${(.27*k).toFixed(3)})`);G.addColorStop(1,'rgba(160,0,30,0)');q.fillStyle=G;q.fillRect(0,0,W,H)}
+  // two beams sweep over the wall as the reflector turns
+  for(const o of [0,3.1416]){const L=W*1.3;for(const [w,v] of [[.24,.13],[.12,.13]]){const G=q.createRadialGradient(X,Y,4,X,Y,L);G.addColorStop(0,`rgba(255,90,80,${(v*1.55*f).toFixed(3)})`);G.addColorStop(1,'rgba(255,40,50,0)');q.fillStyle=G;q.beginPath();q.moveTo(X,Y);q.lineTo(X+Math.cos(a+o-w)*L,Y+Math.sin(a+o-w)*L);q.lineTo(X+Math.cos(a+o+w)*L,Y+Math.sin(a+o+w)*L);q.fill()}}
+  q.restore()}
  function draw(n){
-  const e=t0?n-t0:0,on=t0?Math.min(1,e/420):0,cheer=e>520;
+  const raw=t0?n-t0:0,e=Math.max(0,raw-ALARM),on=raw>ALARM?Math.min(1,e/420):0,cheer=raw>ALARM-500;
   const {SI,f1,FY}=SC;q.drawImage(K,0,0);
   // stars drift past the window, and every few seconds somebody drops by
   {const {wx,wy,ww,wh}=SC;for(let i=0;i<46;i++){const x=Math.floor(wx+(hash(i+3)*ww+n/1000*(i%3===0?1.1:.5))%ww),y=Math.floor(wy+hash(i+71)*wh);if(!inWin(x,y)||Math.hypot(x-(wx+ww*.09),y-(wy+wh+SC.er*.42))<SC.er+4)continue;const t=Math.sin(n/500+i*2.1);b(t>.75?'#ffffff':i%6===0?'#ffb0e6':i%5===0?'#8fe9ff':t<-.6?'#5a6499':'#c9d3ff',x,y,1,1);if(i%15===0&&t>.55){b('#ffffff70',x-1,y,3,1);b('#ffffff70',x,y-1,1,3)}}}
@@ -2221,16 +2246,16 @@ const room=(()=>{
   ink=true;for(const o of M.cells){q.save();q.beginPath();q.rect(o.x-1,o.y-1,M.w+2,M.h+1);q.clip();mini(o.x,o.y,M.w,M.h,o.k,n*.4+o.t);q.restore()}ink=false;
   if(!on)radar(n);else{b('#4a6283',M.x-1,M.y-1,M.w+2,M.h+2);b('#0c1420',M.x,M.y,M.w,M.h)}
   if(!t0)[M,...M.cells].forEach((o,i)=>{guest(o,i,n);snow(o,i,n)});
-  desk(n,cheer);
+  desk(n,cheer);lamps(raw);
   // camera
-  const k=t0?Math.max(0,Math.min(1,(e-560)/1900)):0,s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,z=Math.pow(M.z,s),cx=M.x+M.w/2,cy=M.y+M.h/2,X=cx+(W/2-cx)*s,Y=cy+(H/2-cy)*s;
+  const k=t0?Math.max(0,Math.min(1,(e-380)/1000)):0,s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,z=Math.pow(M.z,s),cx=M.x+M.w/2,cy=M.y+M.h/2,X=cx+(W/2-cx)*s,Y=cy+(H/2-cy)*s;
   g.imageSmoothingEnabled=false;g.drawImage(R,Math.round(X-cx*z),Math.round(Y-cy*z),Math.round(W*z),Math.round(H*z));
   if(on){const w=Math.round(M.w*z*Math.min(1,on*2.5)),h=Math.max(2,Math.round(M.h*z*Math.max(0,on*1.7-.7))),x=Math.round(X-w/2),y=Math.round(Y-h/2);g.drawImage(P,x,y,w,h);const a=Math.max(0,1-(e-300)/350);if(a>0){g.globalAlpha=Math.min(1,a);g.fillStyle='#e8fbff';g.fillRect(x,y,w,h);g.globalAlpha=1}}
-  if(e>2520&&cb){const f=cb;cb=null;dead=true;f()}
+  if(e>1430&&cb){const f=cb;cb=null;dead=true;f()}
  }
  const frame=n=>{if(dead)return;requestAnimationFrame(frame);if(!t0&&n-last<70)return;last=n;draw(n)};
  size();requestAnimationFrame(frame);const again=()=>{if(!dead&&!t0)size()};addEventListener('resize',again);document.fonts?.ready.then(()=>{again();fitTop()});addEventListener('resize',fitTop);
- return{go(f){Snd.power();picture();cb=f;t0=performance.now()},stop(){dead=true},resume(){const was=dead;dead=false;t0=0;cb=null;last=0;size();if(was)requestAnimationFrame(frame)}};
+ return{go(f){picture();cb=f;t0=performance.now();$('say').firstElementChild.textContent='מוכנים להמראה!';intro.classList.add('alm');setTimeout(()=>{intro.classList.remove('alm');if(t0)Snd.power()},ALARM)},stop(){dead=true},resume(){const was=dead;dead=false;t0=0;cb=null;last=0;size();if(was)requestAnimationFrame(frame)}};
 })();
 // somebody who was never here before: first who he is, then the lesson. The control room waits until after it
 let newbie=!NAME&&wantTut;function welcome(){if(NAME){enter();return}const go=()=>askName(()=>enter());if(ACC){$('auth').hidden=true;go();return}signIn(go);$('authT').textContent='ברוך הבא לאסטרה!'}
@@ -2244,7 +2269,7 @@ function enter(now){
  const mid=midGame(),back=mid&&!wantTut,seen=!mid&&!wantTut&&!now&&played();if(seen){const p=past();if(!p)return;S=p}
  if(SERVER&&!mid&&!seen&&!now&&!wantTut){if(!five()){const say=$('say').firstElementChild,B=$('begin');if(B.disabled)return;B.disabled=true;say.textContent='מביא את השאלות של היום…';getDaily().then(()=>{B.disabled=false;if(entered)return;if(five()||played()){showName();if(!played())enter()}else{showName();say.textContent='אין חיבור כרגע. השאלות של היום מגיעות מהאינטרנט, אז בדוק את החיבור ונסה שוב.';dispatchEvent(new Event('resize'))}});return}S=fresh()}entered=true;left=false;S.on=true;S.d||=today();if(wantTut&&!now)beginTut(mid);
  const end=()=>{$('game').inert=false;if(!back)draw();room.stop();intro.classList.add('off');leaving=setTimeout(()=>intro.remove(),now?0:460)};
- intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
+ $('learn').classList.remove('on');intro.classList.add('go3');if(!now&&!calm&&!back&&!seen&&!newbie)room.go(end);else end();
 }
 // ---------- prizes: the first three of every day and week get stardust, on their next visit to the control room ----------
 let PRZ=null,przNext=0,przBusy=false;const PLN=['ראשון','שני','שלישי'];
@@ -2289,6 +2314,8 @@ function takeWeek(at){if(taken()||weekBusy)return;const q=nextW();if((q.n-1)%7+1
   Snd.tier(5);clearInterval(demo);if(F)startDemo();if(w)$('weekU').onclick=()=>{if(F){purse.fire=w[1];pal=fire().pal}else{purse.ship=w[1];three?.use(w[1])}bank();shutWeek()};$('weekZ').onclick=shutWeek;(w?$('weekU'):$('weekZ')).focus({preventScroll:true})},still?300:2050)}
 $('runB').onclick=()=>{if(entered)return;Snd.click();openWeek()};$('runB').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('runB').click()}};
 $('week').addEventListener('keydown',e=>{if(e.key==='Escape')shutWeek()});
+// the sign about the words: once a visit, when nothing else is open
+{$('learn').firstElementChild.src=pixels('.........k.........|........krk........|.......krRrk.......|.......krRrk.......|......krRRrrk......|......krRwwrk......|.....krRRwwrrk.....|.....krRRwwrrk.....|....krRRRwwrrrk....|....krRRRwwrrrk....|...krRRRRwwrrrrk...|...krRRRRRrrrrrk...|..krRRRRRwwrrrrrk..|..krRRRRRwwrrrrrk..|.krRRRRRRrrrrrrrrk.|.krrrrrrrrrrrrrrdk.|..kkkkkkkkkkkkkkk..',{k:'#2a0a14',r:'#e8283c',R:'#ff5a5e',w:'#ffffff',d:'#a01c34'}).toDataURL();let k=0;const t=setInterval(()=>{if(entered){k=0;return}if(document.hidden||swapped||$('load')||!NAME||newbie||SERVER&&!DAY||PRZ?.length&&!$('prize').hidden||!$('week').hidden||document.querySelector('.sheet:not([hidden]),#who:not([hidden]),#auth:not([hidden]),#shop:not([hidden]),#squad:not([hidden]),#board:not([hidden]),#set:not([hidden]),#rep:not([hidden]),#prize:not([hidden]),#toast.on')){k=0;return}if(++k<4)return;clearInterval(t);$('learn').classList.add('on');$('learn').onanimationend=()=>$('learn').classList.remove('on')},500)}
 // it opens by itself once a day, in the lobby, after the first flight. With an account, only once this device has heard from it
 let metAt=0,met=false;document.addEventListener('visibilitychange',()=>{if(!document.hidden){met=false;metAt=0}});setInterval(()=>{if(document.hidden||swapped||entered||$('load')||!NAME||S.tut||wantTut||midGame()||ST.games<1||taken()||weekShut===today()||SERVER&&!DAY)return;if(ACC&&!met){if(!metAt){metAt=Date.now();sync(true).then(()=>{met=true},()=>{met=true})}else if(Date.now()-metAt>9000)met=true;return}
  if(PRZ?.length||!$('prize').hidden||!$('week').hidden||document.querySelector('.sheet:not([hidden]),#who:not([hidden]),#auth:not([hidden]),#shop:not([hidden]),#squad:not([hidden]),#board:not([hidden]),#set:not([hidden]),#rep:not([hidden]),#toast.on'))return;openWeek()},900);
