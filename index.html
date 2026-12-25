@@ -733,7 +733,7 @@ let calmSq=false;
 // tiny pictures of the stations, like emoji, down the side of the squadron's sky
 const DRAWN={};
 function drawing(m){if(DRAWN[m])return DRAWN[m];let c=null;
- if(m===10000)c=GAL;else if(m===12000){c=document.createElement('canvas');c.width=112;c.height=80;blackHole(c.getContext('2d'),56,40,20)}else if(m===14000)c=ART[14000]();else c=MARK.find(o=>o.id===m&&!o.gate)?.s;
+ const part=(w,h,f)=>{c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;f(x)};if(m===7250)part(60,60,x=>{const p=(i,f,X,Y,z)=>{const r=rockPic(i,f);x.drawImage(r,X-r.width*z/2,Y-r.height*z/2,r.width*z,r.height*z)};p(5,14,27,34,2);p(0,3,48,11,2);p(1,9,50,50,2)});else if(m===10000)part(86,62,x=>{x.filter='brightness(1.7)';x.drawImage(SPIRAL,-17,-29)});else if(m===11000){const n=MARK.find(o=>o.id===m)?.s;if(n)part(112,88,x=>{x.filter='brightness(1.35)';x.drawImage(n,-46,-28);x.filter='none';x.globalCompositeOperation='destination-in';x.setTransform(1,0,0,.78,0,0);const f=x.createRadialGradient(56,56,26,56,56,55);f.addColorStop(0,'#000');f.addColorStop(1,'#0000');x.fillStyle=f;x.fillRect(0,0,112,120)})}else if(m===12000){c=document.createElement('canvas');c.width=112;c.height=80;blackHole(c.getContext('2d'),56,40,20)}else if(m===14000)c=ART[14000]();else c=MARK.find(o=>o.id===m&&!o.gate)?.s;
  return c&&c.width>1?DRAWN[m]=c.toDataURL():''}
 const emo=m=>{const u=drawing(m);return u?`<img class="emo" alt="" src="${u}">`:''},reach=km=>km==null?0:places.find(x=>km>=x[0]&&x[2]!==3000)[2];
 // the squadron's sky, from the grass to the stars. It is stretched to today's leader, so whoever flew least is down among the clouds
