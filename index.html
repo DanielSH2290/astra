@@ -1073,7 +1073,7 @@ function talkBox(){clearInterval(talkT);const B=panel.querySelector('.rpg');if(!
 
 // ---------- sound: everything is synthesised here, then crushed to a few levels for a retro grain ----------
 const Snd=(()=>{
- let C=null,fx,mus,musF,eng,engF,engO,nz,timer=0,step=0,nextT=0,lastTick=0,fxV,vox,band,duck,radio,doom,dark=false,talk=0,air,tune=0,tuneQ=0; // tune: 0 not here yet, 1 playing, -1 could not load, so the older tune plays instead
+ let C=null,fx,mus,musF,eng,engF,engO,nz,timer=0,step=0,nextT=0,lastTick=-9,lastPuff=-9,rise=null,airF,fxV,vox,band,duck,radio,doom,dark=false,talk=0,air,tune=0,tuneQ=0; // tune: 0 not here yet, 1 playing, -1 could not load, so the older tune plays instead
  const soft=()=>CFG.calm&&tune>=0;
  // the file holds the 64 second loop with half a second more on each side, so the seam cannot be heard whatever a phone adds at the ends
  function fetchTune(){if(!C||tune||tuneQ||!CFG.calm||!(CFG.music>0))return;tuneQ=1;const ctx=C;fetch('calm.mp3?1').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const w=ctx.decodeAudioData(b,ok,no);w?.catch?.(no)})).then(b=>{const n=ctx.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.5;n.loopEnd=64.5;n.connect(air);n.start(0,.5);tune=1;apply()}).catch(()=>{tuneQ=0;tune=-1;apply();setTimeout(()=>{if(tune<0)tune=0,fetchTune()},60000)})}
@@ -1089,7 +1089,7 @@ const Snd=(()=>{
   vox=C.createGain();
   // the radio: a narrow band, overdriven a little, like mission control in an old helmet
   radio=C.createBiquadFilter();radio.type='highpass';radio.frequency.value=520;radio.Q.value=.8;const lp=C.createBiquadFilter(),dr=C.createWaveShaper(),dc=new Float32Array(1024);lp.type='lowpass';lp.frequency.value=2500;lp.Q.value=1.6;for(let i=0;i<1024;i++)dc[i]=Math.tanh((i/511.5-1)*5)*.5;dr.curve=dc;const lp2=C.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=2900;radio.connect(lp).connect(dr).connect(lp2).connect(vox);
-  const grit=C.createWaveShaper(),gv=new Float32Array(2048);for(let i=0;i<2048;i++)gv[i]=Math.round((i/1023.5-1)*40)/40;grit.curve=gv;const airF=C.createBiquadFilter();airF.type='lowpass';airF.frequency.value=5200;band=C.createGain();band.gain.value=1;band.connect(grit);vox.connect(grit).connect(airF).connect(fxV);
+  const grit=C.createWaveShaper(),gv=new Float32Array(2048);for(let i=0;i<2048;i++)gv[i]=Math.round((i/1023.5-1)*40)/40;grit.curve=gv;airF=C.createBiquadFilter();airF.type='lowpass';airF.frequency.value=5200;band=C.createGain();band.gain.value=1;band.connect(grit);vox.connect(grit).connect(airF).connect(fxV);
   const len=C.sampleRate*2;nz=C.createBuffer(1,len,C.sampleRate);const d=nz.getChannelData(0);let v=0;for(let i=0;i<len;i++){if(i%7===0)v=Math.random()*2-1;d[i]=v} // sampled-and-held noise
   // the engine: a soft, breathing rumble. Smooth brown noise with a seamless loop, and it skips the crusher
   const el=C.sampleRate*4,xf=C.sampleRate>>1,raw=new Float32Array(el+xf);let br=0,top=0;for(let i=0;i<raw.length;i++){br=br*.985+(Math.random()*2-1)*.12;raw[i]=br;top=Math.max(top,Math.abs(br))}
@@ -1157,7 +1157,7 @@ const Snd=(()=>{
   hole(){const bus=band;[38,45,50,57].forEach((n,i)=>tone(hz(n),3.2,{bus,hold:.4,to:hz(n-5),type:'triangle',v:.07,a:.5}));noise(3,{bus,f:700,to:90,v:.1,a:.7})}};
  const S0={boot,ok,apply,
   frame(pw,flying,alt){if(!C)return;const t=C.currentTime;if(dark!==alt>=9960){dark=!dark;step=0;nextT=t+.06;apply()}eng.gain.setTargetAtTime(flying?Math.min(.46,.14+pw*.125)*(t<talk?.4:1):0,t,.22);engF.frequency.setTargetAtTime(270+Math.min(3,pw)*150,t,.3);engO.frequency.setTargetAtTime(52+Math.min(3,pw)*7,t,.3);musF.frequency.setTargetAtTime(1000+Math.min(1,alt/12000)*1900,t,.6)},
-  quiet(){if(!C)return;const t=C.currentTime;for(const b of [vox,band])b.gain.setTargetAtTime(0,t,.05);if(talk>t){talk=t;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(1,t,.3)}},
+  quiet(){if(!C)return;const t=C.currentTime;if(rise){rise.gain.cancelScheduledValues(t);rise.gain.setTargetAtTime(0,t,.05)}for(const b of [vox,band])b.gain.setTargetAtTime(0,t,.05);if(talk>t){talk=t;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(1,t,.3)}},
   key(){if(ok())tone(520+Math.random()*160,.035,{v:.09})},
   click(){if(ok()){tone(330,.05,{v:.16});tone(495,.07,{v:.13,at:.045})}},
   bad(){if(ok())run([51,46],.1,.14,{v:.16,type:'sawtooth'})},
@@ -1165,8 +1165,10 @@ const Snd=(()=>{
   skip(){if(ok())tone(300,.28,{to:110,v:.14})},
   second(m){if(ok())tone(m>1.8?880:660,.04,{v:.11})},
   power(){if(ok()){noise(.12,{f:5000,v:.2});tone(60,.5,{to:950,type:'sawtooth',v:.1});run([60,64,67,72],.07,.16,{v:.1,at:.35})}},
-  tick(p){const n=performance.now();if(!ok()||n-lastTick<62)return;lastTick=n;const f=260*Math.pow(2,p*1.7);tone(f,.05,{v:.11});tone(f*2,.025,{v:.07})},
-  cough(){if(ok()){noise(.13,{f:420,to:90,v:.5});tone(95,.12,{to:38,type:'sawtooth',v:.22})}},
+  tick(p){if(!ok())return;const t=C.currentTime;if(!rise){rise=C.createGain();rise.gain.value=0;rise.connect(airF);rise.o=[1,1.5,2.005].map((m,i)=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=220*m;g.gain.value=[1,.4,.22][i];o.connect(g).connect(rise);o.start();return[o,m]})}
+   const f=196*Math.pow(2,p*1.15),fresh=t-lastTick>.4;lastTick=t;for(const [o,m] of rise.o){if(fresh){o.frequency.cancelScheduledValues(t);o.frequency.setValueAtTime(f*m,t)}else o.frequency.setTargetAtTime(f*m,t,.09)}
+   const g=rise.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.038,t,.22);g.setTargetAtTime(0,t+.12,.25)},
+  cough(){if(!ok())return;const t=C.currentTime;if(t-lastPuff<.34)return;lastPuff=t;noise(.34,{bus:airF,f:300,to:90,v:.2,a:.05});tone(82,.3,{bus:airF,to:46,type:'sine',v:.2,a:.03})},
   boom(k,z=1){if(!ok()||!k)return;const v=Math.min(.5,(.11+k*.065)*z);noise(.4+k*.2,{f:500+k*260,to:70,v,a:.02});tone(130,.35+k*.13,{to:28,type:'triangle',v:Math.min(.8,v*1.3)});if(k>3)noise(.9,{f:3000,to:500,type:'bandpass',v:.07,at:.03,a:.05})},
   tier(k){if(!ok())return;[()=>run([48,44,41],.13,.16,{v:.15,type:'sawtooth'}),()=>run([60,64],.08,.12,{v:.14}),()=>run([60,64,67],.075,.15,{v:.14}),()=>run([60,65,69,72],.07,.18,{v:.14}),()=>run([60,64,67,72,76],.065,.22,{v:.14}),()=>{run([57,60,64,67,72,76,79,84],.055,.3,{v:.13});run([69,76,81],.0,.9,{type:'triangle',v:.12,at:.46,vib:[6,7]})}][k]()},
   whoosh(){if(ok()){noise(.62,{f:350,to:4200,type:'bandpass',q:2.500,v:.3,a:.3});tone(180,.6,{to:760,v:.06})}},
@@ -2526,7 +2528,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='4a49796a0a87';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='1b57cea9e1bd';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;
