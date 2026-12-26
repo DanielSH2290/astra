@@ -1067,13 +1067,13 @@ function talkBox(){clearInterval(talkT);const B=panel.querySelector('.rpg');if(!
  face(0);if(!GPIC.complete)GPIC.addEventListener('load',()=>face(0),{once:true});
  if(!still){const sr=document.createElement('span');sr.className='srt';sr.textContent=P.textContent;const w=document.createTreeWalker(P,NodeFilter.SHOW_TEXT),T=[];while(w.nextNode())T.push(w.currentNode);
   for(const n of T){const f=document.createDocumentFragment();for(const word of n.data.split(/(\s+)/)){if(!word)continue;if(/^\s+$/.test(word)){f.append(word);continue}const u=document.createElement('span');u.style.whiteSpace='nowrap';u.setAttribute('aria-hidden','true');for(const c of word){const e=document.createElement('i');e.textContent=c;e.style.visibility='hidden';u.append(e);L.push(e)}f.append(u)}n.replaceWith(f)}P.append(sr)}
- let n=0,t=0;const all=()=>{if(n<L.length)Snd.hush();while(n<L.length)L[n++].style.visibility=''};B.onclick=all;const sec=L.length?Snd.say(P.querySelector('.srt').textContent,her)||L.length/32:0,per=Math.max(1,L.length/(sec*12));let due=0;
- talkT=setInterval(()=>{if(!V.isConnected){clearInterval(talkT);Snd.hush();return}t++;if(n<L.length){due+=per;while(n<due&&n<L.length)L[n++].style.visibility='';face([2,3,2,0][(t>>1)%4],t%8<2?2:1)}else{B.classList.add('end');face(t%40<2?1:0)}},still?400:83)}
+ let n=0,t=0;const all=()=>{while(n<L.length)L[n++].style.visibility=''};B.onclick=all;const seen=()=>!document.querySelector('#intro:not(.off)');
+ talkT=setInterval(()=>{if(!V.isConnected){clearInterval(talkT);return}if(!seen())return;t++;if(n<L.length){for(let i=0;i<2&&n<L.length;i++)L[n++].style.visibility='';if(L[n-1].textContent.trim())Snd.type();face([2,3,2,0][(t>>1)%4],t%8<2?2:1)}else{B.classList.add('end');face(t%40<2?1:0)}},still?400:83)}
 
 
 // ---------- sound: everything is synthesised here, then crushed to a few levels for a retro grain ----------
 const Snd=(()=>{
- let C=null,fx,mus,musF,eng,engF,engO,nz,timer=0,step=0,nextT=0,lastTick=-9,lastPuff=-9,jet,jetF,said=null,rise=null,airF,fxV,vox,band,duck,radio,doom,dark=false,talk=0,air,tune=0,tuneQ=0; // tune: 0 not here yet, 1 playing, -1 could not load, so the older tune plays instead
+ let C=null,fx,mus,musF,eng,engF,engO,nz,timer=0,step=0,nextT=0,lastTick=-9,lastPuff=-9,jet,jetF,hum,rise=null,airF,fxV,vox,band,duck,radio,doom,dark=false,talk=0,air,tune=0,tuneQ=0; // tune: 0 not here yet, 1 playing, -1 could not load, so the older tune plays instead
  const soft=()=>CFG.calm&&tune>=0;
  // the file holds the 64 second loop with half a second more on each side, so the seam cannot be heard whatever a phone adds at the ends
  function fetchTune(){if(!C||tune||tuneQ||!CFG.calm||!(CFG.music>0))return;tuneQ=1;const ctx=C;fetch('calm.mp3?1').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const w=ctx.decodeAudioData(b,ok,no);w?.catch?.(no)})).then(b=>{const n=ctx.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.5;n.loopEnd=64.5;n.connect(air);n.start(0,.5);tune=1;apply()}).catch(()=>{tuneQ=0;tune=-1;apply();setTimeout(()=>{if(tune<0)tune=0,fetchTune()},60000)})}
@@ -1095,7 +1095,7 @@ const Snd=(()=>{
   const el=C.sampleRate*4,xf=C.sampleRate>>1,raw=new Float32Array(el+xf);let br=0,top=0;for(let i=0;i<raw.length;i++){br=br*.985+(Math.random()*2-1)*.12;raw[i]=br;top=Math.max(top,Math.abs(br))}
   const eb=C.createBuffer(1,el,C.sampleRate),ed=eb.getChannelData(0);for(let i=0;i<el;i++){const k=i<xf?i/xf:1;ed[i]=(raw[i]*Math.sqrt(k)+(i<xf?raw[el+i]*Math.sqrt(1-k):0))/top}
   const n=C.createBufferSource();n.buffer=eb;n.loop=true;engF=C.createBiquadFilter();engF.type='lowpass';engF.frequency.value=180;engF.Q.value=.3;eng=C.createGain();eng.gain.value=0;const sway=C.createGain(),sl=C.createOscillator(),sg=C.createGain();sway.gain.value=.85;sl.frequency.value=.7;sg.gain.value=.15;sl.connect(sg).connect(sway.gain);sl.start();n.connect(engF).connect(sway).connect(eng).connect(fxV);n.start();
-  const jl=C.sampleRate*3,jb=C.createBuffer(1,jl,C.sampleRate),jd=jb.getChannelData(0);for(let i=0;i<jl;i++)jd[i]=Math.random()*2-1;const jn=C.createBufferSource(),jh=C.createBiquadFilter();jn.buffer=jb;jn.loop=true;jetF=C.createBiquadFilter();jetF.type='lowpass';jetF.frequency.value=500;jetF.Q.value=.3;jh.type='highpass';jh.frequency.value=170;jh.Q.value=.3;jet=C.createGain();jet.gain.value=0;jn.connect(jetF).connect(jh).connect(jet).connect(sway);jn.start();
+  const jl=C.sampleRate*3,jb=C.createBuffer(1,jl,C.sampleRate),jd=jb.getChannelData(0);{let q=0,m=0;for(let i=0;i<jl;i++){q=q*.972+(Math.random()*2-1)*.028;jd[i]=q;m=Math.max(m,Math.abs(q))}for(let i=0;i<jl;i++)jd[i]*=Math.min(1,i/9000,(jl-i)/9000)*.2/m+.8/m}const jn=C.createBufferSource(),jh=C.createBiquadFilter();jn.buffer=jb;jn.loop=true;jetF=C.createBiquadFilter();jetF.type='lowpass';jetF.frequency.value=260;jetF.Q.value=.3;jh.type='highpass';jh.frequency.value=170;jh.Q.value=.3;jet=C.createGain();jet.gain.value=0;jn.connect(jetF).connect(jh).connect(jet).connect(sway);jn.start();hum=C.createGain();hum.gain.value=0;hum.connect(airF);for(const [f,v] of [[98,1],[98.6,.8],[147,.55],[196.4,.35],[294,.12]]){const o=C.createOscillator(),q=C.createGain();o.type='sine';o.frequency.value=f;q.gain.value=v;o.connect(q).connect(hum);o.start()}
   engO=C.createOscillator();engO.type='sine';engO.frequency.value=55;const og=C.createGain();og.gain.value=.12;engO.connect(og).connect(eng);engO.start();
   apply();nextT=C.currentTime+.1;timer=setInterval(song,90);C.resume().catch(()=>{});
  }
@@ -1157,7 +1157,7 @@ const Snd=(()=>{
   // arrival: a long soft sigh downwards; the background tune itself turns dark (see gloom)
   hole(){const bus=band;[38,45,50,57].forEach((n,i)=>tone(hz(n),3.2,{bus,hold:.4,to:hz(n-5),type:'triangle',v:.07,a:.5}));noise(3,{bus,f:700,to:90,v:.1,a:.7})}};
  const S0={boot,ok,apply,
-  frame(pw,flying,alt){if(!C)return;const t=C.currentTime;if(dark!==alt>=9960){dark=!dark;step=0;nextT=t+.06;apply()}eng.gain.setTargetAtTime(flying?Math.min(.46,.14+pw*.125)*(t<talk?.4:1):0,t,.22);jet.gain.setTargetAtTime(flying?Math.min(.62,.1+pw*.37)*(t<talk?.5:1):0,t,flying?.3:.5);jetF.frequency.setTargetAtTime(420+Math.min(3,pw)*330,t,.35);engF.frequency.setTargetAtTime(270+Math.min(3,pw)*150,t,.3);engO.frequency.setTargetAtTime(52+Math.min(3,pw)*7,t,.3);musF.frequency.setTargetAtTime(1000+Math.min(1,alt/12000)*1900,t,.6)},
+  frame(pw,flying,alt){if(!C)return;const t=C.currentTime;if(dark!==alt>=9960){dark=!dark;step=0;nextT=t+.06;apply()}eng.gain.setTargetAtTime(flying?Math.min(.46,.14+pw*.125)*(t<talk?.4:1):0,t,.22);jet.gain.setTargetAtTime(flying?Math.min(.55,.1+pw*.32)*(t<talk?.5:1):0,t,flying?.45:.6);jetF.frequency.setTargetAtTime(220+Math.min(3,pw)*70,t,.5);hum.gain.setTargetAtTime(flying?Math.min(.05,.012+pw*.028)*(t<talk?.5:1):0,t,flying?.5:.7);engF.frequency.setTargetAtTime(270+Math.min(3,pw)*150,t,.3);engO.frequency.setTargetAtTime(52+Math.min(3,pw)*7,t,.3);musF.frequency.setTargetAtTime(1000+Math.min(1,alt/12000)*1900,t,.6)},
   quiet(){if(!C)return;const t=C.currentTime;if(rise){rise.gain.cancelScheduledValues(t);rise.gain.setTargetAtTime(0,t,.05)}for(const b of [vox,band])b.gain.setTargetAtTime(0,t,.05);if(talk>t){talk=t;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(1,t,.3)}},
   key(){if(ok())tone(520+Math.random()*160,.035,{v:.09})},
   click(){if(ok()){tone(330,.05,{v:.16});tone(495,.07,{v:.13,at:.045})}},
@@ -1170,7 +1170,7 @@ const Snd=(()=>{
    const f=196*Math.pow(2,p*1.15),fresh=t-lastTick>.4;lastTick=t;for(const [o,m] of rise.o){if(fresh){o.frequency.cancelScheduledValues(t);o.frequency.setValueAtTime(f*m,t)}else o.frequency.setTargetAtTime(f*m,t,.09)}
    const g=rise.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.038,t,.22);g.setTargetAtTime(0,t+.12,.25)},
   cough(){if(!ok())return;const t=C.currentTime;if(t-lastPuff<.34)return;lastPuff=t;noise(.34,{bus:airF,f:300,to:90,v:.2,a:.05});tone(82,.3,{bus:airF,to:46,type:'sine',v:.2,a:.03})},
-  boom(k,z=1){if(!ok()||!k)return;z=Math.min(1.5,z);noise(1.7+k*.15,{bus:airF,f:620+k*110,to:260,v:(.038+k*.007)*z,a:.34});tone(73,1.1+k*.08,{bus:airF,to:55,type:'sine',v:(.08+k*.016)*z,a:.22});[50,57,62,66,69].slice(0,k).forEach((n,i)=>tone(hz(n),1.9,{bus:airF,type:'triangle',v:.03,a:.4,at:i*.05,vib:[3.5,1]}))},
+  boom(k,z=1){if(!ok()||!k)return;z=Math.min(1.5,z);noise(1.7+k*.15,{bus:airF,f:300+k*35,to:130,v:(.045+k*.008)*z,a:.34});tone(73,1.1+k*.08,{bus:airF,to:55,type:'sine',v:(.08+k*.016)*z,a:.22});[50,57,62,66,69].slice(0,k).forEach((n,i)=>tone(hz(n),1.9,{bus:airF,type:'triangle',v:.03,a:.4,at:i*.05,vib:[3.5,1]}))},
   tier(k){if(!ok())return;[()=>run([53,50,48],.16,.3,{bus:airF,v:.08,a:.02,type:'triangle'}),()=>run([60,64],.08,.12,{v:.14}),()=>run([60,64,67],.075,.15,{v:.14}),()=>run([60,65,69,72],.07,.18,{v:.14}),()=>run([60,64,67,72,76],.065,.22,{v:.14}),()=>{run([57,60,64,67,72,76,79,84],.055,.3,{v:.13});run([69,76,81],.0,.9,{type:'triangle',v:.12,at:.46,vib:[6,7]})}][k]()},
   whoosh(){if(ok())noise(.8,{bus:airF,f:300,to:1300,type:'bandpass',q:1.1,v:.12,a:.42})},
   hit(m){if(!ok())return;const up=Math.round((m-1)*3.5),b={bus:airF,type:'triangle'};tone(98,.45,{bus:airF,type:'sine',to:73,v:.13,a:.05});run([64+up,68+up,71+up,76+up],.05,.7,{...b,v:.09,a:.015});tone(hz(88+up),.8,{...b,type:'sine',v:.05,at:.2,a:.02})},
@@ -1178,23 +1178,8 @@ const Snd=(()=>{
    else if(o.move==='fly')noise(1.9,{f:500,to:1500,type:'bandpass',v:.13,a:.8});
    else run([67,74,79],.1,.34,{type:'triangle',v:.13})},
   exit(){if(!ok())return;hushFor(1.6,.4);noise(2,{bus:airF,f:900,to:180,v:.1,a:.6});tone(73,1.6,{bus:airF,to:49,type:'sine',v:.13,a:.45});run([64,71,76,83],.13,1.5,{bus:airF,type:'triangle',v:.1,a:.05,at:.35})},
-  hush(){if(said&&C){const t=C.currentTime;said.gain.cancelScheduledValues(t);said.gain.setTargetAtTime(0,t,.05);said=null}},
-  // speech without words: syllables follow the letters of the text, stressed ones are longer and higher, a sentence drifts down, a question turns up. Returns its length
-  say(text,her){if(!ok())return 0;this.hush();const R=(a,b)=>a+Math.random()*(b-a),S=[],CN={ב:'b',פ:'b',מ:'m',נ:'l',ל:'l',ר:'l',ג:'g',ק:'k',כ:'k',ח:'k',ד:'d',ט:'d',ת:'d',ז:'s',ס:'s',ש:'s',צ:'s'},key={i:'i',o:'o',u:'u'};
-   for(const sent of text.replace(/\d+[.,]?\d*%?/g,'שלמש').split(/(?<=[.?!:])\s+/)){const ask=/\?$/.test(sent),W=sent.split(/\s+/).filter(Boolean),at=S.length;
-    W.forEach((w,wi)=>{const L=[...w].filter(c=>/[א-ת]/.test(c)),q=[];for(let k=0;k<L.length;k++){const c=L[k],n=L[k+1],last=k===L.length-1;if(last&&k&&!'הא'.includes(c)&&q.length)continue;if('יו'.includes(c)&&q.length)continue;q.push([CN[c]||'-',n==='י'?'i':n==='ו'?(k%2?'u':'o'):last||n==='ה'?'a':'aeae'[(k*3+c.charCodeAt(0))%4]])}
-     if(!q.length)return;q.splice(4);q.forEach(([c,v],k)=>{const st=k===q.length-1,p=wi/Math.max(1,W.length-1);S.push({c,v,d:(st?R(.15,.19):R(.095,.125))+(wi===W.length-1&&st?.09:0),n:3-6*p+(st?R(1.6,3.4):R(-1.2,.8))+(ask&&wi===W.length-1&&st?6.5:0),end:st,gap:!st?0:/[,;]$/.test(w)?.14:Math.random()<.22?.05:0})})});
-    if(S.length>at)S[S.length-1].gap=.24}
-   if(!S.length)return 0;const whole=S.reduce((a,x)=>a+x.d+x.gap,0),fit=Math.min(1,5.2/whole),t0=C.currentTime+.04,f0=her?196:116,size=her?1.16:1,o=C.createOscillator(),lp=C.createBiquadFilter(),br=C.createBufferSource(),bg=C.createGain(),mouth=C.createGain(),out=said=C.createGain(),j=C.createOscillator(),jg=C.createGain();
-   o.type='sawtooth';lp.type='lowpass';lp.frequency.value=her?2600:2100;lp.Q.value=.2;br.buffer=nz;br.loop=true;bg.gain.value=.05;o.connect(lp);br.connect(bg).connect(lp);j.frequency.value=5.1;jg.gain.value=f0*.008;j.connect(jg).connect(o.frequency);mouth.gain.value=0;out.gain.value=her?.055:.07;mouth.connect(out).connect(airF);
-   const F=[0,1,2].map(i=>{const b=C.createBiquadFilter(),g=C.createGain();b.type='bandpass';b.Q.value=[4,7,8][i];g.gain.value=[1.5,.85,.32][i];lp.connect(b).connect(g).connect(mouth);b.frequency.value=[500,1500,2500][i]*size;return b}),thin=C.createGain();thin.gain.value=.05;lp.connect(thin).connect(mouth);
-   let t=t0;const G=mouth.gain;o.frequency.setValueAtTime(f0*1.15,t);G.setValueAtTime(0,t);
-   for(const x of S){const d=x.d*fit,f=f0*Math.pow(2,x.n/12),M=MOUTH[x.v],lo=x.c==='m'||x.c==='l'?.4:x.c==='-'?.6:.12,from=x.c==='b'||x.c==='m'?[.5,.65,.9]:x.c==='l'||x.c==='d'?[.65,1.1,1]:[.7,1.15,1];
-    o.frequency.setTargetAtTime(f,t,.035);if(x.end)o.frequency.setTargetAtTime(f*(x.n>5?1.12:.93),t+d*.55,.05);
-    F.forEach((b,i)=>{b.frequency.setTargetAtTime(M[i]*from[i]*size,t,.012);b.frequency.setTargetAtTime(M[i]*size,t+d*.22,.03)});
-    G.setTargetAtTime(lo,t,.012);G.setTargetAtTime(x.end?1:.72,t+d*.24,.022);G.setTargetAtTime(x.gap?0:.4,t+d*.82,.03);
-    if(x.c==='s'||x.c==='k')noise(x.c==='s'?.07:.03,{bus:out,f:x.c==='s'?4600:1900,type:'bandpass',q:1.2,v:x.c==='s'?.1:.12,a:.012,at:Math.max(0,t-C.currentTime)});t+=d+x.gap*fit}
-   G.setTargetAtTime(0,t,.04);for(const n of [o,br,j]){n.start(t0);n.stop(t+.3)}return t-C.currentTime},
+  // one soft key: a tiny muffled tap with a little wood under it
+  type(){if(!ok())return;const q=.8+Math.random()*.45;noise(.03,{bus:airF,f:1500*q,to:600,v:.035,a:.002});tone(210*q,.035,{bus:airF,to:140,type:'sine',v:.03,a:.003})},
   buy(){if(ok()){run([76,83],.07,.2,{v:.15});run([64,67,72,76],.07,.24,{v:.12,at:.18})}},
   end(sc){if(!ok())return;sc=deep(sc);const n=sc>=10000?[60,64,67,72,76,79,84]:sc>=5000?[60,64,67,72,76]:sc>=1500?[60,64,67]:[57,55,52];run(n,.11,.3,{v:.14});run([48,55],0,.9,{type:'triangle',v:.17,at:n.length*.11})}};
  return Object.assign(S0,{init(){for(const ev of ['pointerdown','keydown'])addEventListener(ev,boot,true);document.addEventListener('visibilitychange',()=>{if(C)document.hidden?C.suspend():C.resume().catch(()=>{})})}});
@@ -2545,7 +2530,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='1bcb542f0ade';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='19758be77947';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;
