@@ -243,6 +243,7 @@ p{margin:4px 0 8px}
  <header><h2 id="setT">הגדרות</h2><button class="go" id="setX">חזרה</button></header>
  <p id="setM" class="note"></p>
  <label class="opt" for="vMusic"><span>מוזיקה</span><output id="oMusic"></output><input type="range" id="vMusic" min="0" max="10" step="1"></label>
+ <div class="opt"><span id="tCalmN">סגנון המוזיקה</span><button class="go tog" id="tCalm" aria-describedby="tCalmN"></button></div>
  <label class="opt" for="vFx"><span>אפקטים</span><output id="oFx"></output><input type="range" id="vFx" min="0" max="10" step="1"></label>
  <div class="opt"><span>קצב טיסה</span><button class="go tog" id="tFast"></button></div>
  <div class="opt"><span>רעידות והבזקים</span><button class="go tog" id="tShake"></button></div>
@@ -872,12 +873,12 @@ function drawSquad(){
 $('squad1').onclick=openSquad;$('sqX').onclick=closeSquad;$('squad').addEventListener('keydown',e=>{if(e.key==='Escape')closeSquad()});
 
 // ---------- settings ----------
-const CFG={music:7,fx:8,fast:false,shake:true,lines:true};
+const CFG={music:7,calm:true,fx:8,fast:false,shake:true,lines:true};
 try{const q=JSON.parse(localStorage.getItem('rare-cfg'));if(q)for(const k in CFG)if(typeof q[k]===typeof CFG[k])CFG[k]=q[k];CFG.music=Math.max(0,Math.min(10,CFG.music));CFG.fx=Math.max(0,Math.min(10,CFG.fx))}catch{}
 const pace=()=>CFG.fast?.55:1;
 function applyCfg(){
  $('vMusic').value=CFG.music;$('vFx').value=CFG.fx;$('oMusic').textContent=CFG.music||'כבוי';$('oFx').textContent=CFG.fx||'כבוי';
- for(const [id,on,a,b] of [['tFast',!CFG.fast,'רגיל','מהיר'],['tShake',CFG.shake,'פועל','כבוי'],['tLines',CFG.lines,'פועל','כבוי']]){const e=$(id);e.textContent=on?a:b;e.classList.toggle('off',!on);if(id!=='tFast')e.setAttribute('aria-pressed',on)}
+ for(const [id,on,a,b] of [['tCalm',CFG.calm,'רגועה','קצבית'],['tFast',!CFG.fast,'רגיל','מהיר'],['tShake',CFG.shake,'פועל','כבוי'],['tLines',CFG.lines,'פועל','כבוי']]){const e=$(id);e.textContent=on?a:b;e.classList.toggle('off',!on);if(id!=='tFast'&&id!=='tCalm')e.setAttribute('aria-pressed',on)}
  document.documentElement.classList.toggle('nolines',!CFG.lines);Snd.apply();try{localStorage.setItem('rare-cfg',JSON.stringify(CFG))}catch{}
 }
 // ---------- reports: something is broken, an idea for a question, an answer the game should know. The question on the screen goes along ----------
@@ -993,7 +994,7 @@ function closeSet(){Snd.click();$('set').hidden=true;setFrom?.focus?.()}
 function initCfg(){askTag();setTimeout(gift,400);
  $('gear').onclick=openSet;$('setX').onclick=closeSet;$('set').addEventListener('keydown',e=>{if(e.key==='Escape')closeSet()});
  $('vMusic').oninput=e=>{CFG.music=+e.target.value;applyCfg()};$('vFx').oninput=e=>{CFG.fx=+e.target.value;applyCfg();Snd.click()};
- $('tFast').onclick=()=>{CFG.fast=!CFG.fast;applyCfg();Snd.click()};$('tShake').onclick=()=>{CFG.shake=!CFG.shake;applyCfg();Snd.click()};$('tLines').onclick=()=>{CFG.lines=!CFG.lines;applyCfg();Snd.click()};
+ $('tCalm').onclick=()=>{CFG.calm=!CFG.calm;applyCfg();Snd.click()};$('tFast').onclick=()=>{CFG.fast=!CFG.fast;applyCfg();Snd.click()};$('tShake').onclick=()=>{CFG.shake=!CFG.shake;applyCfg();Snd.click()};$('tLines').onclick=()=>{CFG.lines=!CFG.lines;applyCfg();Snd.click()};
  $('tTut').onclick=()=>{if(flying)return;$('set').hidden=true;wantTut=true;if(entered)beginTut(midGame());else enter()};
  applyCfg();showName();
 }
@@ -1072,19 +1073,23 @@ function talkBox(){clearInterval(talkT);const B=panel.querySelector('.rpg');if(!
 
 // ---------- sound: everything is synthesised here, then crushed to a few levels for a retro grain ----------
 const Snd=(()=>{
- let C=null,fx,mus,musF,eng,engF,engO,nz,timer=0,step=0,nextT=0,lastTick=0,fxV,vox,band,duck,radio,doom,dark=false,talk=0;
+ let C=null,fx,mus,musF,eng,engF,engO,nz,timer=0,step=0,nextT=0,lastTick=0,fxV,vox,band,duck,radio,doom,dark=false,talk=0,air,tune=0,tuneQ=0; // tune: 0 not here yet, 1 playing, -1 could not load, so the older tune plays instead
+ const soft=()=>CFG.calm&&tune>=0;
+ // the file holds the 64 second loop with half a second more on each side, so the seam cannot be heard whatever a phone adds at the ends
+ function fetchTune(){if(!C||tune||tuneQ||!CFG.calm||!(CFG.music>0))return;tuneQ=1;const ctx=C;fetch('calm.mp3?1').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const w=ctx.decodeAudioData(b,ok,no);w?.catch?.(no)})).then(b=>{const n=ctx.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.5;n.loopEnd=64.5;n.connect(air);n.start(0,.5);tune=1;apply()}).catch(()=>{tuneQ=0;tune=-1;apply();setTimeout(()=>{if(tune<0)tune=0,fetchTune()},60000)})}
+
  const hz=n=>440*Math.pow(2,(n-69)/12);
  function boot(){
   if(C){if(C.state!=='running')C.resume().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();
   const out=C.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=6;const vol=C.createGain();vol.gain.value=.8;out.connect(vol).connect(C.destination);
   const crush=C.createWaveShaper(),cv=new Float32Array(2048);for(let i=0;i<2048;i++)cv[i]=Math.round((i/1023.5-1)*18)/18;crush.curve=cv;const warm=C.createBiquadFilter();warm.type='lowpass';warm.frequency.value=6500;
   fx=C.createGain();fx.gain.value=.55;fxV=C.createGain();fxV.gain.value=0;fx.connect(crush).connect(warm).connect(fxV).connect(out);
-  mus=C.createGain();mus.gain.value=0;musF=C.createBiquadFilter();musF.type='lowpass';musF.frequency.value=1100;musF.Q.value=2;duck=C.createGain();mus.connect(musF).connect(duck).connect(out);
+  mus=C.createGain();mus.gain.value=0;musF=C.createBiquadFilter();musF.type='lowpass';musF.frequency.value=1100;musF.Q.value=2;duck=C.createGain();mus.connect(musF).connect(duck).connect(out);air=C.createGain();air.gain.value=0;air.connect(duck);
   doom=C.createGain();doom.gain.value=0;const dl=C.createBiquadFilter(),de=C.createDelay(2),df=C.createGain(),dw=C.createGain();dl.type='lowpass';dl.frequency.value=1500;dl.Q.value=.4;de.delayTime.value=.63;df.gain.value=.48;dw.gain.value=.5;dl.connect(doom);dl.connect(de);de.connect(df).connect(de);de.connect(dw).connect(doom);doom.in=dl;doom.connect(out);
   vox=C.createGain();
   // the radio: a narrow band, overdriven a little, like mission control in an old helmet
   radio=C.createBiquadFilter();radio.type='highpass';radio.frequency.value=520;radio.Q.value=.8;const lp=C.createBiquadFilter(),dr=C.createWaveShaper(),dc=new Float32Array(1024);lp.type='lowpass';lp.frequency.value=2500;lp.Q.value=1.6;for(let i=0;i<1024;i++)dc[i]=Math.tanh((i/511.5-1)*5)*.5;dr.curve=dc;const lp2=C.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=2900;radio.connect(lp).connect(dr).connect(lp2).connect(vox);
-  const grit=C.createWaveShaper(),gv=new Float32Array(2048);for(let i=0;i<2048;i++)gv[i]=Math.round((i/1023.5-1)*40)/40;grit.curve=gv;const air=C.createBiquadFilter();air.type='lowpass';air.frequency.value=5200;band=C.createGain();band.gain.value=1;band.connect(grit);vox.connect(grit).connect(air).connect(fxV);
+  const grit=C.createWaveShaper(),gv=new Float32Array(2048);for(let i=0;i<2048;i++)gv[i]=Math.round((i/1023.5-1)*40)/40;grit.curve=gv;const airF=C.createBiquadFilter();airF.type='lowpass';airF.frequency.value=5200;band=C.createGain();band.gain.value=1;band.connect(grit);vox.connect(grit).connect(airF).connect(fxV);
   const len=C.sampleRate*2;nz=C.createBuffer(1,len,C.sampleRate);const d=nz.getChannelData(0);let v=0;for(let i=0;i<len;i++){if(i%7===0)v=Math.random()*2-1;d[i]=v} // sampled-and-held noise
   // the engine: a soft, breathing rumble. Smooth brown noise with a seamless loop, and it skips the crusher
   const el=C.sampleRate*4,xf=C.sampleRate>>1,raw=new Float32Array(el+xf);let br=0,top=0;for(let i=0;i<raw.length;i++){br=br*.985+(Math.random()*2-1)*.12;raw[i]=br;top=Math.max(top,Math.abs(br))}
@@ -1110,7 +1115,7 @@ const Snd=(()=>{
   if(b%2===0&&Math.random()<.8){const n=ch[DROP[drift++%8]]+12;tone(hz(n),1.7,{...m,v:.05,a:.05});if(b===6||b===14)tone(hz(n+12),2.2,{...m,v:.022,a:.12})}
   nextT+=q;step++}
  function song(){
-  if(!C||C.state!=='running')return;if(nextT<C.currentTime-.3)nextT=C.currentTime+.05;
+  if(!C||C.state!=='running'||soft())return;if(nextT<C.currentTime-.3)nextT=C.currentTime+.05;
   if(dark){while(nextT<C.currentTime+.35)if(CFG.music>0)gloom(nextT-C.currentTime);else{nextT+=.42;step++}return}
   while(nextT<C.currentTime+.35){const at=nextT-C.currentTime,i=step%16,[root,ch]=BARS[Math.floor(step/16)%4];
    if(CFG.music>0){const m={bus:mus};
@@ -1120,7 +1125,7 @@ const Snd=(()=>{
     if([2,5,8,11,14].includes(i)&&Math.random()<.5){mel=Math.max(0,Math.min(6,mel+Math.floor(Math.random()*5)-2));tone(hz(SCALE[mel]),.32,{...m,type:'square',v:.032,at:Math.max(0,at),vib:[5.5,2.5]})}}
    nextT+=.197*(i%2?.86:1.14)*1;step++}
  }
- const DV=.075;function apply(){if(C){mus.gain.setTargetAtTime(dark?0:CFG.music*.165,C.currentTime,dark?.5:.8);doom.gain.setTargetAtTime(dark?CFG.music*DV:0,C.currentTime,dark?.6:.5);fxV.gain.setTargetAtTime(CFG.fx/8,C.currentTime,.05)}}
+ const DV=.075,AV=.055;function apply(){if(C){fetchTune();const so=soft();air.gain.setTargetAtTime(so&&tune===1?CFG.music*AV:0,C.currentTime,so?1.2:.4);mus.gain.setTargetAtTime(dark||so?0:CFG.music*.165,C.currentTime,dark?.5:.8);doom.gain.setTargetAtTime(dark&&!so?CFG.music*DV:0,C.currentTime,dark?.6:.5);fxV.gain.setTargetAtTime(CFG.fx/8,C.currentTime,.05)}}
  // ---- gibberish: one buzzing source through three moving mouth filters, a syllable at a time
  const MOUTH={a:[800,1250,2600],e:[520,1850,2600],i:[300,2250,3000],o:[480,880,2500],u:[320,760,2300]},pick=a=>a[Math.floor(Math.random()*a.length)];
  function hushFor(d,to=.3){talk=C.currentTime+d;const g=duck.gain;g.cancelScheduledValues(C.currentTime);g.setTargetAtTime(to,C.currentTime,.08);g.setTargetAtTime(1,talk,.35)}
@@ -2521,7 +2526,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='58235a7947f8';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='4a49796a0a87';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 let flewNow=false;
