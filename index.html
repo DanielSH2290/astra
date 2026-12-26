@@ -896,7 +896,7 @@ const till=()=>{const n=il(),s=86400-n.hour*3600-n.minute*60-n.second,z=v=>Strin
  waits=()=>played()?`הטיסה הבאה בעוד <b class="num till" dir="ltr">${till()}</b>`:'הטיסה של היום כבר מחכה לך!';
 let shut=null,shutNo=0,triedDay=0;setInterval(()=>{if(SERVER&&DAY?.d!==today()&&!document.hidden&&Date.now()-triedDay>60000){triedDay=Date.now();getDaily()}const p=played();if(p!==shut||flightNo()!==shutNo){shut=p;shutNo=flightNo();if($('waitB'))$('waitB').innerHTML=waits();if(!entered&&intro.isConnected)showName()}{const t=till();document.querySelectorAll('.till').forEach(e=>e.textContent=t)}},1000);
 const midGame=()=>entered||left?S.on&&S.view!=='end':false;let left=false;
-function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;const u=reach(km)?drawing(reach(km)):'';e.innerHTML=`<span class="num">${km==null?'—':brief(km,1)}</span>${km==null?'':u?`<img alt="" src="${u}">`:!reach(km)?'<s class="ic home"></s>':''}`}
+function dayBadge(){const km=days()[today()-1],e=$('dayB');if(!e)return;e.innerHTML=`<span class="num">${km==null?'—':brief(km,1)}</span>${km==null?'':'<s class="ic dist"></s>'}`}
 function fitTop(){if(!intro.isConnected)return;for(tight=0;tight<3;tight++){intro.querySelector('.dust').textContent=brief(purse.dust);dayBadge();if($('badges').getBoundingClientRect().left>=$('bang').getBoundingClientRect().right+4)break}}
 function showName(){const sub=$('say').firstElementChild,n=runNow(),going=midGame(),locked=!going&&played();
  $('streak').innerHTML=`<span class="num">${fmt(n)}</span><s class="ic meteor"></s>`;$('runB').classList.toggle('new',ST.games>0&&NAME&&!S.tut&&!taken());
@@ -2378,7 +2378,7 @@ setInterval(async()=>{if(!SERVER||document.hidden||swapped||$('load'))return;con
  if(FR?.due?.length){frFrom=$('begin');payFr();return}
  if(REF&&!ACC&&ST.games>0&&get('refday')!==today()){put('refday',today());signIn(()=>{},'begin');$('authT').textContent='המתנה שלך מחכה!'}},1500);
 // ---------- a newer version of the game is fetched by itself, quietly, while the lobby is open ----------
-const VER='835f68bf8a2f';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
+const VER='bfbfd702e31e';let verAt=0;async function fresher(){if(!LIVE||VER[0]==='@'||document.hidden||entered||midGame()||Date.now()<verAt||!quietNow())return;verAt=Date.now()+300000;try{const v=(await (await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{12}$/.test(v)||v===VER||sessionStorage.getItem('rare-ver')===v)return;sessionStorage.setItem('rare-ver',v);await fetch(location.pathname,{cache:'reload'});if(!entered&&!midGame()&&quietNow()&&!swapped){swapped=true;location.reload()}}catch{}}
 setTimeout(fresher,300);setInterval(fresher,4000);
 // back to the control room. A game in progress waits here, with its clock still running
 function lobby(){
